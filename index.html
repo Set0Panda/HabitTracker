@@ -122,6 +122,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .bar .t i{display:block;height:100%;background:var(--accent);border-radius:6px}
 .bar.red .t i{background:var(--red)}
 .bar em{font-style:normal;color:var(--muted);text-align:right;font-size:12px}
+/* ---------- trends ---------- */
+.rng{display:flex;gap:6px;margin-bottom:14px}
+.rng button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 0;font-size:13px}
+.rng button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.th{margin:0 0 6px;font-size:15px}
+.read{font-size:13px;color:var(--muted);min-height:20px;margin-bottom:2px}
+.read.on{color:var(--ink);font-weight:600}
+.tchart svg{width:100%;height:auto;display:block}
+.tchart text{fill:var(--muted);font-size:9.5px;font-family:var(--ui)}
+.tchart .gl{stroke:var(--line);stroke-width:1}
+.tchart .ln{fill:none;stroke:var(--muted);stroke-width:1.1;opacity:.7}
+.tchart .avg{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tchart .pt{fill:var(--ink)}
+.tchart .tgt{stroke:var(--good);stroke-dasharray:4 3;stroke-width:1;opacity:.8}
+.tchart .bg{fill:var(--good)}.tchart .bn{fill:var(--accent2)}.tchart .br{fill:var(--red)}
+.tchart .hit{fill:transparent;cursor:pointer}
+.tstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.tstats div{background:var(--bg);border-radius:12px;padding:8px 6px;text-align:center}
+.tstats b{display:block;font-size:16px}
+.tstats span{font-size:10.5px;color:var(--muted)}
+.key{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:-4px}
+.k-ln{background:var(--muted)}.k-av{background:var(--accent)}.k-bg{background:var(--good)}.k-bn{background:var(--accent2)}.k-br{background:var(--red)}
+.empty{font-size:13px;color:var(--muted);background:var(--bg);border-radius:12px;padding:14px;text-align:center}
 /* ---------- month (the journal spread) ---------- */
 .book{display:grid;grid-template-columns:1fr 1.25fr;background:#1b1a18;border-radius:20px;padding:12px;box-shadow:var(--shadow);--ink:#23211d;--muted:#777;--line:#e3ded0;--card:#fffdf8}
 .book *{color:#23211d}

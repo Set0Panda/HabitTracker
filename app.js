@@ -263,6 +263,7 @@ function renderYear(){
    <select class="sel-habit" id="ysel" aria-label="Habit"><option value="all">All habits</option>${S.habits.map(x=>`<option value="${esc(x.id)}" ${x.id===yHabit?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
    <div class="card"><div class="heat" id="heat"><div class="mrow">${months}</div><div class="grid">${cells}</div></div>
    <div class="legend">Less <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> More</div></div>
+   ${trendsHTML()}
    <div class="card"><h2>${yHabit==="all"?"The year so far":"Habit stats"}</h2><div class="stats">
     <div class="stat"><b>${ticks}</b><span>✕ marked</span></div>
     <div class="stat"><b>${active}</b><span>days active (${Math.round(active/den*100)}%)</span></div>
@@ -277,11 +278,90 @@ function renderYear(){
       return `<div class="bar ${x.red?"red":""}"><span class="hand" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span><div class="t"><i style="width:${pc}%"></i></div><em>${pc}%</em></div>`}).join("")+`</div></div>`;
   }
   $("vYear").innerHTML=h;
+  bindTrends();
   $("yp").onclick=()=>{yr--;renderYear()};
   $("yn").onclick=()=>{yr++;renderYear()};
   $("ysel").onchange=()=>{yHabit=$("ysel").value;renderYear()};
   $("heat").querySelectorAll(".cell[data-k]").forEach(c=>c.onclick=()=>{const[y,m,d]=c.dataset.k.split("-");sel=new Date(+y,+m-1,+d);setView("today")});
   const heat=$("heat");if(todayWeek>=0)heat.scrollLeft=Math.max(0,todayWeek*16-heat.clientWidth/2);
+}
+
+// ================= trends (weight + sleep) =================
+let trendRange=90;
+function seriesOf(field){
+  const today=new Date();today.setHours(0,0,0,0);
+  const ok=e=>e&&e[field]!==""&&e[field]!=null&&isFinite(+e[field])&&+e[field]>0;
+  let from;
+  if(trendRange===0){
+    let min=null;for(const k in S.days)if(ok(S.days[k])&&(!min||k<min))min=k;
+    if(!min)return{pts:[],days:1};
+    const[y,m,d]=min.split("-");from=new Date(+y,+m-1,+d);
+  }else{from=new Date(today);from.setDate(today.getDate()-trendRange+1)}
+  const days=Math.max(1,Math.round((today-from)/864e5)+1),pts=[];
+  for(let i=0;i<days;i++){
+    const d=new Date(from);d.setDate(from.getDate()+i);const k=dkDate(d),e=peek(k);
+    if(ok(e))pts.push({i,k,d,v:+e[field]});
+  }
+  return{pts,days,from};
+}
+const movAvg=pts=>pts.map(p=>{const w=pts.filter(q=>q.i<=p.i&&q.i>p.i-7);return{i:p.i,v:w.reduce((a,q)=>a+q.v,0)/w.length}});
+const shortDate=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+function chartSVG(kind,s){
+  const W=340,H=170,L=32,R=8,T=10,B=22,pw=W-L-R,ph=H-T-B;
+  const vs=s.pts.map(p=>p.v);
+  let lo,hi;
+  if(kind==="sleep"){lo=0;hi=Math.max(10,Math.ceil(Math.max(...vs)))}
+  else{lo=Math.min(...vs);hi=Math.max(...vs);const pd=Math.max(.5,(hi-lo)*.2);lo=Math.floor((lo-pd)*2)/2;hi=Math.ceil((hi+pd)*2)/2}
+  const X=i=>L+(s.days<=1?pw/2:i/(s.days-1)*pw),Y=v=>T+ph-(v-lo)/(hi-lo)*ph;
+  const dec=kind==="sleep"?0:1;
+  let g="";
+  for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4,y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-5}" y="${y+3}" text-anchor="end">${v.toFixed(dec)}</text>`}
+  g+=`<text x="${L}" y="${H-5}">${shortDate(s.from)}</text><text x="${W-R}" y="${H-5}" text-anchor="end">Today</text>`;
+  if(s.days>20){const mid=new Date(s.from);mid.setDate(mid.getDate()+Math.floor(s.days/2));g+=`<text x="${X(Math.floor(s.days/2))}" y="${H-5}" text-anchor="middle">${shortDate(mid)}</text>`}
+  const unit=kind==="sleep"?"h":" kg";
+  const av=movAvg(s.pts),avPath=av.map((p,j)=>(j?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
+  if(kind==="sleep"){
+    const bw=Math.max(1.5,Math.min(14,pw/s.days*.7)),cw=pw/Math.max(s.days,1);
+    g+=`<line class="tgt" x1="${L}" x2="${W-R}" y1="${Y(7)}" y2="${Y(7)}"/>`;
+    for(const p of s.pts)g+=`<rect class="${p.v>=7?"bg":p.v>=6?"bn":"br"}" x="${X(p.i)-bw/2}" y="${Y(p.v)}" width="${bw}" height="${Math.max(0,Y(lo)-Y(p.v))}" rx="1.5"/>`;
+    if(s.pts.length>1)g+=`<path class="avg" d="${avPath}"/>`;
+    for(const p of s.pts)g+=`<rect class="hit" data-t="${esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+p.v+unit)}" x="${X(p.i)-cw/2}" y="${T}" width="${cw}" height="${ph}"/>`;
+  }else{
+    if(s.pts.length>1)g+=`<path class="ln" d="${s.pts.map((p,j)=>(j?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ")}"/>`;
+    if(s.pts.length>1)g+=`<path class="avg" d="${avPath}"/>`;
+    for(const p of s.pts)g+=`<circle class="pt" cx="${X(p.i)}" cy="${Y(p.v)}" r="${s.pts.length>60?1.8:3}"/><circle class="hit" data-t="${esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+p.v+unit)}" cx="${X(p.i)}" cy="${Y(p.v)}" r="9"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${kind} trend chart">${g}</svg>`;
+}
+function trendsHTML(){
+  const rng=[[30,"30D"],[90,"90D"],[365,"1Y"],[0,"All"]];
+  const chips=`<div class="rng">${rng.map(([v,l])=>`<button data-r="${v}" class="${trendRange===v?"on":""}">${l}</button>`).join("")}</div>`;
+  const w=seriesOf("w"),s=seriesOf("s");
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  let wh,sh;
+  if(w.pts.length<2)wh=`<div class="empty">Log your weight on at least two days (Today → Daily log) to see your trend.</div>`;
+  else{
+    const v=w.pts.map(p=>p.v),first=v[0],last=v[v.length-1],ch=last-first;
+    wh=`<div class="read" id="rd-w">Tap a point to see its value</div><div class="tchart">${chartSVG("weight",w)}</div>
+     <div class="tstats"><div><b>${last.toFixed(1)}</b><span>latest kg</span></div><div><b>${ch>0?"+":""}${ch.toFixed(1)}</b><span>change</span></div><div><b>${Math.min(...v).toFixed(1)}</b><span>lowest</span></div><div><b>${Math.max(...v).toFixed(1)}</b><span>highest</span></div></div>
+     <div class="key"><i class="k-ln"></i>daily <i class="k-av"></i>7-day average</div>`;
+  }
+  if(!s.pts.length)sh=`<div class="empty">Log your sleep hours (Today → Daily log) to see your trend.</div>`;
+  else{
+    const v=s.pts.map(p=>p.v),good=v.filter(x=>x>=7).length;
+    sh=`<div class="read" id="rd-s">Tap a bar to see its value</div><div class="tchart">${chartSVG("sleep",s)}</div>
+     <div class="tstats"><div><b>${avg(v).toFixed(1)}h</b><span>average</span></div><div><b>${Math.round(good/v.length*100)}%</b><span>nights ≥ 7h</span></div><div><b>${Math.max(...v)}h</b><span>longest</span></div><div><b>${Math.min(...v)}h</b><span>shortest</span></div></div>
+     <div class="key"><i class="k-bg"></i>7h+ <i class="k-bn"></i>6–7h <i class="k-br"></i>under 6h <i class="k-av"></i>7-day average</div>`;
+  }
+  return `<div class="card"><h2>Trends</h2>${chips}<div class="tsec"><h3 class="th">⚖️ Weight</h3>${wh}</div><div class="tsec" style="margin-top:22px"><h3 class="th">😴 Sleep</h3>${sh}</div></div>`;
+}
+function bindTrends(){
+  const root=$("vYear");
+  root.querySelectorAll(".rng button").forEach(b=>b.onclick=()=>{trendRange=+b.dataset.r;renderYear()});
+  for(const id of["rd-w","rd-s"]){
+    const rd=$(id);if(!rd)continue;
+    rd.closest(".tsec").querySelectorAll(".tchart .hit").forEach(h=>h.onclick=()=>{rd.textContent=h.dataset.t;rd.classList.add("on")});
+  }
 }
 
 // ================= month (journal spread) =================
