@@ -42,7 +42,7 @@ Open the app, tap the sync button at the top right (it says "sign in to sync"), 
 - When online and signed in, changes upload and other devices update live.
 - If two devices edit the same day, the most recent edit wins.
 - Signing out clears this device's copy (your data stays in the cloud).
-- "Delete my cloud data" in the account dialog removes your rows from the database.
+- **More → Your data** lets people export their journal (backup file or spreadsheet), restore from a file, erase this device, delete their cloud copy, or delete their account. Deleting the account uses the `delete_my_account()` function in `supabase/schema.sql` (run that script once after updating the app).
 
 ## Test locally
 Service workers need http, not file://. Serve the folder with any static server, e.g. `npx serve .` or `python -m http.server`, then open the address it prints.

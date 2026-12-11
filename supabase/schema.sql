@@ -66,3 +66,16 @@ do $$ begin
   begin alter publication supabase_realtime add table public.journal_config; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.journal_days;   exception when duplicate_object then null; end;
 end $$;
+
+-- 5. Let a signed-in person delete their own account (their journal goes with it, via "on delete cascade").
+--    The app's "Delete my account" button calls this. It only ever deletes the caller's own account.
+create or replace function public.delete_my_account()
+returns void
+language sql
+security definer
+set search_path = public, auth
+as $$
+  delete from auth.users where id = auth.uid();
+$$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

@@ -36,12 +36,14 @@ let sb=null,user=null,chan=null,flushing=false,authErr="",failN=0;   // failN = 
 let dirty=[];try{dirty=JSON.parse(localStorage.getItem(KEY+".dirty")||"[]")}catch(e){}
 const saveDirty=()=>{try{localStorage.setItem(KEY+".dirty",JSON.stringify(dirty))}catch(e){}};
 const cloudConfigured=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
-function setSync(t){$("sync").textContent=t}
+// the chip's look follows its state: data-s = cta (sign in) | ok | busy | warn | off
+function setSync(t,kind,tip){const el=$("sync");el.textContent=t;el.dataset.s=kind||"off";el.setAttribute("aria-label",tip||t)}
 function status(){
-  if(!cloudConfigured)return setSync("● local only");
-  if(!user)return setSync("○ sign in to sync");
-  if(!navigator.onLine)return setSync("◌ offline");
-  setSync(dirty.length?(failN?"⚠ can't sync · tap to retry":"↻ syncing…"):"☁ synced");
+  if(!cloudConfigured)return setSync("● Local only","off","Saved on this device only");
+  if(!user)return setSync("Sign in","cta","Sign in to sync your journal between devices");
+  if(!navigator.onLine)return setSync("◌ Offline","off","Offline. Changes sync when you're back online");
+  if(dirty.length)return failN?setSync("⚠ Retry sync","warn","Couldn't sync. Tap to retry"):setSync("↻ Syncing…","busy","Syncing your changes");
+  setSync("☁ Synced","ok","Everything is synced. Tap to sync now");
 }
 function markDirty(k){if(!dirty.includes(k)){dirty.push(k);saveDirty()}clearTimeout(markDirty.t);markDirty.t=setTimeout(flush,400);status()}
 function pushDay(k){S.days[k]._t=Date.now();cache();markDirty(k);if(typeof remSoon==="function")remSoon()}
@@ -209,10 +211,14 @@ function renderHUD(celebrate){
   const xp=totalXP(),l=lvlFor(xp),a=xpAt(l),b=xpAt(l+1);
   $("lvl").textContent="Lv "+l;
   $("xpfill").style.width=((xp-a)/(b-a)*100)+"%";
-  $("xptxt").textContent=`${xp} XP · ${b-xp} to Lv ${l+1}`;
+  $("xptxt").textContent=`${(b-xp).toLocaleString()} XP to Lv ${l+1}`;
+  $("xpwrap").setAttribute("aria-label",`Level ${l}. ${xp.toLocaleString()} XP in total, ${(b-xp).toLocaleString()} to level ${l+1}. Tap for details`);
+  $("xpwrap").dataset.xp=xp;
   if(celebrate&&lastLevel!==null&&l>lastLevel){toast(`🎉 Level up! You're Lv ${l}`);burst(innerWidth/2,90)}
   lastLevel=l;
 }
+$("xpwrap").onclick=()=>toast(`${(+$("xpwrap").dataset.xp).toLocaleString()} XP in total · +10 per habit, +25 for a perfect day, small bonuses for logging`);
+$("xpwrap").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("xpwrap").click()}};
 // streak: unticked rest days neither add to nor break a streak
 function streak(id){
   const d=new Date();
@@ -617,7 +623,7 @@ function weekCard(mon,todayK){
   const prev=wkStats(prevStart,n,todayK),isCur=dd>=0&&dd<7;
   if(cur.pct==null&&cur.sl==null&&cur.sp==null)return "";
   const diff=cur.pct!=null&&prev.pct!=null&&prev.done>0?cur.pct-prev.pct:null;   // no comparison against a week where nothing was ticked (new user / didn't use the app)
-  const dchip=diff==null?"":`<span class="chip" style="color:${diff>=0?"var(--good)":"var(--red)"}">${diff>=0?"▲":"▼"} ${Math.abs(diff)} pts vs last week</span>`;
+  const dchip=diff==null?"":`<span class="chip" style="color:${diff>=0?"var(--good-t)":"var(--red-t)"}">${diff>=0?"▲":"▼"} ${Math.abs(diff)} pts vs last week</span>`;
   const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   return `<div class="card" style="margin-top:14px"><div class="chead"><h2>${isCur?"This week":"Week of "+shortDate(mon)}</h2>${dchip}</div>
     <div class="tstats">${tile(cur.pct==null?"–":cur.pct+"%","completion")}${tile(cur.perf,"perfect days")}${tile(cur.sl==null?"–":cur.sl.toFixed(1)+"h","avg sleep")}${tile(cur.sp==null?"–":Math.round(cur.sp).toLocaleString(),"avg steps")}</div></div>`;
@@ -787,7 +793,7 @@ function moreModal(){
    <button id="ml"><span>🔤</span><div>Fonts &amp; size<small>Pick a font and make the text bigger or smaller</small></div></button>
    <button id="mw"><span>⌚</span><div>Watch sync<small>${isNativeApp()?"Steps, sleep and weight from Health Connect":"Samsung watch & Health Connect (Android app)"}</small></div></button>
    <button id="mt"><span>${th==="dark"?"🌙":th==="light"?"☀️":"🌗"}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
-   <button id="mb"><span>💾</span><div>Backup<small>Copy or restore your data as text</small></div></button></div>
+   <button id="mb"><span>💾</span><div>Your data<small>Export, restore or delete</small></div></button></div>
    <div class="rowm"><button class="btn pri" id="mc">Close</button></div>`);
   $("mc").onclick=closeModal;
   $("mh").onclick=()=>habitsModal(viewMonthKey());
@@ -884,21 +890,52 @@ function habitsModal(mk,confirmId){
   if($("hreset"))$("hreset").onclick=()=>{delete S.plans[mk];pushConfig();habitsModal(mk)};
   $("hdone").onclick=closeModal;
 }
+// ================= your data: export, restore, delete =================
+const stamp=()=>dkDate(new Date());
+const backupText=()=>JSON.stringify({habits:S.habits,plans:S.plans,opts:S.opts,mantras:S.mantras,days:S.days});
+function csvText(){
+  const q=v=>{v=String(v==null?"":v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+  const AH=allHabits(),rows=[["date","weight","sleep_hours","sleep_score","steps","rest_day","memorable_moment",...AH.map(x=>x.name)].map(q).join(",")];
+  Object.keys(S.days).sort().forEach(k=>{const e=S.days[k];
+    rows.push([k,e.w,e.s,e.sc,e.st,e.rest?1:"",e.m,...AH.map(x=>e.h&&e.h[x.id]?1:"")].map(q).join(","))});
+  return rows.join("\n");
+}
+// Save a text file. On a phone the share sheet (Save to Files / Drive) is the dependable way; on a computer a normal download.
+async function saveFile(name,text,mime){
+  try{
+    const f=new File([text],name,{type:mime});
+    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return "shared"}
+  }catch(e){if(e&&e.name==="AbortError")return "cancelled"}
+  try{
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return "downloaded"
+  }catch(e){return "failed"}
+}
+const saveMsg=r=>r==="downloaded"?"Saved to your downloads":r==="shared"?"Saved":r==="cancelled"?"":"Couldn't save a file here — use Copy instead";
 function dataModal(msg){
-  openModal(`<h2>Backup</h2><p>Copy this text to back up, or paste a backup here and tap Restore.${msg?`<br><b>${esc(msg)}</b>`:""}</p>
-  <textarea id="dt" aria-label="Backup data">${esc(JSON.stringify({habits:S.habits,plans:S.plans,opts:S.opts,mantras:S.mantras,days:S.days}))}</textarea>
-  <div class="rowm"><button class="btn" id="dcopy">Copy</button><button class="btn" id="drest">Restore from text</button><button class="btn pri" id="dclose">Close</button></div>
-  <div class="rowm" style="margin-top:10px"><button class="btn" id="dcsv">Copy as spreadsheet (CSV)</button></div>`);
-  $("dcsv").onclick=()=>{
-    const q=v=>{v=String(v==null?"":v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
-    const AH=allHabits(),rows=[["date","weight","sleep_hours","sleep_score","steps","rest_day","memorable_moment",...AH.map(x=>x.name)].map(q).join(",")];
-    Object.keys(S.days).sort().forEach(k=>{const e=S.days[k];
-      rows.push([k,e.w,e.s,e.sc,e.st,e.rest?1:"",e.m,...AH.map(x=>e.h&&e.h[x.id]?1:"")].map(q).join(","))});
-    const txt=rows.join("\n");
+  openModal(`<h2>Your data</h2>${msg?`<p><b>${esc(msg)}</b></p>`:""}
+  <p style="margin-top:0">Your journal is yours: take a copy any time, or erase it.</p>
+  <p style="margin:14px 0 6px"><b>Export</b></p>
+  <div class="rowm sp"><button class="btn pri" id="dfile">⬇ Backup file</button><button class="btn" id="dfcsv">⬇ Spreadsheet (CSV)</button></div>
+  <details id="ddet" style="margin:12px 0"><summary style="cursor:pointer;padding:8px 0">Copy or restore</summary>
+    <p style="margin:4px 0 8px">Copy your backup as text, or choose a backup file or paste one below to restore it. Restoring replaces everything.</p>
+    <textarea id="dt" aria-label="Backup data">${esc(backupText())}</textarea>
+    <div class="rowm"><button class="btn" id="dcopy">Copy</button><button class="btn" id="dcsv">Copy as CSV</button></div>
+    <div class="rowm"><button class="btn" id="dpick">Choose backup file…</button><button class="btn" id="drest">Restore from text</button></div>
+    <input type="file" id="dfin" accept=".json,application/json,text/plain" hidden>
+  </details>
+  <p style="margin:14px 0 6px"><b>Delete</b></p>
+  <div class="rowm sp"><button class="btn danger" id="ddel">Delete data…</button><button class="btn pri" id="dclose">Close</button></div>`);
+  $("dfile").onclick=async()=>{const r=await saveFile(`habit-tracker-backup-${stamp()}.json`,backupText(),"application/json");if(saveMsg(r))toast(saveMsg(r))};
+  $("dfcsv").onclick=async()=>{const r=await saveFile(`habit-tracker-${stamp()}.csv`,csvText(),"text/csv");if(saveMsg(r))toast(saveMsg(r))};
+  $("dcsv").onclick=()=>{const txt=csvText();
     try{navigator.clipboard.writeText(txt).then(()=>toast("Copied — paste into Excel or Sheets"),()=>{$("dt").value=txt;$("dt").select();toast("Press Ctrl/Cmd+C to copy")})}
-    catch(e){$("dt").value=txt;$("dt").select();toast("Press Ctrl/Cmd+C to copy")}
-  };
+    catch(e){$("dt").value=txt;$("dt").select();toast("Press Ctrl/Cmd+C to copy")}};
   $("dcopy").onclick=()=>{$("dt").select();try{navigator.clipboard.writeText($("dt").value).then(()=>toast("Copied"),()=>toast("Press Ctrl/Cmd+C to copy"))}catch(e){toast("Press Ctrl/Cmd+C to copy")}};
+  $("dpick").onclick=()=>$("dfin").click();
+  $("dfin").onchange=()=>{const f=$("dfin").files[0];if(!f)return;
+    if(f.size>5*1024*1024){toast("That file is too large to be a backup");return}
+    const r=new FileReader();r.onload=()=>{$("dt").value=String(r.result||"");toast("File loaded — tap Restore from text")};r.onerror=()=>toast("Couldn't read that file");r.readAsText(f)};
   let armed=false;
   $("drest").onclick=()=>{
     if(!armed){armed=true;$("drest").textContent="Replace everything? Tap again";$("drest").classList.add("danger");return}
@@ -906,7 +943,60 @@ function dataModal(msg){
     S={habits:d.habits,plans:d.plans,opts:d.opts,mantras:d.mantras,days:d.days,_t:Date.now()};
     for(const k in S.days){S.days[k]._t=Date.now();S.days[k].h=S.days[k].h&&typeof S.days[k].h==="object"&&!Array.isArray(S.days[k].h)?S.days[k].h:{}}
     cache();markDirty("cfg");Object.keys(S.days).forEach(markDirty);toast("Restored");closeModal()}catch(e){dataModal("That doesn't look like a valid backup.")}};
+  $("ddel").onclick=()=>deleteModal();
   $("dclose").onclick=closeModal;
+}
+let reloadPage=()=>location.reload();
+// Erase everything this device holds (journal, settings, reminders) and start fresh. Signs out of this device only.
+async function eraseDevice(){
+  try{if(user&&sb)await sb.auth.signOut({scope:"local"})}catch(e){}
+  try{localStorage.removeItem(REM_KEY);if(typeof scheduleReminders==="function")await scheduleReminders()}catch(e){}
+  try{Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  reloadPage();
+}
+function deleteModal(){
+  const si=!!(user&&sb);
+  openModal(`<h2>Delete data</h2>
+  <p style="margin-top:0">Deleting can't be undone. If you might want your journal later, save a copy first.</p>
+  <div class="rowm"><button class="btn" id="xbk">⬇ Download a backup first</button></div>
+  <div class="delopt"><b>This device</b><small>Erases the journal, settings and reminders stored here.${si?" You'll be signed out. Your cloud copy stays safe and comes back when you sign in again.":""}</small><button class="btn danger" data-k="dev">Erase this device…</button></div>
+  ${si?`<div class="delopt"><b>Cloud copy</b><small>Deletes your journal from the cloud. This device keeps its copy.</small><button class="btn danger" data-k="cloud">Delete cloud data…</button></div>
+  <div class="delopt"><b>My account</b><small>Deletes your account and everything in the cloud, and erases this device.</small><button class="btn danger" data-k="acct">Delete my account…</button></div>`:""}
+  <div class="rowm"><button class="btn pri" id="xback">Back</button></div>`);
+  $("xbk").onclick=async()=>{const r=await saveFile(`habit-tracker-backup-${stamp()}.json`,backupText(),"application/json");if(saveMsg(r))toast(saveMsg(r))};
+  $("xback").onclick=()=>dataModal();
+  $("modal").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>confirmDelete(b.dataset.k));
+}
+function confirmDelete(kind,msg){
+  const T={dev:["Erase this device","Everything stored on this device will be erased and the app will start fresh."],
+           cloud:["Delete cloud data","Your journal will be removed from the cloud. This device keeps its copy."],
+           acct:["Delete my account","Your account and all your cloud data will be deleted for good, and this device will be erased."]}[kind];
+  openModal(`<h2>${T[0]}</h2><p style="margin-top:0">${T[1]}</p>
+  <div class="err" id="xerr">${esc(msg||"")}</div>
+  <label for="xin" style="display:block;margin:8px 0 4px">Type <b>DELETE</b> to confirm</label>
+  <input id="xin" class="fld" autocomplete="off" autocapitalize="characters" aria-label="Type DELETE to confirm">
+  <div class="rowm sp" style="margin-top:14px"><button class="btn" id="xno">Cancel</button><button class="btn danger" id="xgo" disabled>${T[0]}</button></div>`);
+  const inp=$("xin"),go=$("xgo");
+  inp.oninput=()=>{go.disabled=inp.value.trim().toUpperCase()!=="DELETE"};
+  $("xno").onclick=()=>deleteModal();
+  go.onclick=async()=>{
+    if(go.disabled)return;go.disabled=true;go.textContent="Deleting…";
+    try{
+      if(kind==="dev"){await eraseDevice();return}
+      if(!sb||!user)throw new Error("not signed in");
+      if(kind==="cloud"){
+        const a=await sb.from("journal_days").delete().eq("user_id",user.id),b=await sb.from("journal_config").delete().eq("user_id",user.id);
+        if(a.error||b.error)throw(a.error||b.error);
+        dirty=[];saveDirty();toast("Cloud data deleted");dataModal("Cloud data deleted.");return}
+      if(kind==="acct"){
+        const r=await sb.rpc("delete_my_account");
+        if(r.error){
+          const missing=r.error.code==="PGRST202"||/could not find the function|does not exist/i.test(r.error.message||"");
+          return confirmDelete("acct",missing?"Account deletion isn't switched on yet. Run supabase/schema.sql once in Supabase's SQL Editor, then try again. Nothing was deleted.":"Couldn't delete the account — nothing was deleted. Check your connection and try again.")}
+        await eraseDevice()}
+    }catch(e){confirmDelete(kind,"Couldn't delete — nothing was changed. Check your connection and try again.")}
+  };
+  setTimeout(()=>inp.focus(),50);
 }
 // ---- CAPTCHA (only used when a site key is in config.js and CAPTCHA is switched on in Supabase) ----
 const CAP={provider:String(CFG.CAPTCHA_PROVIDER||"turnstile").toLowerCase(),key:CFG.CAPTCHA_SITE_KEY||""};
@@ -943,17 +1033,13 @@ function accountModal(msg,mode){
     openModal(`<h2>Account</h2><p>Signed in as <b>${esc(user.email)}</b>.<br>Your journal syncs between your devices and only you can read it.</p><div class="err" id="aerr">${esc(msg||"")}</div>
     <div class="rowm sp"><button class="btn" id="anow">Sync now</button><button class="btn" id="aout">Sign out</button></div>
     <div class="rowm sp"><button class="btn" id="achg">Change password</button><span></span></div>
-    <div class="rowm sp" style="margin-top:20px"><button class="btn danger" id="adel">Delete my cloud data</button><button class="btn pri" id="aclose">Close</button></div>
-    <p>Deleting removes your journal from the cloud (not from this device). To delete the account itself, contact the app owner.</p>`);
+    <div class="rowm sp" style="margin-top:20px"><button class="btn danger" id="adel">Delete data…</button><button class="btn pri" id="aclose">Close</button></div>
+    <p>Want a copy first? Export it, or delete your data or account, from More → Your data.</p>`);
     $("aclose").onclick=closeModal;
     $("anow").onclick=async()=>{await pull();toast("Synced")};
     $("achg").onclick=()=>passwordModal();
     $("aout").onclick=async()=>{await flush();await sb.auth.signOut();S=freshState();cache();dirty=[];saveDirty();user=null;closeModal();status();toast("Signed out")};
-    let armed=false;
-    $("adel").onclick=async()=>{
-      if(!armed){armed=true;$("adel").textContent="Tap again to delete";return}
-      const a=await sb.from("journal_days").delete().eq("user_id",user.id),b=await sb.from("journal_config").delete().eq("user_id",user.id);
-      if(a.error||b.error){accountModal("Couldn't delete — try again.")}else{dirty=[];saveDirty();toast("Cloud data deleted");accountModal("Cloud data deleted.")}};
+    $("adel").onclick=()=>deleteModal();
     return;
   }
   const up=mode==="up";
@@ -1459,7 +1545,7 @@ $("tMore").onclick=moreModal;
 $("sync").onclick=async()=>{
   if(!user)return accountModal("",cloudConfigured?"in":null);
   if(!navigator.onLine){toast("You're offline — it will sync when you're back");return}
-  setSync("↻ syncing…");failN=0;
+  setSync("↻ Syncing…","busy");failN=0;
   try{await flush();await pull()}catch(e){}
   status();if(!busy()&&!modalOpen())render();
   toast(dirty.length?"Couldn't sync everything yet — will retry":"☁ Up to date");
