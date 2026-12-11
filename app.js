@@ -334,6 +334,7 @@ function renderToday(){
   v.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;tgt=e.target},{passive:true});
   v.addEventListener("touchend",e=>{
     if(tgt&&tgt.closest&&tgt.closest("input,textarea"))return;
+    if(sx<28||sx>innerWidth-28)return; // leave the phone's edge-swipe "back" gesture alone
     const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
     if(Math.abs(dx)>70&&Math.abs(dy)<50)changeDay(dx<0?1:-1);
   },{passive:true});
@@ -552,8 +553,30 @@ function renderQuests(){
 
 // ================= sheets =================
 let lastFocus=null;
-function openModal(html){lastFocus=document.activeElement;$("modal").innerHTML=html;$("ov").classList.add("show");const f=$("modal").querySelector("input,button");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus()}
-function closeModal(){$("ov").classList.remove("show");pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
+function openModal(html){
+  // one history entry per open sheet, so the phone's Back button closes the sheet instead of leaving the app
+  if(!modalOpen()){lastFocus=document.activeElement;try{history.pushState({m:1},"")}catch(e){}}
+  $("modal").innerHTML=html;$("ov").classList.add("show");
+  const f=$("modal").querySelector("input,button");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus();
+}
+function doClose(){$("ov").classList.remove("show");pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
+function closeModal(){if(history.state&&history.state.m)history.back();else doClose()}
+window.addEventListener("popstate",()=>{if(modalOpen())doClose()});
+
+// install as an app (Android/desktop Chrome prompt; iPhone needs the Share menu)
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;toast("Installed 🎉")});
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function installModal(){
+  openModal(`<h2>Add to Home Screen</h2><p>Open the Share button in Safari (the square with an arrow), scroll down and tap <b>Add to Home Screen</b>. The journal then opens full-screen like an app and works offline.</p><div class="rowm"><button class="btn pri" id="iclose">Got it</button></div>`);
+  $("iclose").onclick=closeModal;
+}
+async function doInstall(){
+  if(deferredInstall){const p=deferredInstall;deferredInstall=null;p.prompt();try{await p.userChoice}catch(e){}closeModal()}
+  else installModal();
+}
 $("ov").onclick=e=>{if(e.target===$("ov"))closeModal()};
 const viewMonthKey=()=>view==="month"?`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`:mkOf(view==="today"?dkDate(sel):dkDate(new Date()));
 
@@ -562,6 +585,7 @@ function moreModal(){
   openModal(`<h2>More</h2><div class="menu">
    <button id="mh"><span>📅</span><div>Plan habits<small>Set habits for this month or any other month</small></div></button>
    <button id="mp"><span>⚙️</span><div>Preferences<small>Units, sleep goal, what to track</small></div></button>
+   ${!isStandalone()&&(deferredInstall||isIOS())?`<button id="mi"><span>📲</span><div>Install app<small>Add it to your home screen</small></div></button>`:""}
    <button id="ma"><span>☁️</span><div>${user?"Account & sync":"Sign in & sync"}<small>${user?esc(user.email):cloudConfigured?"Keep your journal on all your devices":"Sync isn't set up on this copy"}</small></div></button>
    <button id="mt"><span>${th==="dark"?"🌙":th==="light"?"☀️":"🌗"}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
    <button id="mb"><span>💾</span><div>Backup<small>Copy or restore your data as text</small></div></button></div>
@@ -569,6 +593,7 @@ function moreModal(){
   $("mc").onclick=closeModal;
   $("mh").onclick=()=>habitsModal(viewMonthKey());
   $("mp").onclick=()=>prefsModal();
+  if($("mi"))$("mi").onclick=doInstall;
   $("ma").onclick=()=>accountModal("",user?null:"in");
   $("mb").onclick=()=>dataModal();
   $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();moreModal()};
@@ -691,7 +716,7 @@ const PRESETS=[
  ["Life & people",[["soc","Time with people","🫶"],["spk","Talk to a stranger","🗣️"],["alone","Time alone","🌿"],["nophone","No phone in bed","📵"],["out","Get outside","☀️"],["tidy","Tidy up","🧹"]]],
  ["Keep an eye on",[["cof","Coffee","☕",1],["alc","Alcohol","🍷",1],["sug","Sugar","🍬",1],["smoke","Smoking","🚬",1],["sau","Sauna","🧖",1],["junk","Junk food","🍟",1],["scroll","Doomscrolling","📱",1]]],
 ];
-const VIDEO_SET=["cold","ex","jour","alone","soc","str","read","spk","cof","sau","med"];
+const STARTER_SET=["cold","ex","jour","alone","soc","str","read","spk","cof","sau","med"];
 let ob=null;
 const obOpen=()=>$("ob").classList.contains("show");
 function setObDone(){try{localStorage.setItem(KEY+".ob","1")}catch(e){}if(obOpen())hideOb()}
@@ -718,11 +743,12 @@ function obRender(){
   }else if(s===1){
     const sel=new Set(ob.picked);
     body=`<h1>Pick your habits</h1><p class="sub">Choose what you want to track. You can change these any month — and past months keep theirs.</p>
-     <button class="btn" id="obv" style="margin-bottom:6px">Use the habits from the video journal</button>`+
+     <button class="btn" id="obv" style="margin-bottom:2px">✨ Quick start: pick 11 popular habits for me</button>
+     <p class="sub" style="font-size:12px;margin:4px 0 0">Cold exposure, exercise, journal, time alone, time with people, stretching, read, talk to a stranger, coffee, sauna, meditation. You can untick any of them.</p>`+
      PRESETS.map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}${g==="Keep an eye on"?" <span style='text-transform:none;letter-spacing:0'>(shown in red)</span>":""}</h3><div class="pchips">`+l.map(([id,nm,em,red])=>`<button class="pc ${red?"red":""} ${sel.has(id)?"on":""}" data-p="${id}">${em} ${esc(nm)}</button>`).join("")+`</div></div>`).join("")+
      `<div class="pgroup"><h3>Your own</h3><div class="pchips">${ob.custom.map((c,i)=>`<button class="pc on ${c.red?"red":""}" data-cx="${i}">${esc((c.e?c.e+" ":"")+c.name)} ✕</button>`).join("")}</div>
       <div class="hrow" style="margin-top:8px"><input class="emo" id="cem" type="text" maxlength="4" placeholder="🙂" aria-label="Emoji"><input type="text" id="cnm" maxlength="30" placeholder="Add your own…" aria-label="Habit name"><button class="btn" id="cad">Add</button></div></div>`;
-    foot=`<button class="btn" id="obb">Back</button><button class="btn pri" id="obn" ${ob.picked.length+ob.custom.length?"":"disabled"}>Next · ${ob.picked.length+ob.custom.length} chosen</button>`;
+    foot=`<button class="btn" id="obb">Back</button><button class="btn pri" id="obn" ${ob.picked.length+ob.custom.length?"":"disabled"}>${ob.picked.length+ob.custom.length?`Next · ${ob.picked.length+ob.custom.length} chosen`:"Pick at least one"}</button>`;
   }else if(s===2){
     const O=ob.opts,row=(k,l,sm)=>`<div class="optrow"><span>${l}<br><small style="color:var(--muted)">${sm}</small></span><button class="tg ${O.f[k]?"on":""}" data-f="${k}" role="switch" aria-checked="${!!O.f[k]}" aria-label="${l}"></button></div>`;
     body=`<h1>What else to log?</h1><p class="sub">Optional numbers for each day. Turn off anything you don't care about — you can change this later in More.</p>
@@ -746,7 +772,7 @@ function obRender(){
   if(s===1){
     $("ob").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const id=b.dataset.p,i=ob.picked.indexOf(id);if(i>=0)ob.picked.splice(i,1);else ob.picked.push(id);obRender()});
     $("ob").querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>{ob.custom.splice(+b.dataset.cx,1);obRender()});
-    g("obv").onclick=()=>{ob.picked=[...VIDEO_SET];obRender()};
+    g("obv").onclick=()=>{ob.picked=[...STARTER_SET];obRender()};
     const add=()=>{const nm=g("cnm").value.trim();if(!nm)return;ob.custom.push({id:"h"+Date.now().toString(36)+ob.custom.length,name:nm,red:0,e:g("cem").value.trim()});obRender();g("cnm").focus()};
     g("cad").onclick=add;g("cnm").onkeydown=e=>{if(e.key==="Enter")add()};
   }

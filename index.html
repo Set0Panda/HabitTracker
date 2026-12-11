@@ -28,6 +28,10 @@
   --bg:#14120e;--card:#211e18;--ink:#f1ebdf;--muted:#a1998a;--line:#38332a;--shadow:0 6px 22px #0008;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior-y:contain}
+button,.wd,.hb,.cell{touch-action:manipulation}
+.hb,.wd,.nav button,.tg,.pc{-webkit-user-select:none;user-select:none}
+input,textarea,select{scroll-margin-bottom:140px;scroll-margin-top:80px}
 html{color-scheme:light dark}
 body{margin:0;background:var(--bg);font-family:var(--ui);color:var(--ink);min-height:100vh;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(86px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
@@ -140,7 +144,7 @@ tr.restrow td{background:#6aa8d422}
 .badge b{display:block;font-size:12px;margin-top:3px}
 .badge small{font-size:10.5px;color:var(--muted)}
 .modal .hrow{gap:4px}
-.modal .hrow .btn{padding:8px 0;width:30px;min-width:0;font-size:14px;text-align:center}
+.modal .hrow .btn{padding:0;width:32px;height:42px;min-width:0;font-size:15px;text-align:center}
 .modal .hrow .dot{width:22px;height:22px}
 .modal .hrow .emo,.ob .emo{width:40px;flex:none;text-align:center;font-size:18px;padding-left:0;padding-right:0}
 .hrow .emo,.ob input[type=text]{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
