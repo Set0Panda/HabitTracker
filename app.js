@@ -149,6 +149,24 @@ function planKeyFor(mk,strict){let best=null;for(const k in S.plans)if((strict?k
 function habitsFor(mk){const k=planKeyFor(mk);return k?S.plans[k]:S.habits}
 function inheritedFor(mk){const k=planKeyFor(mk,true);return k?S.plans[k]:S.habits}
 const habitsForDay=k=>habitsFor(mkOf(k));
+// ---- how often, and how much ----
+// x.f  schedule: none = every day · {d:[1,3,5]} = only those weekdays (0 = Sunday) · {w:3} = any 3 days a week
+// x.n  a number habit (8 glasses): a day stores the count and the habit is done once it reaches x.n · x.u its unit
+const tgtOf=x=>x&&x.n>1?Math.min(999,Math.round(x.n)):1;
+const isNum=x=>!!(x&&x.n>1);
+const isWk=x=>!!(x&&x.f&&x.f.w>=1&&x.f.w<=6);
+const wkDays=x=>x&&x.f&&Array.isArray(x.f.d)&&x.f.d.length&&x.f.d.length<7?x.f.d:null;
+const valOf=(e,x)=>{const v=e&&e.h&&e.h[x.id];return v===true?1:(+v>0?+v:0)};
+const hitOf=(e,x)=>valOf(e,x)>=tgtOf(x);
+const wdOf=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).getDay()};
+const dueOn=(x,k)=>{const w=wkDays(x);return !w||w.includes(wdOf(k))};
+const monOf=k=>{const[y,m,d]=k.split("-").map(Number);const t=new Date(y,m-1,d);t.setDate(d-((t.getDay()+6)%7));return t};
+function weekHits(x,k){const m=monOf(k);let n=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);if(hitOf(peek(dkDate(d)),x))n++}return n}
+// What a day is judged on: daily habits, weekday habits that are due that day, and weekly-target habits only on the
+// days you did them (a bonus, never a miss: they're judged by the week instead).
+const countedFor=k=>{const e=peek(k);return habitsForDay(k).filter(x=>dueOn(x,k)&&(!isWk(x)||hitOf(e,x)))};
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function schedText(x){const w=wkDays(x);return isWk(x)?`${x.f.w}× a week`:w?[1,2,3,4,5,6,0].filter(i=>w.includes(i)).map(i=>WD[i]).join(" "):"Every day"}
 // copy-on-write: edits go into this month's own plan, earlier months are never touched
 // habit colour label: red holds 0 none, 1 red, 2 yellow, 3 green (older versions only knew 0 and 1, so red habits stay red)
 const COLS=["","red","yellow","green"],colCls=x=>COLS[(x&&x.red|0)%4]||"",colName=x=>colCls(x)||"no colour";
@@ -162,14 +180,14 @@ function allHabits(){
 }
 // compact form for syncing (plans + preferences travel inside the existing config row)
 function packCfg(){
-  const p={};for(const k in S.plans)p[k]=S.plans[k].map(h=>[h.id,h.name,h.red|0,h.e||""]);
+  const p={};for(const k in S.plans)p[k]=S.plans[k].map(h=>{const a=[h.id,h.name,h.red|0,h.e||""];if(h.f||h.n>1)a.push(h.f||0,h.n>1?h.n:0,h.u||"");return a});
   return{...S.mantras,_t:S._t,_o:S.opts||null,_p:p};
 }
 function unpackCfg(row){
   const m={...row.mantras},rt=m._t||0,o=m._o,p=m._p||{};
   delete m._t;delete m._o;delete m._p;
   S.habits=row.habits;S.mantras=m;S.opts=o||S.opts;
-  S.plans={};for(const k in p)S.plans[k]=p[k].map(a=>({id:a[0],name:a[1],red:(a[2]|0)%4,...(a[3]?{e:a[3]}:{})}));
+  S.plans={};for(const k in p)S.plans[k]=p[k].map(a=>({id:a[0],name:a[1],red:(a[2]|0)%4,...(a[3]?{e:a[3]}:{}),...(isObj(a[4])?{f:a[4]}:{}),...(a[5]>1?{n:a[5]}:{}),...(a[6]?{u:a[6]}:{})}));
   S._t=rt;
 }
 
@@ -201,9 +219,9 @@ try{applyLook()}catch(e){}
 // ================= game layer =================
 const isRest=k=>!!(peek(k)&&peek(k).rest);
 function dayXP(e,k){
-  if(!e)return 0;let x=0,n=0;const hs=habitsForDay(k);
-  for(const h of hs)if(e.h&&e.h[h.id]){x+=10;n++}
-  if(hs.length&&n===hs.length)x+=25;
+  if(!e)return 0;let x=0;const hs=habitsForDay(k),cs=countedFor(k);
+  for(const h of hs)if(hitOf(e,h))x+=10;
+  if(cs.length&&cs.every(h=>hitOf(e,h)))x+=25;
   if(e.w!==""&&e.w!=null)x+=5; if(e.s!==""&&e.s!=null)x+=5; if(e.sc!==""&&e.sc!=null)x+=3; if(e.m)x+=5;
   return x;
 }
@@ -224,17 +242,27 @@ function renderHUD(celebrate){
 $("xpwrap").onclick=()=>toast(`${(+$("xpwrap").dataset.xp).toLocaleString()} XP in total · +10 per habit, +25 for a perfect day, small bonuses for logging`);
 $("xpwrap").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("xpwrap").click()}};
 // streak: unticked rest days neither add to nor break a streak
+// days a habit isn't due (Mon/Wed/Fri habits on a Tuesday) are skipped the same way.
+// Weekly-target habits count weeks: this week joins the streak once it's met, and an unfinished week never breaks it.
+function habitById(id){return habitsForDay(dkDate(new Date())).find(x=>x.id===id)||allHabits().find(x=>x.id===id)||{id}}
 function streak(id){
+  const x=typeof id==="object"?id:habitById(id);
+  if(isWk(x)){
+    const m=monOf(dkDate(new Date()));let n=weekHits(x,dkDate(m))>=x.f.w?1:0;
+    for(let i=0;i<520;i++){m.setDate(m.getDate()-7);if(weekHits(x,dkDate(m))>=x.f.w)n++;else break}
+    return n;
+  }
   const d=new Date();
-  if(!(peek(dkDate(d))&&peek(dkDate(d)).h[id]))d.setDate(d.getDate()-1);
+  if(!hitOf(peek(dkDate(d)),x))d.setDate(d.getDate()-1);
   let n=0;
-  for(;;){
-    const e=peek(dkDate(d));
-    if(e&&e.h&&e.h[id])n++;else if(e&&e.rest){}else break;
+  for(let i=0;i<4000;i++){
+    const k=dkDate(d),e=peek(k);
+    if(hitOf(e,x))n++;else if((e&&e.rest)||!dueOn(x,k)){}else break;
     d.setDate(d.getDate()-1);
   }
   return n;
 }
+const streakTxt=x=>{const n=streak(x),u=isWk(x)?"week":"day";return n?`🔥 ${n} ${u}${n>1?"s":""}`:"No streak yet"};
 function toast(t,label,fn,ms){
   const e=$("toast");e.textContent=t;e.classList.toggle("act",!!fn);
   if(fn){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{e.classList.remove("show");fn()};e.appendChild(b)}
@@ -253,13 +281,26 @@ function burst(x,y){
     document.body.appendChild(s);setTimeout(()=>s.remove(),1100);
   }
 }
-const doneCount=k=>{const e=peek(k);return e?habitsForDay(k).filter(h=>e.h&&e.h[h.id]).length:0};
-const pctOf=k=>{const n=habitsForDay(k).length;return n?doneCount(k)/n:0};
-function toggle(k,id){
-  const e=day(k);if(e.h[id])delete e.h[id];else e.h[id]=1;
+const doneCount=k=>{const e=peek(k);return e?countedFor(k).filter(h=>hitOf(e,h)).length:0};
+const pctOf=k=>{const n=countedFor(k).length;return n?doneCount(k)/n:0};
+const isPerfect=k=>{const cs=countedFor(k),e=peek(k);return cs.length>0&&cs.every(h=>hitOf(e,h))};
+// tap a habit: a tick habit flips; a number habit goes up one (step -1 takes one off)
+// returns true when this tap completed a perfect day
+function toggle(k,id,step){
+  const x=habitsForDay(k).find(q=>q.id===id)||habitById(id),e=day(k),was=isPerfect(k);
+  if(isNum(x)){const v=Math.max(0,Math.min(9999,valOf(e,x)+(step||1)));if(v)e.h[id]=v;else delete e.h[id]}
+  else if(e.h[id])delete e.h[id];else e.h[id]=1;
   pushDay(k);haptic();
-  const hs=habitsForDay(k);
-  return e.h[id]&&hs.length&&hs.every(x=>e.h[x.id]);
+  return !was&&isPerfect(k);
+}
+// what the small line under a habit says: progress, schedule and streak
+function hbSub(x,k,e){
+  const bits=[];
+  if(isNum(x))bits.push(`${valOf(e,x)}/${tgtOf(x)}${x.u?" "+esc(x.u):""}`);
+  if(isWk(x)){const w=weekHits(x,k);bits.push(w>=x.f.w?`✓ week done (${w}/${x.f.w})`:`${w}/${x.f.w} this week`)}
+  else if(!dueOn(x,k))bits.push("Not due today · "+schedText(x));
+  bits.push(streakTxt(x));
+  return bits.join(" · ");
 }
 
 
@@ -285,11 +326,20 @@ function mini(p){
   return `<svg class="mini" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="4"/><circle cx="14" cy="14" r="${r}" fill="none" stroke="${p>=1?"#2e7d32":"#e67e22"}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 14 14)"/></svg>`;
 }
 function changeDay(n){sel.setDate(sel.getDate()+n);renderToday()}
+// One habit card. Number habits get a progress bar and a small − button beside the card (a button can't sit inside a button).
+// Cards for habits that aren't due today, or weekly ones already met, are dimmed but still tappable.
+function hbHTML(x,k,e,i){
+  const hit=hitOf(e,x),v=valOf(e,x),t=tgtOf(x),num=isNum(x),off=!hit&&(!dueOn(x,k)||(isWk(x)&&weekHits(x,k)>=x.f.w));
+  const st=(()=>{const s=stepsTarget(x);return s&&e.st>0?` · 👟 ${kfmt(e.st)}/${kfmt(s)}`:""})();
+  const lab=num?` aria-label="${esc(x.name)}: ${v} of ${t}${x.u?" "+esc(x.u):""}${hit?", done":""}. Tap to add one"`:"";
+  const b=`<button class="hb ${colCls(x)} ${hit?"done":""} ${off?"off":""}" ${i!=null&&i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${hit}"${lab}><span class="chk${num&&!hit?" cnt":""}">${num&&!hit?(v||"+"):"✕"}</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${hbSub(x,k,e)}${st}</small></span>${num&&v&&!hit?`<i class="pbar" style="width:${Math.round(v/t*100)}%"></i>`:""}</button>`;
+  return num?`<div class="hbx">${b}<button class="hbm" data-m="${esc(x.id)}" aria-label="One less: ${esc(x.name)}"${v?"":" disabled"}>−</button></div>`:b;
+}
 function renderToday(){
   const k=dkDate(sel),e=peek(k)||{h:{},w:"",s:"",sc:"",m:""},O=opts();
   const hs=habitsForDay(k),rest=!!e.rest;
   const now=new Date(),todayK=dkDate(now),isT=k===todayK;
-  const done=doneCount(k),total=hs.length,p=total?done/total:0;
+  const done=doneCount(k),total=countedFor(k).length,p=total?done/total:0;
   const mon=new Date(sel);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
   let wk="";
   for(let i=0;i<7;i++){
@@ -301,7 +351,7 @@ function renderToday(){
   const diff=Math.round((new Date(todayK)-new Date(k))/864e5);
   const sub=isT?sel.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}):
     `${sel.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${diff>0?diff+" day"+(diff>1?"s":"")+" ago":"in "+(-diff)+" day"+(diff<-1?"s":"")}`;
-  const msg=!total?"Add some habits to begin":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
+  const msg=!hs.length?"Add some habits to begin":!total?"Nothing due today":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
   const R=32,C=2*Math.PI*R;
   let h=(isT?"":`<div class="tdyrow"><button class="btn" id="gotoday">↩ Back to today</button></div>`)+`<div class="week">${wk}</div>`;
   h+=`<div class="head"><div class="txt"><h1>${isT?esc(greet):esc(sel.toLocaleDateString(undefined,{weekday:"long"}))}</h1><p>${esc(sub)}</p><p><b>${esc(msg)}</b></p></div>
@@ -316,9 +366,9 @@ function renderToday(){
   // gentle nudge when yesterday was left empty (only for people who have been using the app)
   if(isT&&total&&!doneCount(yk)&&!isRest(yk)&&habitsForDay(yk).length&&Object.keys(S.days).some(x=>x<yk&&doneCount(x)>0))
     h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="fillyd">📝 Yesterday is empty — fill it in</button></div>`;
-  if(!done&&total&&k<=todayK&&hs.some(x=>peek(yk)&&peek(yk).h&&peek(yk).h[x.id]))h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="sameyd">↻ Same as yesterday</button></div>`;
-  h+=`<div class="habits">`+hs.map((x,i)=>{const st=streak(x.id);return `<button class="hb ${colCls(x)} ${e.h&&e.h[x.id]?"done":""}" ${i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}${(()=>{const t=stepsTarget(x);return t&&e.st>0?` · 👟 ${kfmt(e.st)}/${kfmt(t)}`:""})()}</small></span></button>`}).join("")+`</div>`;
-  if(!total)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(k)))}. <button class="btn pri" id="addfirst">Plan habits</button></div>`;
+  if(!done&&hs.length&&k<=todayK&&hs.some(x=>valOf(peek(yk),x)>0))h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="sameyd">↻ Same as yesterday</button></div>`;
+  h+=`<div class="habits">`+hs.map((x,i)=>hbHTML(x,k,e,i)).join("")+`</div>`;
+  if(!hs.length)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(k)))}. <button class="btn pri" id="addfirst">Plan habits</button></div>`;
   const fld=[];
   if(O.f.w)fld.push(`<div><label for="fw">⚖️ Weight (${O.unit})</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>`);
   if(O.f.s)fld.push(`<div><label for="fs">😴 Sleep (hours)</label><input id="fs" type="number" step="0.25" inputmode="decimal" placeholder="${esc(lastVal("s",k))}" value="${esc(e.s)}"></div>`);
@@ -335,18 +385,20 @@ function renderToday(){
   if($("gotoday"))$("gotoday").onclick=()=>{sel=new Date();renderToday()};
   if($("fillyd"))$("fillyd").onclick=()=>{sel=yd;renderToday();scrollTo({top:0})};
   if($("sameyd"))$("sameyd").onclick=()=>{
-    const ye=peek(yk),dd=day(k);hs.forEach(x=>{if(ye.h[x.id])dd.h[x.id]=1});pushDay(k);haptic();renderHUD(true);renderToday();
-    if(hs.every(x=>dd.h[x.id])){toast("⭐ Perfect day! +25 XP");burst(innerWidth/2,200)}
+    const ye=peek(yk),dd=day(k);hs.forEach(x=>{const v=valOf(ye,x);if(v)dd.h[x.id]=isNum(x)?v:1});pushDay(k);haptic();renderHUD(true);renderToday();
+    if(isPerfect(k)){toast("⭐ Perfect day! +25 XP");burst(innerWidth/2,200)}
   };
   $("restbtn").onclick=()=>{const dd=day(k);if(dd.rest)delete dd.rest;else dd.rest=1;pushDay(k);renderToday();toast(dd.rest?"Rest day on — streaks are safe":"Rest day off")};
   $("vToday").querySelectorAll(".hb").forEach(b=>b.onclick=()=>{
     if(k>todayK){toast("That day hasn't happened yet");return}
-    const id=b.dataset.id,was=!!(peek(k)&&peek(k).h[id]),nm=(hs.find(x=>x.id===id)||{}).name||"Habit";
+    const id=b.dataset.id,x=hs.find(q=>q.id===id)||{id},was=hitOf(peek(k),x),nm=x.name||"Habit";
     const perfect=toggle(k,id);renderHUD(true);
     const r=b.getBoundingClientRect();renderToday();
     if(perfect){toast("⭐ Perfect day! +25 XP");burst(r.left+r.width/2,r.top+r.height/2)}
+    else if(isNum(x)){const v=valOf(peek(k),x);toast(`${nm}: ${v}/${tgtOf(x)}${x.u?" "+x.u:""}${!was&&v>=tgtOf(x)?" ✓":""}`,"Undo",()=>{toggle(k,id,-1);renderHUD(true);renderToday()})}
     else if(was)toast(nm+" unticked","Undo",()=>{toggle(k,id);renderHUD(true);renderToday()});
   });
+  $("vToday").querySelectorAll(".hbm").forEach(b=>b.onclick=()=>{toggle(k,b.dataset.m,-1);renderHUD(false);renderToday()});
   const f=(id,key)=>{
     const el=$(id);if(!el)return;let t;
     // sensible limits so a typo (75 instead of 7.5 hours) can't wreck the charts and averages
@@ -399,9 +451,9 @@ function weightDelta(k0,v0){
 }
 function renderHome(){
   const now=new Date(),todayK=dkDate(now),hs=habitsForDay(todayK),e=peek(todayK)||{h:{}},O=opts();
-  const done=doneCount(todayK),total=hs.length,rest=isRest(todayK),p=total?done/total:0;
+  const done=doneCount(todayK),total=countedFor(todayK).length,rest=isRest(todayK),p=total?done/total:0;
   const hr=now.getHours(),greet=hr<5?"Still up?":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
-  const msg=!total?"Plan some habits to begin":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
+  const msg=!hs.length?"Plan some habits to begin":!total?"Nothing due today":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
   const R=32,C=2*Math.PI*R;
   let h=`<div class="head"><div class="txt"><h1>${esc(greet)}</h1><p>${esc(now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))}</p><p><b>${esc(msg)}</b></p></div>
    <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"😴":done+"/"+total}</div></div></div>`;
@@ -412,17 +464,18 @@ function renderHome(){
   if(total&&!doneCount(yk)&&!isRest(yk)&&habitsForDay(yk).length&&Object.keys(S.days).some(x=>x<yk&&doneCount(x)>0))
     h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="hfill">📝 Yesterday is empty — fill it in</button></div>`;
   // habits still to do today, tickable right here
-  const todo=hs.filter(x=>!(e.h&&e.h[x.id]));
-  if(!total)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(todayK)))}. <button class="btn pri" id="hplan">Plan habits</button></div>`;
+  // still to do today: due and not done (weekly ones only while the week's target isn't met yet)
+  const todo=hs.filter(x=>dueOn(x,todayK)&&!hitOf(e,x)&&!(isWk(x)&&weekHits(x,todayK)>=x.f.w));
+  if(!hs.length)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(todayK)))}. <button class="btn pri" id="hplan">Plan habits</button></div>`;
   else if(todo.length){
     h+=`<div class="chead" style="margin:4px 2px 8px"><h2>Next up</h2><button class="btn" id="hall">All habits ›</button></div><div class="habits">`+
-      todo.slice(0,6).map(x=>{const st=streak(x.id);return `<button class="hb ${colCls(x)}" data-id="${esc(x.id)}" aria-pressed="false"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`+
+      todo.slice(0,6).map(x=>hbHTML(x,todayK,e)).join("")+`</div>`+
       (todo.length>6?`<p class="note" style="text-align:center">+${todo.length-6} more on Today</p>`:"");
-  }else h+=`<div class="card" style="text-align:center"><b>${rest&&!done?"Rest day. Nothing to do 😴":"All "+total+" habits done 🎉"}</b></div>`;
+  }else h+=`<div class="card" style="text-align:center"><b>${rest&&!done?"Rest day. Nothing to do 😴":!total?"Nothing due today 🌿":"All "+total+" habits done 🎉"}</b></div>`;
   h+=`<div class="hq"><button class="btn pri" id="hlog">📝 Open today's log</button><button class="btn" id="hmonth">📖 This month</button></div>`;
   // best streaks right now
-  const ss=hs.map(x=>[x,streak(x.id)]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  if(ss.length)h+=`<div class="card"><div class="chead"><h2>Streaks</h2></div><div class="chips">${ss.map(([x,n])=>`<span class="chip">🔥 ${n} days · ${esc(x.name)}</span>`).join("")}</div></div>`;
+  const ss=hs.map(x=>[x,streak(x)]).filter(([x,n])=>n>=(isWk(x)?1:2)).sort((a,b)=>(b[1]*(isWk(b[0])?7:1))-(a[1]*(isWk(a[0])?7:1))).slice(0,3);
+  if(ss.length)h+=`<div class="card"><div class="chead"><h2>Streaks</h2></div><div class="chips">${ss.map(([x])=>`<span class="chip">${streakTxt(x)} · ${esc(x.name)}</span>`).join("")}</div></div>`;
   // snapshot of the latest weight, sleep and steps
   const tiles=[],lw=O.f.w?latestVal("w"):null,ls=O.f.s?latestVal("s"):null,lst=latestVal("st");
   if(lw){const d=weightDelta(lw[0],lw[1]);tiles.push(`<div><b>${lw[1]} ${O.unit}</b><span>weight · ${d==null?agoText(lw[0]):(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(1)+" in a week"}</span></div>`)}
@@ -439,11 +492,13 @@ function renderHome(){
   if($("hmonth"))$("hmonth").onclick=()=>{cur=new Date();cur.setDate(1);setView("month")};
   if($("hfill"))$("hfill").onclick=()=>{sel=yd;setView("today")};
   $("vHome").querySelectorAll(".hb").forEach(b=>b.onclick=()=>{
-    const id=b.dataset.id,nm=(hs.find(x=>x.id===id)||{}).name||"Habit",r=b.getBoundingClientRect();
+    const id=b.dataset.id,x=hs.find(q=>q.id===id)||{id},nm=x.name||"Habit",r=b.getBoundingClientRect();
     const perfect=toggle(todayK,id);renderHUD(true);renderHome();
     if(perfect){toast("⭐ Perfect day! +25 XP");burst(r.left+r.width/2,r.top+r.height/2)}
+    else if(isNum(x)){const v=valOf(peek(todayK),x);toast(`${nm}: ${v}/${tgtOf(x)}${x.u?" "+x.u:""}${v>=tgtOf(x)?" ✓":""}`,"Undo",()=>{toggle(todayK,id,-1);renderHUD(true);renderHome()})}
     else toast(nm+" ✓","Undo",()=>{toggle(todayK,id);renderHUD(true);renderHome()});
   });
+  $("vHome").querySelectorAll(".hbm").forEach(b=>b.onclick=()=>{toggle(todayK,b.dataset.m,-1);renderHUD(false);renderHome()});
 }
 
 // ================= year =================
@@ -452,7 +507,8 @@ function renderYear(){
   const now=new Date(),todayK=dkDate(now);
   const jan1=new Date(yr,0,1),dec31=new Date(yr,11,31);
   const start=new Date(jan1);start.setDate(start.getDate()-((start.getDay()+6)%7));
-  const isOn=k=>{const e=peek(k);if(!e)return 0;return yHabit==="all"?(habitsForDay(k).some(h=>e.h&&e.h[h.id])?1:0):(e.h&&e.h[yHabit]?1:0)};
+  const yx=yHabit==="all"?null:habitById(yHabit);
+  const isOn=k=>{const e=peek(k);if(!e)return 0;return yx?(hitOf(e,yx)?1:0):(habitsForDay(k).some(h=>hitOf(e,h))?1:0)};
   const level=k=>{
     if(yHabit!=="all")return isOn(k)?4:0;
     const p=pctOf(k);return p<=0?0:p<.34?1:p<.67?2:p<1?3:4};
@@ -469,12 +525,13 @@ function renderYear(){
   for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){
     const k=dkDate(d);if(k>todayK)break;elapsed++;
     const e=peek(k),hs=habitsForDay(k);
-    if(e)ticks+=yHabit==="all"?hs.filter(h=>e.h&&e.h[h.id]).length:(e.h&&e.h[yHabit]?1:0);
-    if(isOn(k)){active++;run++;best=Math.max(best,run)}else if(!isRest(k))run=0;
-    if(yHabit==="all"&&hs.length&&doneCount(k)===hs.length)perfect++;
+    if(e)ticks+=yx?(hitOf(e,yx)?1:0):hs.filter(h=>hitOf(e,h)).length;
+    if(isOn(k)){active++;run++;best=Math.max(best,run)}else if(!isRest(k)&&!(yx&&!dueOn(yx,k)))run=0;
+    if(!yx&&isPerfect(k))perfect++;
   }
   let cur2=0;{const d=new Date();if(!isOn(dkDate(d)))d.setDate(d.getDate()-1);
-    for(;;){const k=dkDate(d);if(isOn(k))cur2++;else if(!isRest(k))break;d.setDate(d.getDate()-1)}}
+    for(let i=0;i<4000;i++){const k=dkDate(d);if(isOn(k))cur2++;else if(!isRest(k)&&!(yx&&!dueOn(yx,k)))break;d.setDate(d.getDate()-1)}}
+  if(yx&&isWk(yx))cur2=streak(yx);
   const daysInYear=Math.round((dec31-jan1)/864e5)+1,den=yr<now.getFullYear()?daysInYear:yr>now.getFullYear()?1:elapsed;
   const AH=allHabits();
   const nowY=new Date().getFullYear();let h=`<div class="ynav"><button class="ibtn" id="yp" aria-label="Previous year">‹</button><b>${yr}</b><button class="ibtn" id="yn" aria-label="Next year">›</button></div>${yr!==nowY?`<div style="text-align:center;margin:-4px 0 10px"><button class="planbtn" id="ynow">↩ Back to ${nowY}</button></div>`:""}
@@ -485,14 +542,18 @@ function renderYear(){
    <div class="card"><h2>${yHabit==="all"?"The year so far":"Habit stats"}</h2><div class="stats">
     <div class="stat"><b>${ticks}</b><span>✕ marked</span></div>
     <div class="stat"><b>${active}</b><span>days active (${Math.round(active/den*100)}%)</span></div>
-    <div class="stat"><b>🔥 ${best}</b><span>best streak</span></div>
-    <div class="stat"><b>${cur2}</b><span>current streak</span></div>
+    <div class="stat"><b>🔥 ${best}</b><span>${yx&&isWk(yx)?"longest run of days":"best streak"}</span></div>
+    <div class="stat"><b>${cur2}</b><span>current streak${yx&&isWk(yx)?" (weeks)":""}</span></div>
     ${yHabit==="all"?`<div class="stat"><b>⭐ ${perfect}</b><span>perfect days</span></div><div class="stat"><b>Lv ${lvlFor(totalXP())}</b><span>${totalXP()} XP total</span></div>`:""}
    </div></div>`;
   if(yHabit==="all"&&AH.length){
     const rows=AH.map(x=>{
+      // daily / weekday habits: share of due days done. Weekly ones: days done against the weekly target
+      // (finished weeks count in full; this week only counts what you've done so far, so it can't drag the number down)
       let n=0,dn=0;for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){const k=dkDate(d);if(k>todayK)break;
-        if(habitsForDay(k).some(q=>q.id===x.id)){dn++;const e=peek(k);if(e&&e.h&&e.h[x.id])n++}}
+        const px=habitsForDay(k).find(q=>q.id===x.id);if(!px)continue;
+        if(isWk(px)){if((d.getDay()+6)%7===6||k===todayK){const w=weekHits(px,k);n+=Math.min(w,px.f.w);dn+=k===todayK?Math.min(w,px.f.w):px.f.w}}
+        else if(dueOn(px,k)){dn++;if(hitOf(peek(k),px))n++}}
       return dn?`<div class="bar ${colCls(x)}"><span class="hand bn">${esc((x.e?x.e+" ":"")+x.name)}</span><div class="t"><i style="width:${Math.round(n/dn*100)}%"></i></div><em>${Math.round(n/dn*100)}%</em></div>`:"";
     }).join("");
     if(rows)h+=`<div class="card"><h2>By habit</h2><div class="bars">${rows}</div><p class="note">Each habit is measured only over the months it was on your plan.</p></div>`;
@@ -625,9 +686,9 @@ function wkStats(start,n,todayK){
   let done=0,poss=0,perf=0,sl=0,sn=0,sp=0,spn=0;
   for(let i=0;i<n;i++){
     const d=new Date(start);d.setDate(start.getDate()+i);const k=dkDate(d);if(k>todayK)break;
-    const hs=habitsForDay(k),c=doneCount(k),e=peek(k);
+    const hs=countedFor(k),c=doneCount(k),e=peek(k);
     if(isRest(k)&&!c)continue;                       // rest days don't count against you
-    poss+=hs.length;done+=c;if(hs.length&&c>=hs.length)perf++;
+    poss+=hs.length;done+=c;if(isPerfect(k))perf++;
     if(e&&e.s!==""&&e.s!=null&&+e.s>0){sl+=+e.s;sn++}
     if(e&&e.st>0){sp+=+e.st;spn++}
   }
@@ -686,15 +747,21 @@ function renderJournal(){
   for(let d=1;d<=n;d++){
     const k=dk(y,m,d),e=peek(k)||{h:{}},hl=(isNow&&d===td?"rowhl ":"")+(e.rest?"restrow":"");
     t+=`<tr class="${hl}"><td class="dcol ${isNow&&d===td?"tdy":""}" data-go="${d}" title="Open this day">${d}</td>`+(O.f.w?`<td class="num"><input type="number" step="0.1" data-k="${k}" data-f="w" value="${esc(e.w)}" aria-label="Weight, day ${d}"></td>`:"");
-    for(const hb of hs)t+=`<td class="${colCls(hb)} ${e.h&&e.h[hb.id]?"x":""}" data-k="${k}" data-h="${esc(hb.id)}"></td>`;
+    for(const hb of hs){const v=valOf(e,hb),hit=v>=tgtOf(hb);
+      t+=`<td class="${colCls(hb)} ${hit?"x":""} ${dueOn(hb,k)?"":"nd"}" data-k="${k}" data-h="${esc(hb.id)}"${isNum(hb)?` title="${v}/${tgtOf(hb)}${hb.u?" "+esc(hb.u):""}"`:""}>${isNum(hb)&&v&&!hit?`<span class="cv">${v}</span>`:""}</td>`}
     t+=(O.f.s?`<td class="num sep"><input type="number" step="0.25" data-k="${k}" data-f="s" value="${esc(e.s)}" aria-label="Sleep hours, day ${d}"></td>`:"")+
        (O.f.sc?`<td class="num"><input type="number" data-k="${k}" data-f="sc" value="${esc(e.sc)}" aria-label="Sleep score, day ${d}"></td>`:"")+
        (hasSt?`<td class="stc ${e.st>=goalSt?"hit":""}" title="Steps from your watch">${e.st>0?(+e.st).toLocaleString():""}</td>`:"")+"</tr>";
   }
-  t+='</tbody><tfoot><tr><td class="dcol"></td>'+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak">🔥${streak(hb.id)}</td>`).join("")+"</tr></tfoot>";
+  t+='</tbody><tfoot><tr><td class="dcol"></td>'+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak${isWk(hb)?" (weeks)":""}">🔥${streak(hb)}${isWk(hb)?"w":""}</td>`).join("")+"</tr></tfoot>";
   $("tbl").innerHTML=t;
   $("tbl").querySelectorAll("td.dcol[data-go]").forEach(c=>c.onclick=()=>{sel=new Date(y,m,+c.dataset.go);setView("today")});
-  $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{if(c.dataset.k>dkDate(new Date())){toast("That day hasn't happened yet");return}const perfect=toggle(c.dataset.k,c.dataset.h);c.classList.toggle("x");renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
+  // a tap in the grid marks a number habit as fully done (or clears it); the exact count is set on Today
+  $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{if(c.dataset.k>dkDate(new Date())){toast("That day hasn't happened yet");return}
+    const k=c.dataset.k,x=hs.find(q=>q.id===c.dataset.h)||habitById(c.dataset.h);let perfect;
+    if(isNum(x)){const was=isPerfect(k),dd=day(k);if(hitOf(dd,x))delete dd.h[x.id];else dd.h[x.id]=tgtOf(x);pushDay(k);haptic();perfect=!was&&isPerfect(k);c.innerHTML=""}
+    else perfect=toggle(k,x.id);
+    c.classList.toggle("x",hitOf(peek(k),x));renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
   $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
   { const n=new Date();$("mnow").hidden=(n.getFullYear()===y&&n.getMonth()===m); }
@@ -760,13 +827,13 @@ function renderQuests(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),mk=`${y}-${pad(m+1)}`,hs=habitsFor(mk);
   let done=0,poss=0,perfect=0,logged=0,sl=0,sn=0,rests=0,stp=0,stn=0;
   const now=new Date(),last=(now.getFullYear()===y&&now.getMonth()===m)?now.getDate():(new Date(y,m+1,0)<now?n:0);
-  for(let d=1;d<=last;d++){const e=peek(dk(y,m,d));
-    const c=e?hs.filter(h=>e.h&&e.h[h.id]).length:0;
+  for(let d=1;d<=last;d++){const k=dk(y,m,d),e=peek(k);
+    const c=doneCount(k);
     if(e&&e.rest&&!c){rests++;continue}
-    poss+=hs.length;
-    if(e){done+=c;if(c&&c===hs.length)perfect++;if(c)logged++;if(e.s!==""&&e.s!=null){sl+=+e.s;sn++}if(e.st>0){stp+=+e.st;stn++}}}
+    poss+=countedFor(k).length;
+    if(e){done+=c;if(isPerfect(k))perfect++;if(hs.some(h=>valOf(e,h)>0))logged++;if(e.s!==""&&e.s!=null){sl+=+e.s;sn++}if(e.st>0){stp+=+e.st;stn++}}}
   const pc=poss?Math.round(done/poss*100):0;
-  const best=hs.map(h=>[h.name,streak(h.id)]).sort((a,b)=>b[1]-a[1])[0];
+  const best=hs.filter(h=>!isWk(h)).map(h=>[h.name,streak(h)]).sort((a,b)=>b[1]-a[1])[0];
   $("quests").innerHTML=`<b>This month</b><br>Completion: ${pc}% (${done}/${poss})<br>⭐ Perfect days: ${perfect}<br>Days logged: ${logged}/${last}`+
    (rests?`<br>😴 Rest days: ${rests}`:"")+
    (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(stn?`<br>👟 Avg steps: ${Math.round(stp/stn).toLocaleString()}`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"")+
@@ -915,13 +982,14 @@ function habitsModal(mk,confirmId){
   const inL=new Set(L.map(x=>x.id)),gone=allHabits().filter(x=>!inL.has(x.id));
   let h=`<h2>Plan your habits</h2>
    <div class="ynav" style="margin:6px 0 4px"><button class="ibtn" id="pm" aria-label="Previous month">‹</button><b>${esc(mkLabel(mk))}</b><button class="ibtn" id="nm" aria-label="Next month">›</button></div>
-   <p>${esc(inheritTxt)} Changes apply from <b>${esc(mkLabel(mk))}</b> onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked. Tap a habit's dot to label it <b>green</b>, <b>yellow</b> or <b>red</b>.</p>`;
+   <p>${esc(inheritTxt)} Changes apply from <b>${esc(mkLabel(mk))}</b> onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked. Tap a habit's dot to label it <b>green</b>, <b>yellow</b> or <b>red</b>, and 📅 under it to choose how often (set days, or a number of times a week) or give it a daily number to reach.</p>`;
   L.forEach((x,i)=>{
     h+=`<div class="hrow"><button class="dot ${colCls(x)}" data-c="${i}" aria-label="Colour for ${esc(x.name)}: ${colName(x)}. Tap to change"></button>
     <button type="button" class="emo ${x.e?"":"none"}" data-e="${i}" aria-label="Emoji for ${esc(x.name)}: ${x.e?esc(x.e):"none"}. Tap to choose">${x.e?esc(x.e):"🙂"}</button>
     <input type="text" data-n="${i}" value="${esc(x.name)}" maxlength="30" aria-label="Habit name">
     <button class="btn" data-u="${i}" aria-label="Move up" ${i?"":"disabled"}>↑</button><button class="btn" data-d="${i}" aria-label="Move down" ${i<L.length-1?"":"disabled"}>↓</button>
-    <button class="btn ${confirmId===x.id?"danger":""}" data-x="${i}" aria-label="Remove from this month">${confirmId===x.id?"Sure?":"✕"}</button></div>`});
+    <button class="btn ${confirmId===x.id?"danger":""}" data-x="${i}" aria-label="Remove from this month">${confirmId===x.id?"Sure?":"✕"}</button></div>
+    <button class="hopt" data-o="${i}" aria-label="How often and how much for ${esc(x.name)}: ${esc(optText(x))}. Tap to change">📅 ${esc(optText(x))} ›</button>`});
   if(!L.length)h+=`<p>No habits in this month yet.</p>`;
   if(gone.length)h+=`<p style="margin-top:12px"><b>Used before</b> — tap to bring one back with its history:</p><div class="pchips">${gone.map(x=>`<button class="pc ${colCls(x)}" data-b="${esc(x.id)}">+ ${esc((x.e?x.e+" ":"")+x.name)}</button>`).join("")}</div>`;
   h+=`<div class="rowm sp"><button class="btn" id="hadd">+ New habit</button>${own?`<button class="btn" id="hreset">Reset to previous plan</button>`:"<span></span>"}</div>
@@ -941,8 +1009,46 @@ function habitsModal(mk,confirmId){
   m.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const x=allHabits().find(q=>q.id===b.dataset.b);if(x){planFor(mk).push({...x});redo()}});
   $("hadd").onclick=()=>{if(planFor(mk).length>=MAX_HABITS){toast("That's the maximum: "+MAX_HABITS+" habits in a month");return}planFor(mk).push({id:"h"+Date.now().toString(36),name:"New habit",red:0});pushConfig();habitsModal(mk);
     const ins=$("modal").querySelectorAll("[data-n]");const l=ins[ins.length-1];l.focus();l.select()};
+  m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>habitOptsModal(mk,+b.dataset.o));
   if($("hreset"))$("hreset").onclick=()=>{delete S.plans[mk];pushConfig();habitsModal(mk)};
   $("hdone").onclick=closeModal;
+}
+const optText=x=>schedText(x)+(isNum(x)?` · ${tgtOf(x)}${x.u?" "+x.u:""} a day`:"");
+// How often (every day / some weekdays / N times a week) and how much (tick, or count up to a number) for one habit.
+function habitOptsModal(mk,i){
+  const x=habitsFor(mk)[i];if(!x){habitsModal(mk);return}
+  const mode=isWk(x)?"w":wkDays(x)?"d":"e",days=wkDays(x)||[1,3,5],per=isWk(x)?x.f.w:3;
+  const seg=(id,on,txt)=>`<button class="btn ${on?"pri":""}" data-mode="${id}" aria-pressed="${on}">${txt}</button>`;
+  openModal(`<h2>${x.e?esc(x.e)+" ":""}${esc(x.name)}</h2>
+   <p style="margin:2px 0 10px">Applies from <b>${esc(mkLabel(mk))}</b> onward, like the rest of the plan.</p>
+   <h3 style="margin:8px 0 6px">How often?</h3>
+   <div class="segs">${seg("e",mode==="e","Every day")}${seg("d",mode==="d","Set days")}${seg("w",mode==="w","Times a week")}</div>
+   <div id="o_d" ${mode==="d"?"":"hidden"}><div class="wdpick">${[1,2,3,4,5,6,0].map(d=>`<button class="btn ${days.includes(d)?"pri":""}" data-wd="${d}" aria-pressed="${days.includes(d)}">${WD[d]}</button>`).join("")}</div>
+     <p class="note">Days it isn't due don't count against you or break its streak.</p></div>
+   <div id="o_w" ${mode==="w"?"":"hidden"}><div class="stepper"><button class="btn" id="wmin" aria-label="Fewer times">−</button><b id="wnum">${per}</b><span>times a week</span><button class="btn" id="wplus" aria-label="More times">+</button></div>
+     <p class="note">Do it on any days you like. It's judged by the week (Monday to Sunday), its streak counts weeks, and days you skip never count as misses.</p></div>
+   <h3 style="margin:16px 0 6px">How much?</h3>
+   <div class="segs">${seg("t",!isNum(x),"Just tick it")}${seg("n",isNum(x),"Count up to a number")}</div>
+   <div id="o_n" ${isNum(x)?"":"hidden"}><div class="numrow"><label>Target <input id="ntgt" class="fld" type="number" inputmode="numeric" min="2" max="999" value="${isNum(x)?tgtOf(x):8}"></label>
+     <label>Unit <input id="nunit" class="fld" type="text" maxlength="12" placeholder="glasses" value="${esc(x.u||"")}"></label></div>
+     <p class="note">Each tap on the habit adds one; the − button beside it takes one off. It's done once you reach the target.</p></div>
+   <div class="rowm sp"><button class="btn" id="oback">‹ Back</button><button class="btn pri" id="odone">Save</button></div>`);
+  const m=$("modal");let md=mode,pick=[...days],w=per,cnt=isNum(x);
+  const show=()=>{m.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===md||(b.dataset.mode==="n"&&cnt)||(b.dataset.mode==="t"&&!cnt);b.classList.toggle("pri",on);b.setAttribute("aria-pressed",on)});
+    $("o_d").hidden=md!=="d";$("o_w").hidden=md!=="w";$("o_n").hidden=!cnt;$("wnum").textContent=w};
+  m.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{const v=b.dataset.mode;if(v==="t")cnt=false;else if(v==="n")cnt=true;else md=v;show()});
+  m.querySelectorAll("[data-wd]").forEach(b=>b.onclick=()=>{const d=+b.dataset.wd;pick=pick.includes(d)?pick.filter(q=>q!==d):[...pick,d];b.classList.toggle("pri",pick.includes(d));b.setAttribute("aria-pressed",pick.includes(d))});
+  $("wmin").onclick=()=>{w=Math.max(1,w-1);show()};$("wplus").onclick=()=>{w=Math.min(6,w+1);show()};
+  $("oback").onclick=()=>habitsModal(mk);
+  $("odone").onclick=()=>{
+    if(md==="d"&&!pick.length){toast("Pick at least one day");return}
+    const n=Math.round(+$("ntgt").value);
+    if(cnt&&!(n>=2&&n<=999)){toast("The target should be between 2 and 999");return}
+    const p=planFor(mk)[i];
+    if(md==="d"&&pick.length<7)p.f={d:pick.sort((a,b)=>a-b)};else if(md==="w")p.f={w};else delete p.f;
+    if(cnt){p.n=n;const u=$("nunit").value.trim().slice(0,12);if(u)p.u=u;else delete p.u}else{delete p.n;delete p.u}
+    normalizePlan(mk);pushConfig();render();habitsModal(mk);toast(`${p.name}: ${optText(p)}`);
+  };
 }
 // ================= emoji picker =================
 // A web page can't open the phone's emoji keyboard, so the emoji boxes open this grid instead of a text keyboard.
@@ -986,7 +1092,7 @@ function csvText(){
   const q=v=>{v=String(v==null?"":v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
   const AH=allHabits(),rows=[["date","weight","sleep_hours","sleep_score","steps","rest_day","memorable_moment",...AH.map(x=>x.name)].map(q).join(",")];
   Object.keys(S.days).sort().forEach(k=>{const e=S.days[k];
-    rows.push([k,e.w,e.s,e.sc,e.st,e.rest?1:"",e.m,...AH.map(x=>e.h&&e.h[x.id]?1:"")].map(q).join(","))});
+    rows.push([k,e.w,e.s,e.sc,e.st,e.rest?1:"",e.m,...AH.map(x=>{const v=valOf(e,x);return v?(isNum(x)?v:1):""})].map(q).join(","))});
   return rows.join("\n");
 }
 // Save a text file. On a phone the share sheet (Save to Files / Drive) is the dependable way; on a computer a normal download.
@@ -1380,7 +1486,7 @@ function mergeHealth(d){
     if(n>0){
       if(e.st!==n){day(k).st=n;changed=true;res.steps++}
       for(const h of habitsForDay(k)){const t=stepsTarget(h);
-        if(t&&n>=t&&!(e.h&&e.h[h.id])){day(k).h[h.id]=1;changed=true;res.ticks++}}
+        if(t&&n>=t&&!hitOf(e,h)){day(k).h[h.id]=tgtOf(h);changed=true;res.ticks++}}
     }
     if(changed)pushDay(k);
   }
