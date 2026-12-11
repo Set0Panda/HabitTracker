@@ -474,24 +474,28 @@ function seriesOf(field){
 }
 const movAvg=pts=>pts.map(p=>{const w=pts.filter(q=>q.i<=p.i&&q.i>p.i-7);return{i:p.i,v:w.reduce((a,q)=>a+q.v,0)/w.length}});
 const shortDate=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+// Daily steps goal: the number in a "10,000 steps"-style habit, else 10,000.
+const stepGoal=()=>{let g=0;for(const h of allHabits()){const t=stepsTarget(h);if(t>g)g=t}return g||10000};
+const kfmt=n=>n>=1000?(Math.round(n/100)/10)+"k":String(Math.round(n));
 function chartSVG(kind,s){
-  const W=340,H=170,L=32,R=8,T=10,B=22,pw=W-L-R,ph=H-T-B,O=opts(),goal=O.goal;
+  const W=340,H=170,L=kind==="steps"?36:32,R=8,T=10,B=22,pw=W-L-R,ph=H-T-B,O=opts(),goal=kind==="steps"?stepGoal():O.goal;
   const vs=s.pts.map(p=>p.v);
   let lo,hi;
-  if(kind==="sleep"){lo=0;hi=Math.max(10,Math.ceil(Math.max(...vs)))}
+  if(kind==="steps"){lo=0;hi=Math.max(goal*1.1,Math.max(...vs));const st=hi>20000?5000:2500;hi=Math.ceil(hi/st)*st}
+  else if(kind==="sleep"){lo=0;hi=Math.max(10,Math.ceil(Math.max(...vs)))}
   else{lo=Math.min(...vs);hi=Math.max(...vs);const pd=Math.max(.5,(hi-lo)*.2);lo=Math.floor((lo-pd)*2)/2;hi=Math.ceil((hi+pd)*2)/2}
   const X=i=>L+(s.days<=1?pw/2:i/(s.days-1)*pw),Y=v=>T+ph-(v-lo)/(hi-lo)*ph;
   const dec=kind==="sleep"?0:1;
   let g="";
-  for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4,y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-5}" y="${y+3}" text-anchor="end">${v.toFixed(dec)}</text>`}
+  for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4,y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-5}" y="${y+3}" text-anchor="end">${kind==="steps"?kfmt(v):v.toFixed(dec)}</text>`}
   g+=`<text x="${L}" y="${H-5}">${shortDate(s.from)}</text><text x="${W-R}" y="${H-5}" text-anchor="end">Today</text>`;
   if(s.days>20){const mid=new Date(s.from);mid.setDate(mid.getDate()+Math.floor(s.days/2));g+=`<text x="${X(Math.floor(s.days/2))}" y="${H-5}" text-anchor="middle">${shortDate(mid)}</text>`}
-  const unit=kind==="sleep"?"h":" "+O.unit;
+  const unit=kind==="sleep"?"h":kind==="steps"?" steps":" "+O.unit;
   const av=movAvg(s.pts),avPath=av.map((p,j)=>(j?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
-  if(kind==="sleep"){
+  if(kind==="sleep"||kind==="steps"){
     const bw=Math.max(1.5,Math.min(14,pw/s.days*.7)),cw=pw/Math.max(s.days,1);
     g+=`<line class="tgt" x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}"/>`;
-    for(const p of s.pts)g+=`<rect class="${p.v>=goal?"bg":p.v>=goal-1?"bn":"br"}" x="${X(p.i)-bw/2}" y="${Y(p.v)}" width="${bw}" height="${Math.max(0,Y(lo)-Y(p.v))}" rx="1.5"/>`;
+    for(const p of s.pts)g+=`<rect class="${p.v>=goal?"bg":p.v>=(kind==="steps"?goal*.7:goal-1)?"bn":"br"}" x="${X(p.i)-bw/2}" y="${Y(p.v)}" width="${bw}" height="${Math.max(0,Y(lo)-Y(p.v))}" rx="1.5"/>`;
     if(s.pts.length>1)g+=`<path class="avg" d="${avPath}"/>`;
     for(const p of s.pts)g+=`<rect class="hit" data-t="${esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+p.v+unit)}" x="${X(p.i)-cw/2}" y="${T}" width="${cw}" height="${ph}"/>`;
   }else{
@@ -503,7 +507,8 @@ function chartSVG(kind,s){
 }
 function trendsHTML(){
   const O=opts();
-  if(!O.f.w&&!O.f.s)return "";
+  const st=seriesOf("st");
+  if(!O.f.w&&!O.f.s&&!st.pts.length)return "";
   const rng=[[30,"30D"],[90,"90D"],[365,"1Y"],[0,"All"]];
   const chips=`<div class="rng">${rng.map(([v,l])=>`<button data-r="${v}" class="${trendRange===v?"on":""}">${l}</button>`).join("")}</div>`;
   const w=seriesOf("w"),s=seriesOf("s");
@@ -529,12 +534,20 @@ function trendsHTML(){
     }
     sh=`<div class="tsec" style="${O.f.w?"margin-top:22px":""}"><h3 class="th">😴 Sleep</h3>${sh}</div>`;
   }
-  return `<div class="card"><h2>Trends</h2>${chips}${wh}${sh}</div>`;
+  let th="";
+  if(st.pts.length){   // steps only appear once the watch has synced some (they can't be typed in)
+    const v=st.pts.map(p=>p.v),g=stepGoal(),hit=v.filter(x=>x>=g).length;
+    th=`<div class="tsec" style="${O.f.w||O.f.s?"margin-top:22px":""}"><h3 class="th">👟 Steps</h3>
+      <div class="read" id="rd-t">Tap a bar to see its value</div><div class="tchart">${chartSVG("steps",st)}</div>
+      <div class="tstats"><div><b>${Math.round(avg(v)).toLocaleString()}</b><span>daily average</span></div><div><b>${Math.round(hit/v.length*100)}%</b><span>days ≥ ${g.toLocaleString()}</span></div><div><b>${Math.max(...v).toLocaleString()}</b><span>best day</span></div><div><b>${Math.round(v.reduce((a,b)=>a+b,0)).toLocaleString()}</b><span>total</span></div></div>
+      <div class="key"><i class="k-bg"></i>${g.toLocaleString()}+ <i class="k-bn"></i>70%+ <i class="k-br"></i>under 70% <i class="k-av"></i>7-day average</div></div>`;
+  }
+  return `<div class="card"><h2>Trends</h2>${chips}${wh}${sh}${th}</div>`;
 }
 function bindTrends(){
   const root=$("vYear");
   root.querySelectorAll(".rng button").forEach(b=>b.onclick=()=>{trendRange=+b.dataset.r;renderYear()});
-  for(const id of["rd-w","rd-s"]){
+  for(const id of["rd-w","rd-s","rd-t"]){
     const rd=$(id);if(!rd)continue;
     rd.closest(".tsec").querySelectorAll(".tchart .hit").forEach(h=>h.onclick=()=>{rd.textContent=h.dataset.t;rd.classList.add("on")});
   }
@@ -554,15 +567,19 @@ function renderJournal(){
   $("mm").querySelectorAll("span").forEach(s=>s.onclick=()=>{sel=new Date(y,m,+s.dataset.go);setView("today")});
   $("mm").querySelectorAll("input").forEach(i=>i.onchange=()=>{const k=dk(y,m,+i.dataset.d);day(k).m=i.value;pushDay(k);renderHUD(true);renderQuests()});
   document.querySelector(".page.right .sleep").style.display=O.f.s?"":"none";
+  // steps come from the watch, so their column only appears in months that have some
+  let hasSt=false;for(let d=1;d<=n&&!hasSt;d++){const e=peek(dk(y,m,d));if(e&&e.st>0)hasSt=true}
   let t='<thead><tr><th class="dcol"></th>'+(O.f.w?`<th><div>Weight (${O.unit})</div></th>`:"");
   for(const hb of hs)t+=`<th class="${hb.red?"red":""}"><div>${esc((hb.e?hb.e+" ":"")+hb.name)}</div></th>`;
-  t+=(O.f.s?`<th><div>Sleep (h)</div></th>`:"")+(O.f.sc?`<th class="red"><div>Sleep score</div></th>`:"")+`</tr><tr class="line"><th class="dcol"></th>${O.f.w?"<th></th>":""}${hs.map(()=>"<th></th>").join("")}${O.f.s?"<th></th>":""}${O.f.sc?"<th></th>":""}</tr></thead><tbody>`;
+  t+=(O.f.s?`<th><div>Sleep (h)</div></th>`:"")+(O.f.sc?`<th class="red"><div>Sleep score</div></th>`:"")+(hasSt?`<th><div>👟 Steps</div></th>`:"")+`</tr><tr class="line"><th class="dcol"></th>${O.f.w?"<th></th>":""}${hs.map(()=>"<th></th>").join("")}${O.f.s?"<th></th>":""}${O.f.sc?"<th></th>":""}${hasSt?"<th></th>":""}</tr></thead><tbody>`;
+  const goalSt=stepGoal();
   for(let d=1;d<=n;d++){
     const k=dk(y,m,d),e=peek(k)||{h:{}},hl=(isNow&&d===td?"rowhl ":"")+(e.rest?"restrow":"");
     t+=`<tr class="${hl}"><td class="dcol ${isNow&&d===td?"tdy":""}" data-go="${d}" title="Open this day">${d}</td>`+(O.f.w?`<td class="num"><input type="number" step="0.1" data-k="${k}" data-f="w" value="${esc(e.w)}" aria-label="Weight, day ${d}"></td>`:"");
     for(const hb of hs)t+=`<td class="${hb.red?"red":""} ${e.h&&e.h[hb.id]?"x":""}" data-k="${k}" data-h="${esc(hb.id)}"></td>`;
     t+=(O.f.s?`<td class="num sep"><input type="number" step="0.25" data-k="${k}" data-f="s" value="${esc(e.s)}" aria-label="Sleep hours, day ${d}"></td>`:"")+
-       (O.f.sc?`<td class="num"><input type="number" data-k="${k}" data-f="sc" value="${esc(e.sc)}" aria-label="Sleep score, day ${d}"></td>`:"")+"</tr>";
+       (O.f.sc?`<td class="num"><input type="number" data-k="${k}" data-f="sc" value="${esc(e.sc)}" aria-label="Sleep score, day ${d}"></td>`:"")+
+       (hasSt?`<td class="stc ${e.st>=goalSt?"hit":""}" title="Steps from your watch">${e.st>0?(+e.st).toLocaleString():""}</td>`:"")+"</tr>";
   }
   t+='</tbody><tfoot><tr><td class="dcol"></td>'+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak">🔥${streak(hb.id)}</td>`).join("")+"</tr></tfoot>";
   $("tbl").innerHTML=t;
@@ -586,18 +603,18 @@ function drawSleep(){
 }
 function renderQuests(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),mk=`${y}-${pad(m+1)}`,hs=habitsFor(mk);
-  let done=0,poss=0,perfect=0,logged=0,sl=0,sn=0,rests=0;
+  let done=0,poss=0,perfect=0,logged=0,sl=0,sn=0,rests=0,stp=0,stn=0;
   const now=new Date(),last=(now.getFullYear()===y&&now.getMonth()===m)?now.getDate():(new Date(y,m+1,0)<now?n:0);
   for(let d=1;d<=last;d++){const e=peek(dk(y,m,d));
     const c=e?hs.filter(h=>e.h&&e.h[h.id]).length:0;
     if(e&&e.rest&&!c){rests++;continue}
     poss+=hs.length;
-    if(e){done+=c;if(c&&c===hs.length)perfect++;if(c)logged++;if(e.s!==""&&e.s!=null){sl+=+e.s;sn++}}}
+    if(e){done+=c;if(c&&c===hs.length)perfect++;if(c)logged++;if(e.s!==""&&e.s!=null){sl+=+e.s;sn++}if(e.st>0){stp+=+e.st;stn++}}}
   const pc=poss?Math.round(done/poss*100):0;
   const best=hs.map(h=>[h.name,streak(h.id)]).sort((a,b)=>b[1]-a[1])[0];
   $("quests").innerHTML=`<b>This month</b><br>Completion: ${pc}% (${done}/${poss})<br>⭐ Perfect days: ${perfect}<br>Days logged: ${logged}/${last}`+
    (rests?`<br>😴 Rest days: ${rests}`:"")+
-   (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"")+
+   (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(stn?`<br>👟 Avg steps: ${Math.round(stp/stn).toLocaleString()}`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"")+
    `<br><b>Quests</b> ${pc>=80?"✅":"⬜"} 80% completion · ${perfect>=7?"✅":"⬜"} 7 perfect days · ${logged>=20?"✅":"⬜"} log 20 days`;
 }
 
