@@ -711,10 +711,11 @@ function accountModal(msg,mode){
 
 // ================= first-run setup =================
 const PRESETS=[
- ["Body",[["ex","Exercise","💪"],["walk","Walk","🚶"],["str","Stretching","🤸"],["cold","Cold exposure","🧊"],["water","Drink water","💧"],["early","Early bedtime","🛏️"]]],
- ["Mind",[["med","Meditation","🧘"],["read","Read","📖"],["jour","Journal","✍️"],["grat","Gratitude","🙏"],["learn","Learn something","🧠"],["create","Create something","🎨"]]],
- ["Life & people",[["soc","Time with people","🫶"],["spk","Talk to a stranger","🗣️"],["alone","Time alone","🌿"],["nophone","No phone in bed","📵"],["out","Get outside","☀️"],["tidy","Tidy up","🧹"]]],
- ["Keep an eye on",[["cof","Coffee","☕",1],["alc","Alcohol","🍷",1],["sug","Sugar","🍬",1],["smoke","Smoking","🚬",1],["sau","Sauna","🧖",1],["junk","Junk food","🍟",1],["scroll","Doomscrolling","📱",1]]],
+ ["Move",[["ex","Workout (30+ min)","💪"],["steps","10,000 steps","👟"],["gym","Gym session","🏋️"],["run","Run","🏃"],["str","Stretch (10 min)","🤸"],["yoga","Yoga","🧘‍♀️"],["cycle","Bike ride","🚴"],["swim","Swim","🏊"]]],
+ ["Body & health",[["cold","Cold shower or plunge","🧊"],["water","Drink 2L+ water","💧"],["early","In bed by 11pm","🛏️"],["wake","Up by 7am","⏰"],["protein","Hit protein goal","🥩"],["veg","5 fruit & veg","🥗"],["sun","Sunlight in first hour","🌅"],["vit","Take vitamins/meds","💊"]]],
+ ["Mind",[["med","Meditate (10 min)","🧘"],["read","Read 20 pages","📖"],["jour","Journal","✍️"],["grat","Write 3 gratitudes","🙏"],["learn","Learn something (30 min)","🧠"],["deep","Deep work (2 hrs)","🎯"],["plan","Plan tomorrow","🗓️"],["create","Create something","🎨"],["lang","Language practice","🗣️"]]],
+ ["Life & people",[["soc","Quality time with people","🫶"],["spk","Talk to a stranger","👋"],["alone","Time alone (30 min)","🌿"],["call","Call a friend or family","📞"],["out","Outside 30+ min","☀️"],["nophone","No phone in bed","📵"],["tidy","Tidy up (10 min)","🧹"],["money","Check spending","💰"]]],
+ ["Keep an eye on",[["cof","Coffee","☕",1],["alc","Alcohol","🍷",1],["sug","Sugar or sweets","🍬",1],["smoke","Smoking or vaping","🚬",1],["sau","Sauna","🧖",1],["junk","Junk food","🍟",1],["scroll","Doomscrolling (1h+)","📱",1],["late","Screens after 10pm","📺",1]]],
 ];
 const STARTER_SET=["cold","ex","jour","alone","soc","str","read","spk","cof","sau","med"];
 let ob=null;
@@ -742,9 +743,9 @@ function obRender(){
     foot=`<button class="btn pri" id="obn">Get started</button>`+(cloudConfigured?`<button class="btn" id="oba">I already have an account</button>`:"");
   }else if(s===1){
     const sel=new Set(ob.picked);
-    body=`<h1>Pick your habits</h1><p class="sub">Choose what you want to track. You can change these any month — and past months keep theirs.</p>
+    body=`<h1>Pick your habits</h1><p class="sub">Tap to choose. Every habit can be renamed later — make "10,000 steps" 12,000, say — and you can plan different habits each month while past months keep theirs.</p>
      <button class="btn" id="obv" style="margin-bottom:2px">✨ Quick start: pick 11 popular habits for me</button>
-     <p class="sub" style="font-size:12px;margin:4px 0 0">Cold exposure, exercise, journal, time alone, time with people, stretching, read, talk to a stranger, coffee, sauna, meditation. You can untick any of them.</p>`+
+     <p class="sub" style="font-size:12px;margin:4px 0 0">${STARTER_SET.map(id=>esc(obNameOf(id)[1])).join(", ")}. You can untick any of them.</p>`+
      PRESETS.map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}${g==="Keep an eye on"?" <span style='text-transform:none;letter-spacing:0'>(shown in red)</span>":""}</h3><div class="pchips">`+l.map(([id,nm,em,red])=>`<button class="pc ${red?"red":""} ${sel.has(id)?"on":""}" data-p="${id}">${em} ${esc(nm)}</button>`).join("")+`</div></div>`).join("")+
      `<div class="pgroup"><h3>Your own</h3><div class="pchips">${ob.custom.map((c,i)=>`<button class="pc on ${c.red?"red":""}" data-cx="${i}">${esc((c.e?c.e+" ":"")+c.name)} ✕</button>`).join("")}</div>
       <div class="hrow" style="margin-top:8px"><input class="emo" id="cem" type="text" maxlength="4" placeholder="🙂" aria-label="Emoji"><input type="text" id="cnm" maxlength="30" placeholder="Add your own…" aria-label="Habit name"><button class="btn" id="cad">Add</button></div></div>`;
