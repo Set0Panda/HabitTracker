@@ -122,6 +122,60 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .bar .t i{display:block;height:100%;background:var(--accent);border-radius:6px}
 .bar.red .t i{background:var(--red)}
 .bar em{font-style:normal;color:var(--muted);text-align:right;font-size:12px}
+/* ---------- planning, rest days, badges, setup ---------- */
+.em{font-style:normal}
+.chead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chead h2{margin:0}
+.chead .btn{padding:6px 12px;font-size:13px}
+.wd .mini.rs{display:grid;place-items:center;font-size:17px;line-height:26px}
+.chip.lnk{cursor:pointer;background:var(--accent2);color:#23211d}
+.note{font-size:12px;color:var(--muted);margin:10px 0 0}
+tr.restrow td{background:#6aa8d422}
+.cell.rest{background:repeating-linear-gradient(45deg,#6aa8d455,#6aa8d455 2px,transparent 2px,transparent 4px)}
+.planbtn{font-family:var(--ui);font-size:12px;border:1px solid #0004;background:#fff8;border-radius:10px;padding:6px 10px;color:#23211d;cursor:pointer}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.badge{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center;opacity:.5;filter:grayscale(1)}
+.badge.got{opacity:1;filter:none;background:#f6c44533;border:1px solid #f6c44588}
+.badge .be{display:block;font-size:26px}
+.badge b{display:block;font-size:12px;margin-top:3px}
+.badge small{font-size:10.5px;color:var(--muted)}
+.modal .hrow{gap:4px}
+.modal .hrow .btn{padding:8px 0;width:30px;min-width:0;font-size:14px;text-align:center}
+.modal .hrow .dot{width:22px;height:22px}
+.modal .hrow .emo,.ob .emo{width:40px;flex:none;text-align:center;font-size:18px;padding-left:0;padding-right:0}
+.hrow .emo,.ob input[type=text]{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hrow .emo{font-size:18px;padding:8px 2px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pc{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:8px 13px;font-size:14px}
+.pc.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pc.red{border-color:#c0392b66}
+.pc.red.on{background:var(--red);border-color:var(--red);color:#fff}
+.tg{width:48px;height:28px;border-radius:16px;border:0;background:var(--line);position:relative;flex:none;padding:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0004}
+.tg.on{background:var(--good)}
+.tg.on::after{transform:translateX(20px)}
+.optrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;padding:8px 16px;background:var(--card)}
+.seg button.on{background:var(--ink);color:var(--card)}
+.step{display:flex;align-items:center;gap:12px}
+.step button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px}
+.ob{position:fixed;inset:0;z-index:12;background:var(--bg);display:none;flex-direction:column;overflow:auto;padding-top:env(safe-area-inset-top)}
+.ob.show{display:flex}
+.obin{width:100%;max-width:520px;margin:0 auto;padding:18px 18px 130px;flex:1}
+.obfoot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;background:linear-gradient(transparent,var(--bg) 30%);
+  padding:26px max(18px,calc((100vw - 520px)/2 + 18px)) calc(16px + env(safe-area-inset-bottom))}
+.obfoot .btn{flex:1;padding:14px;font-size:16px}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 18px}
+.dots i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.ob h1{font-size:28px;margin:0 0 8px;line-height:1.15}
+.ob .sub{color:var(--muted);line-height:1.5;margin:0 0 16px}
+.ob .hero{font-size:68px;text-align:center;margin:26px 0 6px}
+.ob .feat{display:flex;gap:14px;align-items:flex-start;margin:16px 0;line-height:1.4}
+.ob .feat>span{font-size:26px}
+.ob small{color:var(--muted)}
+.pgroup h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
 /* ---------- trends ---------- */
 .rng{display:flex;gap:6px;margin-bottom:14px}
 .rng button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 0;font-size:13px}
@@ -233,6 +287,7 @@ td.x::after{content:"✕";font-weight:700}
     <div class="book">
       <section class="page left">
         <div class="title"><button id="prev" aria-label="Previous month">‹</button><span id="mtitle"></span><button id="next" aria-label="Next month">›</button></div>
+        <div style="margin:8px 0 0"><button class="planbtn" id="planm">⚙ Plan habits</button></div>
         <div class="mantra"><div class="face">🙂</div><div class="bubble" id="mantra" contenteditable spellcheck="false" role="textbox" aria-label="Monthly mantra">Stay present</div></div>
         <h3>Memorable moments</h3>
         <div class="mm" id="mm"></div>
@@ -256,6 +311,7 @@ td.x::after{content:"✕";font-weight:700}
   <button id="tMore"><span>⋯</span>More</button>
 </nav>
 
+<div class="ob" id="ob" role="dialog" aria-modal="true" aria-label="Set up your journal"></div>
 <div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 

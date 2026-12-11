@@ -4,7 +4,7 @@ const DEF_HABITS=[
  {id:"alone",name:"Alone time",red:0},{id:"soc",name:"Socials (waking)",red:0},{id:"str",name:"Stretching",red:0},
  {id:"read",name:"Read 5+",red:0},{id:"spk",name:"Speak to stranger",red:0},
  {id:"cof",name:"Coffee",red:1},{id:"sau",name:"Sauna",red:1},{id:"med",name:"Meditation",red:1}];
-const freshState=()=>({habits:structuredClone(DEF_HABITS),mantras:{},days:{},_t:0});
+const freshState=()=>({habits:structuredClone(DEF_HABITS),plans:{},opts:null,mantras:{},days:{},_t:0});
 let S=load();
 let view="today", cur=new Date(), sel=new Date();
 cur.setDate(1);
@@ -14,7 +14,7 @@ const dk=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
 const dkDate=d=>dk(d.getFullYear(),d.getMonth(),d.getDate());
 const MONTHS=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.habits)return s}catch(e){}return freshState()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.habits){s.plans=s.plans||{};return s}}catch(e){}return freshState()}
 function cache(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const peek=k=>S.days[k];
 const day=k=>S.days[k]||(S.days[k]={w:"",h:{},s:"",sc:"",m:"",_t:0});
@@ -53,7 +53,7 @@ async function flush(){
         if(failed)throw r.error;
       }
     }
-    if(keys.includes("cfg")){const r=await sb.from("journal_config").upsert({user_id:user.id,habits:S.habits,mantras:{...S.mantras,_t:S._t},updated_at:new Date().toISOString()});if(r.error)throw r.error}
+    if(keys.includes("cfg")){const r=await sb.from("journal_config").upsert({user_id:user.id,habits:S.habits,mantras:packCfg(),updated_at:new Date().toISOString()});if(r.error)throw r.error}
     dirty=dirty.filter(k=>!keys.includes(k));saveDirty();
   }catch(e){toast("Couldn't sync — will retry")}
   flushing=false;status();
@@ -67,8 +67,9 @@ async function pull(){
     let changed=false;
     if(c.data){
       const rt=(c.data.mantras&&c.data.mantras._t)||0;
-      if(rt>(S._t||0)){S.habits=c.data.habits;const m={...c.data.mantras};delete m._t;S.mantras=m;S._t=rt;changed=true}
+      if(rt>(S._t||0)){unpackCfg(c.data);changed=true}
       else if((S._t||0)>rt)markDirty("cfg");
+      setObDone();
     }else markDirty("cfg");
     const remote={};
     for(const r of d.data){remote[r.day]=r.data;
@@ -87,12 +88,12 @@ function subscribe(){
       if(!S.days[r.day]||(r.data._t||0)>(S.days[r.day]._t||0)){S.days[r.day]=r.data;cache();remoteChanged()}})
    .on("postgres_changes",{event:"*",schema:"public",table:"journal_config",filter:`user_id=eq.${user.id}`},p=>{
       const r=p.new;if(!r)return;const rt=(r.mantras&&r.mantras._t)||0;
-      if(rt>(S._t||0)){S.habits=r.habits;const m={...r.mantras};delete m._t;S.mantras=m;S._t=rt;cache();remoteChanged()}})
+      if(rt>(S._t||0)){unpackCfg(r);cache();remoteChanged()}})
    .subscribe();
 }
 async function initSync(){
   status();
-  if(!cloudConfigured)return;
+  if(!cloudConfigured){maybeOnboard();return}
   sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   const {data}=await sb.auth.getSession();
   user=data.session?data.session.user:null;
@@ -100,7 +101,8 @@ async function initSync(){
     const u=session?session.user:null;const changed=(u&&u.id)!==(user&&user.id);user=u;
     if(changed){subscribe();status();if(user)setTimeout(pull,0)}
   });
-  subscribe();status();if(user)pull();
+  subscribe();status();
+  if(user){setObDone();pull()}else maybeOnboard();
 }
 window.addEventListener("online",()=>{status();pull()});
 window.addEventListener("offline",status);
@@ -109,9 +111,43 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
 let pending=false;
 const modalOpen=()=>$("ov").classList.contains("show");
 function busy(){const a=document.activeElement;return !!(a&&a.matches&&a.matches("input,textarea,[contenteditable]"))}
-function remoteChanged(){if(busy()||modalOpen())pending=true;else render()}
+function remoteChanged(){checkBadges(false);if(busy()||modalOpen())pending=true;else render()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!busy()&&!modalOpen()){pending=false;render()}},50));
 
+
+// ================= settings, plans (habits per month) =================
+const DEF_OPTS={unit:"kg",goal:7,f:{w:1,s:1,sc:1,m:1}};
+function opts(){const o=S.opts||{};return{unit:o.unit||"kg",goal:o.goal||7,f:{...DEF_OPTS.f,...(o.f||{})}}}
+const mkOf=k=>k.slice(0,7);
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const mkLabel=mk=>{const[y,m]=mk.split("-");return MON[+m-1]+" "+y};
+const mkShift=(mk,n)=>{const[y,m]=mk.split("-").map(Number);const d=new Date(y,m-1+n,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+// A month uses its own plan if it has one, otherwise the nearest earlier plan, otherwise the starting habits.
+function planKeyFor(mk,strict){let best=null;for(const k in S.plans)if((strict?k<mk:k<=mk)&&(best===null||k>best))best=k;return best}
+function habitsFor(mk){const k=planKeyFor(mk);return k?S.plans[k]:S.habits}
+function inheritedFor(mk){const k=planKeyFor(mk,true);return k?S.plans[k]:S.habits}
+const habitsForDay=k=>habitsFor(mkOf(k));
+// copy-on-write: edits go into this month's own plan, earlier months are never touched
+function planFor(mk){if(!S.plans[mk])S.plans[mk]=structuredClone(habitsFor(mk));return S.plans[mk]}
+function normalizePlan(mk){if(S.plans[mk]&&JSON.stringify(S.plans[mk])===JSON.stringify(inheritedFor(mk)))delete S.plans[mk]}
+// every habit that has ever existed (newest definition wins) so history is never lost
+function allHabits(){
+  const m=new Map();const add=l=>l.forEach(h=>m.set(h.id,{...(m.get(h.id)||{}),...h}));
+  add(S.habits);Object.keys(S.plans).sort().forEach(k=>add(S.plans[k]));
+  return [...m.values()];
+}
+// compact form for syncing (plans + preferences travel inside the existing config row)
+function packCfg(){
+  const p={};for(const k in S.plans)p[k]=S.plans[k].map(h=>[h.id,h.name,h.red?1:0,h.e||""]);
+  return{...S.mantras,_t:S._t,_o:S.opts||null,_p:p};
+}
+function unpackCfg(row){
+  const m={...row.mantras},rt=m._t||0,o=m._o,p=m._p||{};
+  delete m._t;delete m._o;delete m._p;
+  S.habits=row.habits;S.mantras=m;S.opts=o||S.opts;
+  S.plans={};for(const k in p)S.plans[k]=p[k].map(a=>({id:a[0],name:a[1],red:a[2]?1:0,...(a[3]?{e:a[3]}:{})}));
+  S._t=rt;
+}
 
 // ================= theme =================
 function applyTheme(){
@@ -121,14 +157,15 @@ function applyTheme(){
 try{applyTheme()}catch(e){}
 
 // ================= game layer =================
-function dayXP(e){
-  if(!e)return 0;let x=0,n=0;
-  for(const h of S.habits)if(e.h&&e.h[h.id]){x+=10;n++}
-  if(S.habits.length&&n===S.habits.length)x+=25;
+const isRest=k=>!!(peek(k)&&peek(k).rest);
+function dayXP(e,k){
+  if(!e)return 0;let x=0,n=0;const hs=habitsForDay(k);
+  for(const h of hs)if(e.h&&e.h[h.id]){x+=10;n++}
+  if(hs.length&&n===hs.length)x+=25;
   if(e.w!==""&&e.w!=null)x+=5; if(e.s!==""&&e.s!=null)x+=5; if(e.sc!==""&&e.sc!=null)x+=3; if(e.m)x+=5;
   return x;
 }
-const totalXP=()=>Object.values(S.days).reduce((a,e)=>a+dayXP(e),0);
+const totalXP=()=>{let t=0;for(const k in S.days)t+=dayXP(S.days[k],k);return t};
 const lvlFor=xp=>Math.floor(Math.sqrt(xp/60))+1;
 const xpAt=l=>(l-1)*(l-1)*60;
 let lastLevel=null;
@@ -139,12 +176,18 @@ function renderHUD(celebrate){
   $("xptxt").textContent=`${xp} XP · ${b-xp} to Lv ${l+1}`;
   if(celebrate&&lastLevel!==null&&l>lastLevel){toast(`🎉 Level up! You're Lv ${l}`);burst(innerWidth/2,90)}
   lastLevel=l;
+  if(celebrate)checkBadges(true);
 }
+// streak: unticked rest days neither add to nor break a streak
 function streak(id){
   const d=new Date();
   if(!(peek(dkDate(d))&&peek(dkDate(d)).h[id]))d.setDate(d.getDate()-1);
   let n=0;
-  while(peek(dkDate(d))&&peek(dkDate(d)).h[id]){n++;d.setDate(d.getDate()-1)}
+  for(;;){
+    const e=peek(dkDate(d));
+    if(e&&e.h&&e.h[id])n++;else if(e&&e.rest){}else break;
+    d.setDate(d.getDate()-1);
+  }
   return n;
 }
 function toast(t,label,fn,ms){
@@ -165,65 +208,120 @@ function burst(x,y){
     document.body.appendChild(s);setTimeout(()=>s.remove(),1100);
   }
 }
-const doneCount=k=>{const e=peek(k);return e?S.habits.filter(h=>e.h&&e.h[h.id]).length:0};
-const pctOf=k=>S.habits.length?doneCount(k)/S.habits.length:0;
+const doneCount=k=>{const e=peek(k);return e?habitsForDay(k).filter(h=>e.h&&e.h[h.id]).length:0};
+const pctOf=k=>{const n=habitsForDay(k).length;return n?doneCount(k)/n:0};
 function toggle(k,id){
   const e=day(k);if(e.h[id])delete e.h[id];else e.h[id]=1;
   pushDay(k);haptic();
-  return e.h[id]&&S.habits.length&&S.habits.every(x=>e.h[x.id]);
+  const hs=habitsForDay(k);
+  return e.h[id]&&hs.length&&hs.every(x=>e.h[x.id]);
+}
+
+// ================= badges =================
+function statsForBadges(){
+  const keys=Object.keys(S.days).sort();
+  const st={streak:0,perfect:0,ticks:0,logged:0,moments:0,level:lvlFor(totalXP())};
+  if(!keys.length)return st;
+  for(const k of keys){
+    const e=S.days[k],hs=habitsForDay(k),c=hs.filter(h=>e.h&&e.h[h.id]).length;
+    st.ticks+=c;if(c)st.logged++;if(hs.length&&c===hs.length)st.perfect++;if(e.m)st.moments++;
+  }
+  const first=keys[0],[y,m,d]=first.split("-"),end=new Date();end.setHours(0,0,0,0);
+  for(const h of allHabits()){
+    let run=0;
+    for(const dd=new Date(+y,+m-1,+d);dd<=end;dd.setDate(dd.getDate()+1)){
+      const e=peek(dkDate(dd));
+      if(e&&e.h&&e.h[h.id]){run++;if(run>st.streak)st.streak=run}else if(e&&e.rest){}else run=0;
+    }
+  }
+  return st;
+}
+const BADGES=[
+  ...[3,7,14,30,60,100,365].map(n=>({id:"st"+n,e:"🔥",t:n+"-day streak",f:"streak",n})),
+  ...[1,7,30,100].map(n=>({id:"pf"+n,e:"⭐",t:n===1?"First perfect day":n+" perfect days",f:"perfect",n})),
+  ...[50,250,1000,5000].map(n=>({id:"tk"+n,e:"✅",t:n+" ticks",f:"ticks",n})),
+  ...[7,30,100,365].map(n=>({id:"lg"+n,e:"📅",t:n+" days tracked",f:"logged",n})),
+  ...[10,50].map(n=>({id:"mm"+n,e:"📝",t:n+" memories",f:"moments",n})),
+  ...[5,10,20].map(n=>({id:"lv"+n,e:"🏆",t:"Level "+n,f:"level",n})),
+];
+let badgeSeen=null;
+function checkBadges(announce){
+  const st=statsForBadges(),earned=BADGES.filter(b=>st[b.f]>=b.n).map(b=>b.id);
+  if(badgeSeen===null){try{badgeSeen=JSON.parse(localStorage.getItem(KEY+".badges")||"null")}catch(e){}}
+  if(badgeSeen===null){badgeSeen=earned;try{localStorage.setItem(KEY+".badges",JSON.stringify(earned))}catch(e){}return st}
+  const fresh=earned.filter(id=>!badgeSeen.includes(id));
+  if(fresh.length){
+    badgeSeen=[...new Set([...badgeSeen,...earned])];try{localStorage.setItem(KEY+".badges",JSON.stringify(badgeSeen))}catch(e){}
+    if(announce){const b=BADGES.find(x=>x.id===fresh[fresh.length-1]);setTimeout(()=>{toast(`${b.e} Badge unlocked: ${b.t}`,null,null,3200);burst(innerWidth/2,120)},700)}
+  }
+  return st;
+}
+function badgesHTML(){
+  const st=checkBadges(false);
+  return `<div class="card"><h2>Badges</h2><div class="badges">`+BADGES.map(b=>{
+    const have=st[b.f]>=b.n;
+    return `<div class="badge ${have?"got":""}" title="${esc(b.t)}"><span class="be">${b.e}</span><b>${esc(b.t)}</b><small>${have?"Unlocked":Math.min(st[b.f],b.n)+" / "+b.n}</small></div>`}).join("")+`</div></div>`;
 }
 
 // ================= today =================
-let tipGone=false;try{tipGone=!!localStorage.getItem(KEY+".tip")}catch(e){}
 function mini(p){
   const r=10,c=2*Math.PI*r;
   return `<svg class="mini" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="4"/><circle cx="14" cy="14" r="${r}" fill="none" stroke="${p>=1?"#2e7d32":"#e67e22"}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 14 14)"/></svg>`;
 }
 function changeDay(n){sel.setDate(sel.getDate()+n);renderToday()}
 function renderToday(){
-  const k=dkDate(sel),e=peek(k)||{h:{},w:"",s:"",sc:"",m:""};
+  const k=dkDate(sel),e=peek(k)||{h:{},w:"",s:"",sc:"",m:""},O=opts();
+  const hs=habitsForDay(k),rest=!!e.rest;
   const now=new Date(),todayK=dkDate(now),isT=k===todayK;
-  const done=doneCount(k),total=S.habits.length,p=total?done/total:0;
-  // week strip (Mon–Sun)
+  const done=doneCount(k),total=hs.length,p=total?done/total:0;
   const mon=new Date(sel);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
   let wk="";
   for(let i=0;i<7;i++){
     const d=new Date(mon);d.setDate(mon.getDate()+i);const dkk=dkDate(d);
-    wk+=`<button class="wd ${dkk===k?"sel":""} ${dkk===todayK?"tdy":""} ${dkk>todayK?"future":""}" data-go="${dkk}" aria-label="${d.toDateString()}"><span>${d.toLocaleDateString(undefined,{weekday:"narrow"})}</span><b>${d.getDate()}</b>${mini(pctOf(dkk))}</button>`;
+    const ind=isRest(dkk)&&!doneCount(dkk)?`<span class="mini rs">😴</span>`:mini(pctOf(dkk));
+    wk+=`<button class="wd ${dkk===k?"sel":""} ${dkk===todayK?"tdy":""} ${dkk>todayK?"future":""}" data-go="${dkk}" aria-label="${d.toDateString()}"><span>${d.toLocaleDateString(undefined,{weekday:"narrow"})}</span><b>${d.getDate()}</b>${ind}</button>`;
   }
   const hr=now.getHours(),greet=hr<5?"Still up?":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
   const diff=Math.round((new Date(todayK)-new Date(k))/864e5);
   const sub=isT?sel.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}):
     `${sel.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${diff>0?diff+" day"+(diff>1?"s":"")+" ago":"in "+(-diff)+" day"+(diff<-1?"s":"")}`;
-  const msg=!total?"Add some habits to begin":done===total?"Perfect day! ⭐":done?`${total-done} to go`:"Tap a habit to tick it off";
+  const msg=!total?"Add some habits to begin":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
   const R=32,C=2*Math.PI*R;
   let h=(isT?"":`<div class="tdyrow"><button class="btn" id="gotoday">↩ Back to today</button></div>`)+`<div class="week">${wk}</div>`;
-  if(!tipGone&&!Object.keys(S.days).length)h+=`<div class="tip"><span>👋</span><div><b>Welcome!</b> Tap a habit to tick it. Swipe left or right to change day. Change your habits under <b>More → Habits</b>.</div><button id="tipx" aria-label="Dismiss">×</button></div>`;
   h+=`<div class="head"><div class="txt"><h1>${isT?esc(greet):esc(sel.toLocaleDateString(undefined,{weekday:"long"}))}</h1><p>${esc(sub)}</p><p><b>${esc(msg)}</b></p></div>
-   <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${done}/${total}</div></div></div>`;
-  h+=`<div class="habits">`+S.habits.map(x=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""} ${e.h&&e.h[x.id]?"done":""}" data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`;
-  if(!total)h+=`<div class="card" style="text-align:center">No habits yet. <button class="btn pri" id="addfirst">Add habits</button></div>`;
-  h+=`<div class="card" style="margin-top:14px"><h2>Daily log</h2><div class="log">
-    <div><label for="fw">Weight (kg)</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>
-    <div><label for="fs">Sleep (hours)</label><input id="fs" type="number" step="0.25" inputmode="decimal" placeholder="${esc(lastVal("s",k))}" value="${esc(e.s)}"></div>
-    <div><label for="fsc">Sleep score</label><input id="fsc" type="number" inputmode="numeric" value="${esc(e.sc)}"></div></div>
-    <div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>
-    <div class="chips"><span class="chip">+${dayXP(peek(k))} XP</span>${e.s?`<span class="chip">😴 ${esc(e.s)}h</span>`:""}${e.w?`<span class="chip">⚖️ ${esc(e.w)} kg</span>`:""}</div></div>`;
+   <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"😴":done+"/"+total}</div></div></div>`;
+  // same as yesterday
+  const yd=new Date(sel);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
+  if(!done&&total&&k<=todayK&&hs.some(x=>peek(yk)&&peek(yk).h&&peek(yk).h[x.id]))h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="sameyd">↻ Same as yesterday</button></div>`;
+  h+=`<div class="habits">`+hs.map(x=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""} ${e.h&&e.h[x.id]?"done":""}" data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`;
+  if(!total)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(k)))}. <button class="btn pri" id="addfirst">Plan habits</button></div>`;
+  const fld=[];
+  if(O.f.w)fld.push(`<div><label for="fw">Weight (${O.unit})</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>`);
+  if(O.f.s)fld.push(`<div><label for="fs">Sleep (hours)</label><input id="fs" type="number" step="0.25" inputmode="decimal" placeholder="${esc(lastVal("s",k))}" value="${esc(e.s)}"></div>`);
+  if(O.f.sc)fld.push(`<div><label for="fsc">Sleep score</label><input id="fsc" type="number" inputmode="numeric" value="${esc(e.sc)}"></div>`);
+  h+=`<div class="card" style="margin-top:14px"><div class="chead"><h2>Daily log</h2><button class="btn ${rest?"pri":""}" id="restbtn" aria-pressed="${rest}">😴 Rest day</button></div>
+    ${fld.length?`<div class="log" style="grid-template-columns:repeat(${fld.length},1fr)">${fld.join("")}</div>`:""}
+    ${O.f.m?`<div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>`:""}
+    <div class="chips"><span class="chip">+${dayXP(peek(k),k)} XP</span>${e.s?`<span class="chip">😴 ${esc(e.s)}h</span>`:""}${e.w?`<span class="chip">⚖️ ${esc(e.w)} ${O.unit}</span>`:""}<span class="chip lnk" id="planchip">📅 ${esc(mkLabel(mkOf(k)))} habits</span></div></div>`;
   $("vToday").innerHTML=h;
   $("vToday").querySelectorAll(".wd").forEach(b=>b.onclick=()=>{const[y,m,d]=b.dataset.go.split("-");sel=new Date(+y,+m-1,+d);renderToday()});
-  if($("tipx"))$("tipx").onclick=()=>{tipGone=true;try{localStorage.setItem(KEY+".tip","1")}catch(e){}renderToday()};
-  if($("addfirst"))$("addfirst").onclick=()=>habitsModal();
+  if($("addfirst"))$("addfirst").onclick=()=>habitsModal(mkOf(k));
+  $("planchip").onclick=()=>habitsModal(mkOf(k));
   if($("gotoday"))$("gotoday").onclick=()=>{sel=new Date();renderToday()};
+  if($("sameyd"))$("sameyd").onclick=()=>{
+    const ye=peek(yk),dd=day(k);hs.forEach(x=>{if(ye.h[x.id])dd.h[x.id]=1});pushDay(k);haptic();renderHUD(true);renderToday();
+    if(hs.every(x=>dd.h[x.id])){toast("⭐ Perfect day! +25 XP");burst(innerWidth/2,200)}
+  };
+  $("restbtn").onclick=()=>{const dd=day(k);if(dd.rest)delete dd.rest;else dd.rest=1;pushDay(k);renderToday();toast(dd.rest?"Rest day on — streaks are safe":"Rest day off")};
   $("vToday").querySelectorAll(".hb").forEach(b=>b.onclick=()=>{
-    const id=b.dataset.id,was=!!(peek(k)&&peek(k).h[id]),nm=(S.habits.find(x=>x.id===id)||{}).name||"Habit";
+    const id=b.dataset.id,was=!!(peek(k)&&peek(k).h[id]),nm=(hs.find(x=>x.id===id)||{}).name||"Habit";
     const perfect=toggle(k,id);renderHUD(true);
     const r=b.getBoundingClientRect();renderToday();
     if(perfect){toast("⭐ Perfect day! +25 XP");burst(r.left+r.width/2,r.top+r.height/2)}
     else if(was)toast(nm+" unticked","Undo",()=>{toggle(k,id);renderHUD(true);renderToday()});
   });
-  // save as you type (debounced) so nothing is lost if the app is closed mid-entry
   const f=(id,key)=>{
-    const el=$(id);let t;
+    const el=$(id);if(!el)return;let t;
     el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{day(k)[key]=el.value;pushDay(k);renderHUD(false)},600)};
     el.onchange=()=>{clearTimeout(t);day(k)[key]=el.value;pushDay(k);renderHUD(true);renderToday()};
   };
@@ -241,7 +339,7 @@ function renderToday(){
   },{passive:true});
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&modalOpen()){closeModal();return}
-    if(view==="today"&&!busy()&&!modalOpen()){if(e.key==="ArrowLeft")changeDay(-1);if(e.key==="ArrowRight")changeDay(1)}
+    if(view==="today"&&!busy()&&!modalOpen()&&!$("ob").classList.contains("show")){if(e.key==="ArrowLeft")changeDay(-1);if(e.key==="ArrowRight")changeDay(1)}
   });
 })();
 
@@ -251,7 +349,7 @@ function renderYear(){
   const now=new Date(),todayK=dkDate(now);
   const jan1=new Date(yr,0,1),dec31=new Date(yr,11,31);
   const start=new Date(jan1);start.setDate(start.getDate()-((start.getDay()+6)%7));
-  const isOn=k=>{const e=peek(k);if(!e)return 0;return yHabit==="all"?(S.habits.some(h=>e.h&&e.h[h.id])?1:0):(e.h&&e.h[yHabit]?1:0)};
+  const isOn=k=>{const e=peek(k);if(!e)return 0;return yHabit==="all"?(habitsForDay(k).some(h=>e.h&&e.h[h.id])?1:0):(e.h&&e.h[yHabit]?1:0)};
   const level=k=>{
     if(yHabit!=="all")return isOn(k)?4:0;
     const p=pctOf(k);return p<=0?0:p<.34?1:p<.67?2:p<1?3:4};
@@ -261,22 +359,25 @@ function renderYear(){
     if(wd===0){weeks++;months+=`<div>${d.getFullYear()===yr&&d.getDate()<=7?d.toLocaleDateString(undefined,{month:"short"}):""}</div>`}
     if(d.getFullYear()!==yr){cells+=`<span></span>`;continue}
     const k=dkDate(d);if(k===todayK)todayWeek=weeks-1;
-    cells+=`<button class="cell l${level(k)} ${k>todayK?"fut":""} ${k===todayK?"tdy":""}" data-k="${k}" aria-label="${d.toDateString()}${isOn(k)?", done":""}"></button>`;
+    const rs=isRest(k)&&!isOn(k);
+    cells+=`<button class="cell l${level(k)} ${rs?"rest":""} ${k>todayK?"fut":""} ${k===todayK?"tdy":""}" data-k="${k}" aria-label="${d.toDateString()}${isOn(k)?", done":rs?", rest day":""}"></button>`;
   }
-  // stats
   let ticks=0,active=0,best=0,run=0,perfect=0,elapsed=0;
   for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){
     const k=dkDate(d);if(k>todayK)break;elapsed++;
-    const e=peek(k);if(e)ticks+=yHabit==="all"?S.habits.filter(h=>e.h&&e.h[h.id]).length:(e.h&&e.h[yHabit]?1:0);
-    if(isOn(k)){active++;run++;best=Math.max(best,run)}else run=0;
-    if(yHabit==="all"&&S.habits.length&&doneCount(k)===S.habits.length)perfect++;
+    const e=peek(k),hs=habitsForDay(k);
+    if(e)ticks+=yHabit==="all"?hs.filter(h=>e.h&&e.h[h.id]).length:(e.h&&e.h[yHabit]?1:0);
+    if(isOn(k)){active++;run++;best=Math.max(best,run)}else if(!isRest(k))run=0;
+    if(yHabit==="all"&&hs.length&&doneCount(k)===hs.length)perfect++;
   }
-  let cur2=0;{const d=new Date();if(!isOn(dkDate(d)))d.setDate(d.getDate()-1);while(isOn(dkDate(d))){cur2++;d.setDate(d.getDate()-1)}}
+  let cur2=0;{const d=new Date();if(!isOn(dkDate(d)))d.setDate(d.getDate()-1);
+    for(;;){const k=dkDate(d);if(isOn(k))cur2++;else if(!isRest(k))break;d.setDate(d.getDate()-1)}}
   const daysInYear=Math.round((dec31-jan1)/864e5)+1,den=yr<now.getFullYear()?daysInYear:yr>now.getFullYear()?1:elapsed;
+  const AH=allHabits();
   let h=`<div class="ynav"><button class="ibtn" id="yp" aria-label="Previous year">‹</button><b>${yr}</b><button class="ibtn" id="yn" aria-label="Next year">›</button></div>
-   <select class="sel-habit" id="ysel" aria-label="Habit"><option value="all">All habits</option>${S.habits.map(x=>`<option value="${esc(x.id)}" ${x.id===yHabit?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+   <select class="sel-habit" id="ysel" aria-label="Habit"><option value="all">All habits</option>${AH.map(x=>`<option value="${esc(x.id)}" ${x.id===yHabit?"selected":""}>${esc((x.e?x.e+" ":"")+x.name)}</option>`).join("")}</select>
    <div class="card"><div class="heat" id="heat"><div class="mrow">${months}</div><div class="grid">${cells}</div></div>
-   <div class="legend">Less <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> More</div></div>
+   <div class="legend"><span class="cell rest"></span> rest day &nbsp; Less <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> More</div></div>
    ${trendsHTML()}
    <div class="card"><h2>${yHabit==="all"?"The year so far":"Habit stats"}</h2><div class="stats">
     <div class="stat"><b>${ticks}</b><span>✕ marked</span></div>
@@ -285,12 +386,15 @@ function renderYear(){
     <div class="stat"><b>${cur2}</b><span>current streak</span></div>
     ${yHabit==="all"?`<div class="stat"><b>⭐ ${perfect}</b><span>perfect days</span></div><div class="stat"><b>Lv ${lvlFor(totalXP())}</b><span>${totalXP()} XP total</span></div>`:""}
    </div></div>`;
-  if(yHabit==="all"&&S.habits.length){
-    h+=`<div class="card"><h2>By habit</h2><div class="bars">`+S.habits.map(x=>{
-      let n=0;for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){const k=dkDate(d);if(k>todayK)break;const e=peek(k);if(e&&e.h&&e.h[x.id])n++}
-      const pc=Math.round(n/den*100);
-      return `<div class="bar ${x.red?"red":""}"><span class="hand" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span><div class="t"><i style="width:${pc}%"></i></div><em>${pc}%</em></div>`}).join("")+`</div></div>`;
+  if(yHabit==="all"&&AH.length){
+    const rows=AH.map(x=>{
+      let n=0,dn=0;for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){const k=dkDate(d);if(k>todayK)break;
+        if(habitsForDay(k).some(q=>q.id===x.id)){dn++;const e=peek(k);if(e&&e.h&&e.h[x.id])n++}}
+      return dn?`<div class="bar ${x.red?"red":""}"><span class="hand" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((x.e?x.e+" ":"")+x.name)}</span><div class="t"><i style="width:${Math.round(n/dn*100)}%"></i></div><em>${Math.round(n/dn*100)}%</em></div>`:"";
+    }).join("");
+    if(rows)h+=`<div class="card"><h2>By habit</h2><div class="bars">${rows}</div><p class="note">Each habit is measured only over the months it was on your plan.</p></div>`;
   }
+  h+=badgesHTML();
   $("vYear").innerHTML=h;
   bindTrends();
   $("yp").onclick=()=>{yr--;renderYear()};
@@ -321,7 +425,7 @@ function seriesOf(field){
 const movAvg=pts=>pts.map(p=>{const w=pts.filter(q=>q.i<=p.i&&q.i>p.i-7);return{i:p.i,v:w.reduce((a,q)=>a+q.v,0)/w.length}});
 const shortDate=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
 function chartSVG(kind,s){
-  const W=340,H=170,L=32,R=8,T=10,B=22,pw=W-L-R,ph=H-T-B;
+  const W=340,H=170,L=32,R=8,T=10,B=22,pw=W-L-R,ph=H-T-B,O=opts(),goal=O.goal;
   const vs=s.pts.map(p=>p.v);
   let lo,hi;
   if(kind==="sleep"){lo=0;hi=Math.max(10,Math.ceil(Math.max(...vs)))}
@@ -332,12 +436,12 @@ function chartSVG(kind,s){
   for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4,y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-5}" y="${y+3}" text-anchor="end">${v.toFixed(dec)}</text>`}
   g+=`<text x="${L}" y="${H-5}">${shortDate(s.from)}</text><text x="${W-R}" y="${H-5}" text-anchor="end">Today</text>`;
   if(s.days>20){const mid=new Date(s.from);mid.setDate(mid.getDate()+Math.floor(s.days/2));g+=`<text x="${X(Math.floor(s.days/2))}" y="${H-5}" text-anchor="middle">${shortDate(mid)}</text>`}
-  const unit=kind==="sleep"?"h":" kg";
+  const unit=kind==="sleep"?"h":" "+O.unit;
   const av=movAvg(s.pts),avPath=av.map((p,j)=>(j?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
   if(kind==="sleep"){
     const bw=Math.max(1.5,Math.min(14,pw/s.days*.7)),cw=pw/Math.max(s.days,1);
-    g+=`<line class="tgt" x1="${L}" x2="${W-R}" y1="${Y(7)}" y2="${Y(7)}"/>`;
-    for(const p of s.pts)g+=`<rect class="${p.v>=7?"bg":p.v>=6?"bn":"br"}" x="${X(p.i)-bw/2}" y="${Y(p.v)}" width="${bw}" height="${Math.max(0,Y(lo)-Y(p.v))}" rx="1.5"/>`;
+    g+=`<line class="tgt" x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}"/>`;
+    for(const p of s.pts)g+=`<rect class="${p.v>=goal?"bg":p.v>=goal-1?"bn":"br"}" x="${X(p.i)-bw/2}" y="${Y(p.v)}" width="${bw}" height="${Math.max(0,Y(lo)-Y(p.v))}" rx="1.5"/>`;
     if(s.pts.length>1)g+=`<path class="avg" d="${avPath}"/>`;
     for(const p of s.pts)g+=`<rect class="hit" data-t="${esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+p.v+unit)}" x="${X(p.i)-cw/2}" y="${T}" width="${cw}" height="${ph}"/>`;
   }else{
@@ -348,26 +452,34 @@ function chartSVG(kind,s){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${kind} trend chart">${g}</svg>`;
 }
 function trendsHTML(){
+  const O=opts();
+  if(!O.f.w&&!O.f.s)return "";
   const rng=[[30,"30D"],[90,"90D"],[365,"1Y"],[0,"All"]];
   const chips=`<div class="rng">${rng.map(([v,l])=>`<button data-r="${v}" class="${trendRange===v?"on":""}">${l}</button>`).join("")}</div>`;
   const w=seriesOf("w"),s=seriesOf("s");
   const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-  let wh,sh;
-  if(w.pts.length<2)wh=`<div class="empty">Log your weight on at least two days (Today → Daily log) to see your trend.</div>`;
-  else{
-    const v=w.pts.map(p=>p.v),first=v[0],last=v[v.length-1],ch=last-first;
-    wh=`<div class="read" id="rd-w">Tap a point to see its value</div><div class="tchart">${chartSVG("weight",w)}</div>
-     <div class="tstats"><div><b>${last.toFixed(1)}</b><span>latest kg</span></div><div><b>${ch>0?"+":""}${ch.toFixed(1)}</b><span>change</span></div><div><b>${Math.min(...v).toFixed(1)}</b><span>lowest</span></div><div><b>${Math.max(...v).toFixed(1)}</b><span>highest</span></div></div>
-     <div class="key"><i class="k-ln"></i>daily <i class="k-av"></i>7-day average</div>`;
+  let wh="",sh="";
+  if(O.f.w){
+    if(w.pts.length<2)wh=`<div class="empty">Log your weight on at least two days (Today → Daily log) to see your trend.</div>`;
+    else{
+      const v=w.pts.map(p=>p.v),first=v[0],last=v[v.length-1],ch=last-first;
+      wh=`<div class="read" id="rd-w">Tap a point to see its value</div><div class="tchart">${chartSVG("weight",w)}</div>
+       <div class="tstats"><div><b>${last.toFixed(1)}</b><span>latest ${O.unit}</span></div><div><b>${ch>0?"+":""}${ch.toFixed(1)}</b><span>change</span></div><div><b>${Math.min(...v).toFixed(1)}</b><span>lowest</span></div><div><b>${Math.max(...v).toFixed(1)}</b><span>highest</span></div></div>
+       <div class="key"><i class="k-ln"></i>daily <i class="k-av"></i>7-day average</div>`;
+    }
+    wh=`<div class="tsec"><h3 class="th">⚖️ Weight</h3>${wh}</div>`;
   }
-  if(!s.pts.length)sh=`<div class="empty">Log your sleep hours (Today → Daily log) to see your trend.</div>`;
-  else{
-    const v=s.pts.map(p=>p.v),good=v.filter(x=>x>=7).length;
-    sh=`<div class="read" id="rd-s">Tap a bar to see its value</div><div class="tchart">${chartSVG("sleep",s)}</div>
-     <div class="tstats"><div><b>${avg(v).toFixed(1)}h</b><span>average</span></div><div><b>${Math.round(good/v.length*100)}%</b><span>nights ≥ 7h</span></div><div><b>${Math.max(...v)}h</b><span>longest</span></div><div><b>${Math.min(...v)}h</b><span>shortest</span></div></div>
-     <div class="key"><i class="k-bg"></i>7h+ <i class="k-bn"></i>6–7h <i class="k-br"></i>under 6h <i class="k-av"></i>7-day average</div>`;
+  if(O.f.s){
+    if(!s.pts.length)sh=`<div class="empty">Log your sleep hours (Today → Daily log) to see your trend.</div>`;
+    else{
+      const v=s.pts.map(p=>p.v),good=v.filter(x=>x>=O.goal).length;
+      sh=`<div class="read" id="rd-s">Tap a bar to see its value</div><div class="tchart">${chartSVG("sleep",s)}</div>
+       <div class="tstats"><div><b>${avg(v).toFixed(1)}h</b><span>average</span></div><div><b>${Math.round(good/v.length*100)}%</b><span>nights ≥ ${O.goal}h</span></div><div><b>${Math.max(...v)}h</b><span>longest</span></div><div><b>${Math.min(...v)}h</b><span>shortest</span></div></div>
+       <div class="key"><i class="k-bg"></i>${O.goal}h+ <i class="k-bn"></i>${O.goal-1}–${O.goal}h <i class="k-br"></i>under ${O.goal-1}h <i class="k-av"></i>7-day average</div>`;
+    }
+    sh=`<div class="tsec" style="${O.f.w?"margin-top:22px":""}"><h3 class="th">😴 Sleep</h3>${sh}</div>`;
   }
-  return `<div class="card"><h2>Trends</h2>${chips}<div class="tsec"><h3 class="th">⚖️ Weight</h3>${wh}</div><div class="tsec" style="margin-top:22px"><h3 class="th">😴 Sleep</h3>${sh}</div></div>`;
+  return `<div class="card"><h2>Trends</h2>${chips}${wh}${sh}</div>`;
 }
 function bindTrends(){
   const root=$("vYear");
@@ -380,10 +492,10 @@ function bindTrends(){
 
 // ================= month (journal spread) =================
 function renderJournal(){
-  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate();
+  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),O=opts();
   const now=new Date(),isNow=now.getFullYear()===y&&now.getMonth()===m,td=now.getDate();
+  const mk=`${y}-${pad(m+1)}`,hs=habitsFor(mk);
   $("mtitle").textContent=MONTHS[m]+" "+y;
-  const mk=`${y}-${pad(m+1)}`;
   $("mantra").textContent=S.mantras[mk]||"Stay present";
   let h="";
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d)),t=isNow&&d===td?"tdy":"";
@@ -391,24 +503,26 @@ function renderJournal(){
   $("mm").innerHTML=h;
   $("mm").querySelectorAll("span").forEach(s=>s.onclick=()=>{sel=new Date(y,m,+s.dataset.go);setView("today")});
   $("mm").querySelectorAll("input").forEach(i=>i.onchange=()=>{const k=dk(y,m,+i.dataset.d);day(k).m=i.value;pushDay(k);renderHUD(true);renderQuests()});
-  let t="<thead><tr><th><div>Weight (kg)</div></th>";
-  for(const hb of S.habits)t+=`<th class="${hb.red?"red":""}"><div>${esc(hb.name)}</div></th>`;
-  t+=`<th><div>Sleep (h)</div></th><th class="red"><div>Sleep score</div></th></tr><tr class="line"><th></th>${S.habits.map(()=>"<th></th>").join("")}<th></th><th></th></tr></thead><tbody>`;
+  document.querySelector(".page.right .sleep").style.display=O.f.s?"":"none";
+  let t="<thead><tr>"+(O.f.w?`<th><div>Weight (${O.unit})</div></th>`:"");
+  for(const hb of hs)t+=`<th class="${hb.red?"red":""}"><div>${esc((hb.e?hb.e+" ":"")+hb.name)}</div></th>`;
+  t+=(O.f.s?`<th><div>Sleep (h)</div></th>`:"")+(O.f.sc?`<th class="red"><div>Sleep score</div></th>`:"")+`</tr><tr class="line">${O.f.w?"<th></th>":""}${hs.map(()=>"<th></th>").join("")}${O.f.s?"<th></th>":""}${O.f.sc?"<th></th>":""}</tr></thead><tbody>`;
   for(let d=1;d<=n;d++){
-    const k=dk(y,m,d),e=peek(k)||{h:{}},hl=isNow&&d===td?"rowhl":"";
-    t+=`<tr class="${hl}"><td class="num"><input type="number" step="0.1" data-k="${k}" data-f="w" value="${esc(e.w)}" aria-label="Weight, day ${d}"></td>`;
-    for(const hb of S.habits)t+=`<td class="${hb.red?"red":""} ${e.h&&e.h[hb.id]?"x":""}" data-k="${k}" data-h="${esc(hb.id)}"></td>`;
-    t+=`<td class="num sep"><input type="number" step="0.25" data-k="${k}" data-f="s" value="${esc(e.s)}" aria-label="Sleep hours, day ${d}"></td>`;
-    t+=`<td class="num"><input type="number" data-k="${k}" data-f="sc" value="${esc(e.sc)}" aria-label="Sleep score, day ${d}"></td></tr>`;
+    const k=dk(y,m,d),e=peek(k)||{h:{}},hl=(isNow&&d===td?"rowhl ":"")+(e.rest?"restrow":"");
+    t+=`<tr class="${hl}">`+(O.f.w?`<td class="num"><input type="number" step="0.1" data-k="${k}" data-f="w" value="${esc(e.w)}" aria-label="Weight, day ${d}"></td>`:"");
+    for(const hb of hs)t+=`<td class="${hb.red?"red":""} ${e.h&&e.h[hb.id]?"x":""}" data-k="${k}" data-h="${esc(hb.id)}"></td>`;
+    t+=(O.f.s?`<td class="num sep"><input type="number" step="0.25" data-k="${k}" data-f="s" value="${esc(e.s)}" aria-label="Sleep hours, day ${d}"></td>`:"")+
+       (O.f.sc?`<td class="num"><input type="number" data-k="${k}" data-f="sc" value="${esc(e.sc)}" aria-label="Sleep score, day ${d}"></td>`:"")+"</tr>";
   }
-  t+="</tbody><tfoot><tr><td></td>"+S.habits.map(hb=>`<td title="current streak">🔥${streak(hb.id)}</td>`).join("")+"<td></td><td></td></tr></tfoot>";
+  t+="</tbody><tfoot><tr>"+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak">🔥${streak(hb.id)}</td>`).join("")+"</tr></tfoot>";
   $("tbl").innerHTML=t;
   $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{const perfect=toggle(c.dataset.k,c.dataset.h);c.classList.toggle("x");renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{day(i.dataset.k)[i.dataset.f]=i.value;pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
+  $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
   drawSleep();renderQuests();
 }
 function drawSleep(){
-  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),R=25,W=180,mx=10;
+  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),R=25,W=180,mx=10,goal=opts().goal;
   const svg=$("sleepsvg");svg.setAttribute("height",n*R+6);
   let s="";
   for(let i=0;i<=mx;i+=2)s+=`<line x1="${i/mx*W}" y1="0" x2="${i/mx*W}" y2="${n*R}" stroke="#e3ded0"/><text x="${i/mx*W+2}" y="10" font-size="9" fill="#777">${i}</text>`;
@@ -416,18 +530,22 @@ function drawSleep(){
   const pts=[];
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d));if(e&&e.s!==""&&e.s!=null){const v=Math.min(mx,+e.s);pts.push([v/mx*W,(d-.5)*R,+e.s])}}
   if(pts.length>1)s+=`<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="#23211d" stroke-width="1.5"/>`;
-  for(const p of pts)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${p[2]>=7?"#2e7d32":p[2]>=6?"#23211d":"#c0392b"}"/>`;
+  for(const p of pts)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${p[2]>=goal?"#2e7d32":p[2]>=goal-1?"#23211d":"#c0392b"}"/>`;
   svg.innerHTML=s;
 }
 function renderQuests(){
-  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate();
-  let done=0,poss=0,perfect=0,logged=0,sl=0,sn=0;
+  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),mk=`${y}-${pad(m+1)}`,hs=habitsFor(mk);
+  let done=0,poss=0,perfect=0,logged=0,sl=0,sn=0,rests=0;
   const now=new Date(),last=(now.getFullYear()===y&&now.getMonth()===m)?now.getDate():(new Date(y,m+1,0)<now?n:0);
-  for(let d=1;d<=last;d++){const e=peek(dk(y,m,d));poss+=S.habits.length;
-    if(e){const c=S.habits.filter(h=>e.h&&e.h[h.id]).length;done+=c;if(c&&c===S.habits.length)perfect++;if(c)logged++;if(e.s!==""&&e.s!=null){sl+=+e.s;sn++}}}
+  for(let d=1;d<=last;d++){const e=peek(dk(y,m,d));
+    const c=e?hs.filter(h=>e.h&&e.h[h.id]).length:0;
+    if(e&&e.rest&&!c){rests++;continue}
+    poss+=hs.length;
+    if(e){done+=c;if(c&&c===hs.length)perfect++;if(c)logged++;if(e.s!==""&&e.s!=null){sl+=+e.s;sn++}}}
   const pc=poss?Math.round(done/poss*100):0;
-  const best=S.habits.map(h=>[h.name,streak(h.id)]).sort((a,b)=>b[1]-a[1])[0];
+  const best=hs.map(h=>[h.name,streak(h.id)]).sort((a,b)=>b[1]-a[1])[0];
   $("quests").innerHTML=`<b>This month</b><br>Completion: ${pc}% (${done}/${poss})<br>⭐ Perfect days: ${perfect}<br>Days logged: ${logged}/${last}`+
+   (rests?`<br>😴 Rest days: ${rests}`:"")+
    (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"")+
    `<br><b>Quests</b> ${pc>=80?"✅":"⬜"} 80% completion · ${perfect>=7?"✅":"⬜"} 7 perfect days · ${logged>=20?"✅":"⬜"} log 20 days`;
 }
@@ -437,48 +555,86 @@ let lastFocus=null;
 function openModal(html){lastFocus=document.activeElement;$("modal").innerHTML=html;$("ov").classList.add("show");const f=$("modal").querySelector("input,button");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus()}
 function closeModal(){$("ov").classList.remove("show");pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
 $("ov").onclick=e=>{if(e.target===$("ov"))closeModal()};
+const viewMonthKey=()=>view==="month"?`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`:mkOf(view==="today"?dkDate(sel):dkDate(new Date()));
 
 function moreModal(){
   const th=localStorage.getItem(KEY+".theme")||"auto";
   openModal(`<h2>More</h2><div class="menu">
-   <button id="mh"><span>⚙️</span><div>Habits<small>Add, rename, reorder or recolour</small></div></button>
+   <button id="mh"><span>📅</span><div>Plan habits<small>Set habits for this month or any other month</small></div></button>
+   <button id="mp"><span>⚙️</span><div>Preferences<small>Units, sleep goal, what to track</small></div></button>
    <button id="ma"><span>☁️</span><div>${user?"Account & sync":"Sign in & sync"}<small>${user?esc(user.email):cloudConfigured?"Keep your journal on all your devices":"Sync isn't set up on this copy"}</small></div></button>
    <button id="mt"><span>${th==="dark"?"🌙":th==="light"?"☀️":"🌗"}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
    <button id="mb"><span>💾</span><div>Backup<small>Copy or restore your data as text</small></div></button></div>
    <div class="rowm"><button class="btn pri" id="mc">Close</button></div>`);
   $("mc").onclick=closeModal;
-  $("mh").onclick=()=>habitsModal();
+  $("mh").onclick=()=>habitsModal(viewMonthKey());
+  $("mp").onclick=()=>prefsModal();
   $("ma").onclick=()=>accountModal("",user?null:"in");
   $("mb").onclick=()=>dataModal();
   $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();moreModal()};
 }
-function habitsModal(confirmId){
-  let h=`<h2>Your habits</h2><p>Tap the dot to switch between black and red. Removing a habit hides it; your past ticks aren't deleted.</p>`;
-  S.habits.forEach((x,i)=>{
+function prefsModal(){
+  const O=opts();
+  const row=(k,l)=>`<div class="optrow"><span>${l}</span><button class="tg ${O.f[k]?"on":""}" data-f="${k}" role="switch" aria-checked="${!!O.f[k]}" aria-label="${l}"></button></div>`;
+  openModal(`<h2>Preferences</h2>
+   <div class="optrow"><span>Weight unit</span><div class="seg"><button data-u="kg" class="${O.unit==="kg"?"on":""}">kg</button><button data-u="lb" class="${O.unit==="lb"?"on":""}">lb</button></div></div>
+   <div class="optrow"><span>Sleep goal</span><div class="step"><button id="gm" aria-label="Less">−</button><b>${O.goal}h</b><button id="gp" aria-label="More">+</button></div></div>
+   <p style="margin-top:14px"><b>Track</b></p>${row("w","Weight")}${row("s","Sleep hours")}${row("sc","Sleep score")}${row("m","Memorable moment")}
+   <p>Turning something off only hides it. Everything you've logged is kept.</p>
+   <div class="rowm"><button class="btn pri" id="pdone">Done</button></div>`);
+  const save=()=>{S.opts=O;pushConfigOnly();prefsModal()};
+  $("modal").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{O.unit=b.dataset.u;save()});
+  $("modal").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{O.f[b.dataset.f]=O.f[b.dataset.f]?0:1;save()});
+  $("gm").onclick=()=>{O.goal=Math.max(5,O.goal-.5);save()};
+  $("gp").onclick=()=>{O.goal=Math.min(10,O.goal+.5);save()};
+  $("pdone").onclick=closeModal;
+}
+const pushConfigOnly=()=>pushConfig();
+
+// Plan habits for a given month. Changes apply from that month onward (until a month with its own plan);
+// earlier months keep their habits and no ticks are ever deleted.
+function habitsModal(mk,confirmId){
+  mk=mk||viewMonthKey();
+  const L=habitsFor(mk),own=!!S.plans[mk],src=planKeyFor(mk,true);
+  const inheritTxt=own?"This month has its own plan.":(planKeyFor(mk)?`Using the plan from ${mkLabel(planKeyFor(mk))}.`:"Using your starting habits.");
+  const inL=new Set(L.map(x=>x.id)),gone=allHabits().filter(x=>!inL.has(x.id));
+  let h=`<h2>Plan your habits</h2>
+   <div class="ynav" style="margin:6px 0 4px"><button class="ibtn" id="pm" aria-label="Previous month">‹</button><b>${esc(mkLabel(mk))}</b><button class="ibtn" id="nm" aria-label="Next month">›</button></div>
+   <p>${esc(inheritTxt)} Changes apply from <b>${esc(mkLabel(mk))}</b> onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked.</p>`;
+  L.forEach((x,i)=>{
     h+=`<div class="hrow"><button class="dot ${x.red?"red":""}" data-c="${i}" aria-label="Toggle colour"></button>
+    <input class="emo" type="text" data-e="${i}" value="${esc(x.e||"")}" maxlength="4" placeholder="🙂" aria-label="Emoji">
     <input type="text" data-n="${i}" value="${esc(x.name)}" maxlength="30" aria-label="Habit name">
-    <button class="btn" data-u="${i}" aria-label="Move up" ${i?"":"disabled"}>↑</button><button class="btn" data-d="${i}" aria-label="Move down" ${i<S.habits.length-1?"":"disabled"}>↓</button>
-    <button class="btn ${confirmId===x.id?"danger":""}" data-x="${i}" aria-label="Remove">${confirmId===x.id?"Sure?":"✕"}</button></div>`});
-  h+=`<div class="rowm sp"><button class="btn" id="hadd">+ Add habit</button><button class="btn pri" id="hdone">Done</button></div>`;
+    <button class="btn" data-u="${i}" aria-label="Move up" ${i?"":"disabled"}>↑</button><button class="btn" data-d="${i}" aria-label="Move down" ${i<L.length-1?"":"disabled"}>↓</button>
+    <button class="btn ${confirmId===x.id?"danger":""}" data-x="${i}" aria-label="Remove from this month">${confirmId===x.id?"Sure?":"✕"}</button></div>`});
+  if(!L.length)h+=`<p>No habits in this month yet.</p>`;
+  if(gone.length)h+=`<p style="margin-top:12px"><b>Used before</b> — tap to bring one back with its history:</p><div class="pchips">${gone.map(x=>`<button class="pc ${x.red?"red":""}" data-b="${esc(x.id)}">+ ${esc((x.e?x.e+" ":"")+x.name)}</button>`).join("")}</div>`;
+  h+=`<div class="rowm sp"><button class="btn" id="hadd">+ New habit</button>${own?`<button class="btn" id="hreset">Reset to previous plan</button>`:"<span></span>"}</div>
+   <div class="rowm"><button class="btn pri" id="hdone">Done</button></div>`;
   openModal(h);
-  const m=$("modal"),redo=c=>{pushConfig();habitsModal(c)};
-  m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const x=S.habits[+b.dataset.c];x.red=x.red?0:1;redo()});
-  m.querySelectorAll("[data-n]").forEach(i=>i.onchange=()=>{const v=i.value.trim();if(v){S.habits[+i.dataset.n].name=v;pushConfig()}});
-  m.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;[S.habits[i-1],S.habits[i]]=[S.habits[i],S.habits[i-1]];redo()});
-  m.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const i=+b.dataset.d;[S.habits[i+1],S.habits[i]]=[S.habits[i],S.habits[i+1]];redo()});
-  m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const x=S.habits[+b.dataset.x];
-    if(confirmId===x.id){S.habits.splice(+b.dataset.x,1);redo()}else habitsModal(x.id)});
-  $("hadd").onclick=()=>{S.habits.push({id:"h"+Date.now().toString(36),name:"New habit",red:0});pushConfig();habitsModal();
+  const m=$("modal"),redo=c=>{normalizePlan(mk);pushConfig();habitsModal(mk,c)};
+  $("pm").onclick=()=>habitsModal(mkShift(mk,-1));
+  $("nm").onclick=()=>habitsModal(mkShift(mk,1));
+  m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const x=planFor(mk)[+b.dataset.c];x.red=x.red?0:1;redo()});
+  m.querySelectorAll("[data-e]").forEach(i=>i.onchange=()=>{const x=planFor(mk)[+i.dataset.e],v=i.value.trim();if(v)x.e=v;else delete x.e;normalizePlan(mk);pushConfig()});
+  m.querySelectorAll("[data-n]").forEach(i=>i.onchange=()=>{const v=i.value.trim();if(v){planFor(mk)[+i.dataset.n].name=v;normalizePlan(mk);pushConfig()}});
+  m.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const p=planFor(mk),i=+b.dataset.u;[p[i-1],p[i]]=[p[i],p[i-1]];redo()});
+  m.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const p=planFor(mk),i=+b.dataset.d;[p[i+1],p[i]]=[p[i],p[i+1]];redo()});
+  m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.x];
+    if(confirmId===x.id){planFor(mk).splice(+b.dataset.x,1);redo()}else habitsModal(mk,x.id)});
+  m.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const x=allHabits().find(q=>q.id===b.dataset.b);if(x){planFor(mk).push({...x});redo()}});
+  $("hadd").onclick=()=>{planFor(mk).push({id:"h"+Date.now().toString(36),name:"New habit",red:0});pushConfig();habitsModal(mk);
     const ins=$("modal").querySelectorAll("[data-n]");const l=ins[ins.length-1];l.focus();l.select()};
+  if($("hreset"))$("hreset").onclick=()=>{delete S.plans[mk];pushConfig();habitsModal(mk)};
   $("hdone").onclick=closeModal;
 }
 function dataModal(msg){
   openModal(`<h2>Backup</h2><p>Copy this text to back up, or paste a backup here and tap Restore.${msg?`<br><b>${esc(msg)}</b>`:""}</p>
-  <textarea id="dt" aria-label="Backup data">${esc(JSON.stringify({habits:S.habits,mantras:S.mantras,days:S.days}))}</textarea>
+  <textarea id="dt" aria-label="Backup data">${esc(JSON.stringify({habits:S.habits,plans:S.plans,opts:S.opts,mantras:S.mantras,days:S.days}))}</textarea>
   <div class="rowm"><button class="btn" id="dcopy">Copy</button><button class="btn" id="drest">Restore from text</button><button class="btn pri" id="dclose">Close</button></div>`);
   $("dcopy").onclick=()=>{$("dt").select();try{navigator.clipboard.writeText($("dt").value).then(()=>toast("Copied"),()=>toast("Press Ctrl/Cmd+C to copy"))}catch(e){toast("Press Ctrl/Cmd+C to copy")}};
   $("drest").onclick=()=>{try{const d=JSON.parse($("dt").value);if(!d.habits||!d.days)throw 0;
-    S={habits:d.habits,mantras:d.mantras||{},days:d.days,_t:Date.now()};
+    S={habits:d.habits,plans:d.plans||{},opts:d.opts||null,mantras:d.mantras||{},days:d.days,_t:Date.now()};
     for(const k in S.days){S.days[k]._t=Date.now();S.days[k].h=S.days[k].h||{}}
     cache();markDirty("cfg");Object.keys(S.days).forEach(markDirty);toast("Restored");closeModal()}catch(e){dataModal("That doesn't look like a valid backup.")}};
   $("dclose").onclick=closeModal;
@@ -528,6 +684,96 @@ function accountModal(msg,mode){
     $("aerr").textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way."};
 }
 
+// ================= first-run setup =================
+const PRESETS=[
+ ["Body",[["ex","Exercise","💪"],["walk","Walk","🚶"],["str","Stretching","🤸"],["cold","Cold exposure","🧊"],["water","Drink water","💧"],["early","Early bedtime","🛏️"]]],
+ ["Mind",[["med","Meditation","🧘"],["read","Read","📖"],["jour","Journal","✍️"],["grat","Gratitude","🙏"],["learn","Learn something","🧠"],["create","Create something","🎨"]]],
+ ["Life & people",[["soc","Time with people","🫶"],["spk","Talk to a stranger","🗣️"],["alone","Time alone","🌿"],["nophone","No phone in bed","📵"],["out","Get outside","☀️"],["tidy","Tidy up","🧹"]]],
+ ["Keep an eye on",[["cof","Coffee","☕",1],["alc","Alcohol","🍷",1],["sug","Sugar","🍬",1],["smoke","Smoking","🚬",1],["sau","Sauna","🧖",1],["junk","Junk food","🍟",1],["scroll","Doomscrolling","📱",1]]],
+];
+const VIDEO_SET=["cold","ex","jour","alone","soc","str","read","spk","cof","sau","med"];
+let ob=null;
+const obOpen=()=>$("ob").classList.contains("show");
+function setObDone(){try{localStorage.setItem(KEY+".ob","1")}catch(e){}if(obOpen())hideOb()}
+function maybeOnboard(){
+  let done=false;try{done=!!localStorage.getItem(KEY+".ob")}catch(e){}
+  if(done||Object.keys(S.days).length||user)return;
+  ob={step:0,picked:[],custom:[],opts:{unit:"kg",goal:7,f:{w:1,s:1,sc:0,m:1}}};
+  $("ob").classList.add("show");obRender();
+}
+function hideOb(){$("ob").classList.remove("show");ob=null;render()}
+function obNameOf(id){for(const[,l]of PRESETS){const x=l.find(a=>a[0]===id);if(x)return x}return null}
+function obRender(){
+  if(!ob)return;
+  const s=ob.step,N=4;
+  const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i<=s?"on":""}"></i>`).join("")}</div>`;
+  let body="",foot="";
+  if(s===0){
+    body=`<div class="hero">📓</div><h1 style="text-align:center">Habit Journal</h1>
+     <p class="sub" style="text-align:center">A habit tracker that feels like a handwritten journal — with streaks, levels and a year-long view.</p>
+     <div class="feat"><span>✅</span><div><b>Tick off your day</b><br><small>A few taps each day. Swipe between days.</small></div></div>
+     <div class="feat"><span>📅</span><div><b>Plan month by month</b><br><small>Life changes — so your habits can too, without losing any history.</small></div></div>
+     <div class="feat"><span>🔥</span><div><b>See it add up</b><br><small>Streaks, badges, heatmaps and weight &amp; sleep trends.</small></div></div>`;
+    foot=`<button class="btn pri" id="obn">Get started</button>`+(cloudConfigured?`<button class="btn" id="oba">I already have an account</button>`:"");
+  }else if(s===1){
+    const sel=new Set(ob.picked);
+    body=`<h1>Pick your habits</h1><p class="sub">Choose what you want to track. You can change these any month — and past months keep theirs.</p>
+     <button class="btn" id="obv" style="margin-bottom:6px">Use the habits from the video journal</button>`+
+     PRESETS.map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}${g==="Keep an eye on"?" <span style='text-transform:none;letter-spacing:0'>(shown in red)</span>":""}</h3><div class="pchips">`+l.map(([id,nm,em,red])=>`<button class="pc ${red?"red":""} ${sel.has(id)?"on":""}" data-p="${id}">${em} ${esc(nm)}</button>`).join("")+`</div></div>`).join("")+
+     `<div class="pgroup"><h3>Your own</h3><div class="pchips">${ob.custom.map((c,i)=>`<button class="pc on ${c.red?"red":""}" data-cx="${i}">${esc((c.e?c.e+" ":"")+c.name)} ✕</button>`).join("")}</div>
+      <div class="hrow" style="margin-top:8px"><input class="emo" id="cem" type="text" maxlength="4" placeholder="🙂" aria-label="Emoji"><input type="text" id="cnm" maxlength="30" placeholder="Add your own…" aria-label="Habit name"><button class="btn" id="cad">Add</button></div></div>`;
+    foot=`<button class="btn" id="obb">Back</button><button class="btn pri" id="obn" ${ob.picked.length+ob.custom.length?"":"disabled"}>Next · ${ob.picked.length+ob.custom.length} chosen</button>`;
+  }else if(s===2){
+    const O=ob.opts,row=(k,l,sm)=>`<div class="optrow"><span>${l}<br><small style="color:var(--muted)">${sm}</small></span><button class="tg ${O.f[k]?"on":""}" data-f="${k}" role="switch" aria-checked="${!!O.f[k]}" aria-label="${l}"></button></div>`;
+    body=`<h1>What else to log?</h1><p class="sub">Optional numbers for each day. Turn off anything you don't care about — you can change this later in More.</p>
+     ${row("w","Weight","Daily weigh-in with a trend chart")}${row("s","Sleep hours","See how much you sleep")}${row("sc","Sleep score","From a watch or app, if you have one")}${row("m","Memorable moment","One line to remember each day")}
+     <div class="optrow"><span>Weight unit</span><div class="seg"><button data-u="kg" class="${O.unit==="kg"?"on":""}">kg</button><button data-u="lb" class="${O.unit==="lb"?"on":""}">lb</button></div></div>
+     ${O.f.s?`<div class="optrow"><span>Sleep goal</span><div class="step"><button id="gm" aria-label="Less">−</button><b>${O.goal}h</b><button id="gp" aria-label="More">+</button></div></div>`:""}`;
+    foot=`<button class="btn" id="obb">Back</button><button class="btn pri" id="obn">Next</button>`;
+  }else{
+    const n=ob.picked.length+ob.custom.length;
+    body=`<div class="hero">🎉</div><h1 style="text-align:center">You're all set</h1>
+     <p class="sub" style="text-align:center">${n} habit${n===1?"":"s"} ready to go. Tap them on the Today screen to tick them off.</p>
+     <div class="feat"><span>📅</span><div><b>Plan ahead</b><br><small>Open <b>More → Plan habits</b> to set up next month. Changes only affect that month onward.</small></div></div>
+     ${cloudConfigured?`<div class="feat"><span>☁️</span><div><b>Sync your devices</b><br><small>Make a free account to use the journal on your phone and computer. Only you can read it.</small></div></div>`:""}`;
+    foot=`<button class="btn" id="obb">Back</button>`+(cloudConfigured?`<button class="btn" id="obs">Start tracking</button><button class="btn pri" id="obc">Create account</button>`:`<button class="btn pri" id="obs">Start tracking</button>`);
+  }
+  $("ob").innerHTML=`<div class="obin">${dots}${body}</div><div class="obfoot">${foot}</div>`;
+  const g=id=>$(id);
+  if(g("obn"))g("obn").onclick=()=>{ob.step++;obRender();$("ob").scrollTo(0,0)};
+  if(g("obb"))g("obb").onclick=()=>{ob.step--;obRender();$("ob").scrollTo(0,0)};
+  if(g("oba"))g("oba").onclick=()=>accountModal("","in");
+  if(s===1){
+    $("ob").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const id=b.dataset.p,i=ob.picked.indexOf(id);if(i>=0)ob.picked.splice(i,1);else ob.picked.push(id);obRender()});
+    $("ob").querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>{ob.custom.splice(+b.dataset.cx,1);obRender()});
+    g("obv").onclick=()=>{ob.picked=[...VIDEO_SET];obRender()};
+    const add=()=>{const nm=g("cnm").value.trim();if(!nm)return;ob.custom.push({id:"h"+Date.now().toString(36)+ob.custom.length,name:nm,red:0,e:g("cem").value.trim()});obRender();g("cnm").focus()};
+    g("cad").onclick=add;g("cnm").onkeydown=e=>{if(e.key==="Enter")add()};
+  }
+  if(s===2){
+    $("ob").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ob.opts.f[b.dataset.f]=ob.opts.f[b.dataset.f]?0:1;obRender()});
+    $("ob").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{ob.opts.unit=b.dataset.u;obRender()});
+    if(g("gm")){g("gm").onclick=()=>{ob.opts.goal=Math.max(5,ob.opts.goal-.5);obRender()};g("gp").onclick=()=>{ob.opts.goal=Math.min(10,ob.opts.goal+.5);obRender()}}
+  }
+  if(s===3){
+    g("obs").onclick=()=>finishOb(false);
+    if(g("obc"))g("obc").onclick=()=>finishOb(true);
+  }
+}
+function finishOb(createAccount){
+  const hs=[];
+  for(const[,l]of PRESETS)for(const[id,nm,em,red]of l)if(ob.picked.includes(id))hs.push({id,name:nm,red:red?1:0,e:em});
+  // keep the order the person chose
+  hs.sort((a,b)=>ob.picked.indexOf(a.id)-ob.picked.indexOf(b.id));
+  for(const c of ob.custom)hs.push({id:c.id,name:c.name,red:0,...(c.e?{e:c.e}:{})});
+  S.habits=hs;S.plans={};S.opts=ob.opts;
+  try{localStorage.setItem(KEY+".ob","1")}catch(e){}
+  pushConfig();
+  hideOb();setView("today");
+  toast("You're all set! 🎉");
+  if(createAccount)accountModal("","up");
+}
+
 // ================= wiring =================
 const VIEWS={today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","tYear"]};
 function setView(v){
@@ -546,6 +792,7 @@ $("tMore").onclick=moreModal;
 $("sync").onclick=()=>accountModal("",user?null:"in");
 $("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
 $("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
+$("planm").onclick=()=>habitsModal(`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`);
 $("mantra").onblur=()=>{S.mantras[`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`]=$("mantra").textContent.trim();pushConfig()};
 $("mtitle").title="Back to this month";$("mtitle").style.cursor="pointer";
 $("mtitle").onclick=()=>{cur=new Date();cur.setDate(1);render()};
@@ -556,4 +803,5 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
 }
 let savedView=null;try{savedView=localStorage.getItem(KEY+".view")}catch(e){}
 setView(VIEWS[savedView]?savedView:"today");
+checkBadges(false);
 initSync();

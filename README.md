@@ -48,3 +48,10 @@ Service workers need http, not file://. Serve the folder with any static server,
 
 ## Notes if other people use it
 You're storing people's weight and sleep. Keep Supabase email confirmation on, and tell users what is stored (what they enter, readable only by them).
+
+## Updating an existing database
+When a release changes `supabase/hardening.sql` (for example, the per-month habit plans raised the config size limit to 60000), open the Supabase SQL Editor, paste that file and run it again. It is safe to re-run.
+
+## How habits per month work
+- Each month can have its own habit list. A month without one inherits from the nearest earlier month, so a change applies "from this month onward".
+- Earlier months are never rewritten, and removing a habit never deletes ticks: they stay stored and show in the months that used the habit. Removed habits can be brought back, history included, from the planner ("Used before").

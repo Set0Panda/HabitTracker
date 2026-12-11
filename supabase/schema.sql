@@ -47,4 +47,4 @@ alter table public.journal_days
   add constraint journal_days_range check (day between date '2020-01-01' and date '2060-12-31');
 
 alter table public.journal_config
-  add constraint journal_config_size check (octet_length(habits::text) + octet_length(mantras::text) <= 20000);
+  add constraint journal_config_size check (octet_length(habits::text) + octet_length(mantras::text) <= 60000);
