@@ -416,7 +416,7 @@ function accountModal(msg,mode){
     const email=$("aem").value.trim(),password=$("apw").value;
     if(!email||password.length<6){$("aerr").textContent="Enter an email and a password of 6+ characters.";return}
     $("ago").disabled=true;$("aerr").textContent="Working…";
-    const r=up?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+    const r=up?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
     if(r.error){accountModal(r.error.message,mode);return}
     if(up&&!r.data.session){accountModal("Check your email to confirm your account, then sign in.","in");return}
     closeModal();toast("Signed in");
