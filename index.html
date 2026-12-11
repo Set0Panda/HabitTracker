@@ -206,17 +206,20 @@ button.emo.none{opacity:.5;filter:grayscale(1)}
 .ob small{color:var(--muted)}
 .pgroup h3{font-size:calc(12px*var(--fs));text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
 /* ---------- trends ---------- */
-.rng{display:flex;gap:6px;margin-bottom:14px}
+.rng{display:flex;gap:6px;margin-bottom:12px;max-width:360px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 28px}
+.tsec{min-width:0}
+.tnote{margin:-4px 0 12px;font-size:calc(12px*var(--fs));color:var(--muted)}
 .rng button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 0;font-size:calc(13px*var(--fs))}
 .rng button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .th{margin:0 0 6px;font-size:calc(15px*var(--fs))}
 .read{font-size:calc(13px*var(--fs));color:var(--muted);min-height:20px;margin-bottom:2px}
 .read.on{color:var(--ink);font-weight:600}
 .tchart svg{width:100%;height:auto;display:block}
-.tchart text{fill:var(--muted);font-size:calc(9.5px*var(--fs));font-family:var(--ui)}
+.tchart text{fill:var(--muted);font-size:calc(11px*var(--fs));font-family:var(--ui)}
 .tchart .gl{stroke:var(--line);stroke-width:1}
-.tchart .ln{fill:none;stroke:var(--muted);stroke-width:1.1;opacity:.7}
-.tchart .avg{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tchart .ln{fill:none;stroke:var(--muted);stroke-width:1.5;opacity:.8}
+.tchart .avg{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tchart .pt{fill:var(--ink)}
 .tchart .tgt{stroke:var(--good);stroke-dasharray:4 3;stroke-width:1;opacity:.8}
 .tchart .bg{fill:var(--good)}.tchart .bn{fill:var(--accent2)}.tchart .br{fill:var(--red)}

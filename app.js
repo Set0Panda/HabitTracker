@@ -507,56 +507,64 @@ function renderYear(){
   const heat=$("heat");if(todayWeek>=0)heat.scrollLeft=Math.max(0,heat.scrollWidth*(todayWeek/weeks)-heat.clientWidth/2);
 }
 
-// ================= trends (weight + sleep) =================
-let trendRange=90;
+// ================= trends (weight + sleep + steps) =================
+let trendRange=90,trendW=0;   // trendW: the charts' real width in pixels, measured after the first draw
 function seriesOf(field){
   const today=new Date();today.setHours(0,0,0,0);
   const ok=e=>e&&e[field]!==""&&e[field]!=null&&isFinite(+e[field])&&+e[field]>0;
-  let from;
-  if(trendRange===0){
-    let min=null;for(const k in S.days)if(ok(S.days[k])&&(!min||k<min))min=k;
-    if(!min)return{pts:[],days:1};
-    const[y,m,d]=min.split("-");from=new Date(+y,+m-1,+d);
-  }else{from=new Date(today);from.setDate(today.getDate()-trendRange+1)}
-  const days=Math.max(1,Math.round((today-from)/864e5)+1),pts=[];
+  let first=null;for(const k in S.days)if(ok(S.days[k])&&(!first||k<first))first=k;
+  if(!first)return{pts:[],days:1,from:today,clipped:false};
+  const[fy,fm,fd]=first.split("-"),firstD=new Date(+fy,+fm-1,+fd);
+  let from,clipped=false;
+  if(trendRange===0)from=firstD;
+  else{from=new Date(today);from.setDate(today.getDate()-trendRange+1);
+    // don't draw weeks of empty chart before your first entry: start a couple of days before it instead
+    const lead=new Date(firstD);lead.setDate(firstD.getDate()-2);if(lead>from){from=lead;clipped=true}}
+  const days=Math.max(2,Math.round((today-from)/864e5)+1),pts=[];
   for(let i=0;i<days;i++){
     const d=new Date(from);d.setDate(from.getDate()+i);const k=dkDate(d),e=peek(k);
     if(ok(e))pts.push({i,k,d,v:+e[field]});
   }
-  return{pts,days,from};
+  return{pts,days,from,clipped};
 }
 const movAvg=pts=>pts.map(p=>{const w=pts.filter(q=>q.i<=p.i&&q.i>p.i-7);return{i:p.i,v:w.reduce((a,q)=>a+q.v,0)/w.length}});
 const shortDate=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
 // Daily steps goal: the number in a "10,000 steps"-style habit, else 10,000.
 const stepGoal=()=>{let g=0;for(const h of allHabits()){const t=stepsTarget(h);if(t>g)g=t}return g||10000};
 const kfmt=n=>n>=1000?(Math.round(n/100)/10)+"k":String(Math.round(n));
+// a "nice" step (1, 2, 2.5, 5 × 10ⁿ) so the axis reads 76.0 · 76.5 · 77.0 rather than 76.4 · 76.8
+function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
 function chartSVG(kind,s){
-  const W=340,H=170,L=kind==="steps"?36:32,R=8,T=10,B=22,pw=W-L-R,ph=H-T-B,O=opts(),goal=kind==="steps"?stepGoal():O.goal;
+  // drawn at its real on-screen width, so text and lines stay the same size on a phone and on a big monitor
+  const W=Math.round(trendW||340),H=W>520?200:170,L=kind==="steps"?38:34,R=10,T=10,B=24,pw=W-L-R,ph=H-T-B,O=opts(),goal=kind==="steps"?stepGoal():O.goal;
   const vs=s.pts.map(p=>p.v);
-  let lo,hi;
-  if(kind==="steps"){lo=0;hi=Math.max(goal*1.1,Math.max(...vs));const st=hi>20000?5000:2500;hi=Math.ceil(hi/st)*st}
-  else if(kind==="sleep"){lo=0;hi=Math.max(10,Math.ceil(Math.max(...vs)))}
-  else{lo=Math.min(...vs);hi=Math.max(...vs);const pd=Math.max(.5,(hi-lo)*.2);lo=Math.floor((lo-pd)*2)/2;hi=Math.ceil((hi+pd)*2)/2}
-  const X=i=>L+(s.days<=1?pw/2:i/(s.days-1)*pw),Y=v=>T+ph-(v-lo)/(hi-lo)*ph;
-  const dec=kind==="sleep"?0:1;
+  let lo,hi,step;
+  if(kind==="steps"){lo=0;step=niceStep(Math.max(goal*1.1,...vs),4);hi=Math.ceil(Math.max(goal*1.1,...vs)/step)*step}
+  else if(kind==="sleep"){lo=0;step=2;hi=Math.max(10,Math.ceil(Math.max(...vs)/2)*2)}
+  else{const mn=Math.min(...vs),mx=Math.max(...vs),pad=Math.max(.4,(mx-mn)*.15);step=niceStep(mx-mn+pad*2,4);lo=Math.floor((mn-pad)/step)*step;hi=Math.ceil((mx+pad)/step)*step}
+  const X=i=>L+i/(s.days-1)*pw,Y=v=>T+ph-(v-lo)/(hi-lo)*ph;
+  const dec=kind!=="weight"||step>=1?0:Math.abs(Math.round(step*10)-step*10)<1e-9?1:2;
   let g="";
-  for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4,y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-5}" y="${y+3}" text-anchor="end">${kind==="steps"?kfmt(v):v.toFixed(dec)}</text>`}
-  g+=`<text x="${L}" y="${H-5}">${shortDate(s.from)}</text><text x="${W-R}" y="${H-5}" text-anchor="end">Today</text>`;
-  if(s.days>20){const mid=new Date(s.from);mid.setDate(mid.getDate()+Math.floor(s.days/2));g+=`<text x="${X(Math.floor(s.days/2))}" y="${H-5}" text-anchor="middle">${shortDate(mid)}</text>`}
+  for(let v=lo;v<=hi+1e-9;v+=step){const y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+3.5}" text-anchor="end">${kind==="steps"?kfmt(v):(+v.toFixed(2)).toFixed(dec)}</text>`}
+  // date labels: as many as fit (about one per 90px), first and last always shown
+  const nl=Math.max(2,Math.min(s.days,Math.floor(pw/90)+1));
+  for(let j=0;j<nl;j++){const i=Math.round(j*(s.days-1)/(nl-1)),d=new Date(s.from);d.setDate(d.getDate()+i);
+    g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${j===0?"start":j===nl-1?"end":"middle"}">${j===nl-1?"Today":shortDate(d)}</text>`}
   const unit=kind==="sleep"?"h":kind==="steps"?" steps":" "+O.unit;
-  const av=movAvg(s.pts),avPath=av.map((p,j)=>(j?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
+  const showAvg=s.pts.length>=5,av=movAvg(s.pts),avPath=av.map((p,j)=>(j?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
+  const tip=p=>esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+(kind==="steps"?Math.round(p.v).toLocaleString():p.v)+unit);
   if(kind==="sleep"||kind==="steps"){
-    const bw=Math.max(1.5,Math.min(14,pw/s.days*.7)),cw=pw/Math.max(s.days,1);
+    const cw=pw/s.days,bw=Math.max(2,Math.min(16,cw*.72));
     g+=`<line class="tgt" x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}"/>`;
-    for(const p of s.pts)g+=`<rect class="${p.v>=goal?"bg":p.v>=(kind==="steps"?goal*.7:goal-1)?"bn":"br"}" x="${X(p.i)-bw/2}" y="${Y(p.v)}" width="${bw}" height="${Math.max(0,Y(lo)-Y(p.v))}" rx="1.5"/>`;
-    if(s.pts.length>1)g+=`<path class="avg" d="${avPath}"/>`;
-    for(const p of s.pts)g+=`<rect class="hit" data-t="${esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+p.v+unit)}" x="${X(p.i)-cw/2}" y="${T}" width="${cw}" height="${ph}"/>`;
+    for(const p of s.pts)g+=`<rect class="${p.v>=goal?"bg":p.v>=(kind==="steps"?goal*.7:goal-1)?"bn":"br"}" x="${(X(p.i)-bw/2).toFixed(1)}" y="${Y(Math.min(p.v,hi)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,Y(lo)-Y(Math.min(p.v,hi))).toFixed(1)}" rx="${Math.min(3,bw/3).toFixed(1)}"/>`;
+    if(showAvg)g+=`<path class="avg" d="${avPath}"/>`;
+    for(const p of s.pts)g+=`<rect class="hit" data-t="${tip(p)}" x="${(X(p.i)-Math.max(cw,10)/2).toFixed(1)}" y="${T}" width="${Math.max(cw,10).toFixed(1)}" height="${ph}"/>`;
   }else{
     if(s.pts.length>1)g+=`<path class="ln" d="${s.pts.map((p,j)=>(j?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ")}"/>`;
-    if(s.pts.length>1)g+=`<path class="avg" d="${avPath}"/>`;
-    for(const p of s.pts)g+=`<circle class="pt" cx="${X(p.i)}" cy="${Y(p.v)}" r="${s.pts.length>60?1.8:3}"/><circle class="hit" data-t="${esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+p.v+unit)}" cx="${X(p.i)}" cy="${Y(p.v)}" r="9"/>`;
+    if(showAvg)g+=`<path class="avg" d="${avPath}"/>`;
+    for(const p of s.pts)g+=`<circle class="pt" cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${s.pts.length>60?2:3.2}"/><circle class="hit" data-t="${tip(p)}" cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="10"/>`;
   }
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${kind} trend chart">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${kind} trend chart">${g}</svg>`;
 }
 function trendsHTML(){
   const O=opts();
@@ -585,20 +593,21 @@ function trendsHTML(){
        <div class="tstats"><div><b>${avg(v).toFixed(1)}h</b><span>average</span></div><div><b>${Math.round(good/v.length*100)}%</b><span>nights ≥ ${O.goal}h</span></div><div><b>${Math.max(...v)}h</b><span>longest</span></div><div><b>${Math.min(...v)}h</b><span>shortest</span></div></div>
        <div class="key"><i class="k-bg"></i>${O.goal}h+ <i class="k-bn"></i>${O.goal-1}–${O.goal}h <i class="k-br"></i>under ${O.goal-1}h <i class="k-av"></i>7-day average</div>`;
     }
-    sh=`<div class="tsec" style="${O.f.w?"margin-top:22px":""}"><h3 class="th">😴 Sleep</h3>${sh}</div>`;
+    sh=`<div class="tsec"><h3 class="th">😴 Sleep</h3>${sh}</div>`;
   }
   let th="";
   if(st.pts.length){   // steps only appear once the watch has synced some (they can't be typed in)
     const v=st.pts.map(p=>p.v),g=stepGoal(),hit=v.filter(x=>x>=g).length;
-    th=`<div class="tsec" style="${O.f.w||O.f.s?"margin-top:22px":""}"><h3 class="th">👟 Steps</h3>
+    th=`<div class="tsec"><h3 class="th">👟 Steps</h3>
       <div class="read" id="rd-t">Tap a bar to see its value</div><div class="tchart">${chartSVG("steps",st)}</div>
       <div class="tstats"><div><b>${Math.round(avg(v)).toLocaleString()}</b><span>daily average</span></div><div><b>${Math.round(hit/v.length*100)}%</b><span>days ≥ ${g.toLocaleString()}</span></div><div><b>${Math.max(...v).toLocaleString()}</b><span>best day</span></div><div><b>${Math.round(v.reduce((a,b)=>a+b,0)).toLocaleString()}</b><span>total</span></div></div>
       <div class="key"><i class="k-bg"></i>${g.toLocaleString()}+ <i class="k-bn"></i>70%+ <i class="k-br"></i>under 70% <i class="k-av"></i>7-day average</div></div>`;
   }
-  return `<div class="card"><h2>Trends</h2>${chips}${wh}${sh}${th}</div>`;
+  return `<div class="card"><h2>Trends</h2>${chips}<div class="tgrid">${wh}${sh}${th}</div></div>`;
 }
 function bindTrends(){
-  const root=$("vYear");
+  const root=$("vYear"),tc=root.querySelector(".tchart");
+  if(tc){const w=tc.clientWidth;if(w&&Math.abs(w-trendW)>6){trendW=w;const card=tc.closest(".card");const t=document.createElement("div");t.innerHTML=trendsHTML();card.replaceWith(t.firstElementChild)}}
   root.querySelectorAll(".rng button").forEach(b=>b.onclick=()=>{trendRange=+b.dataset.r;renderYear()});
   for(const id of["rd-w","rd-s","rd-t"]){
     const rd=$(id);if(!rd)continue;
@@ -1662,3 +1671,5 @@ $("hhome").onclick=()=>setView("home");
 setView("home");                          // the app always opens on Home
 initSync();
 setTimeout(autoWatch,1500);
+// redraw the trend charts at their new size when the window is resized (debounced)
+let trendT=0;addEventListener("resize",()=>{clearTimeout(trendT);trendT=setTimeout(()=>{if(view==="year"&&$("vYear").querySelector(".tchart"))bindTrends()},150)});
