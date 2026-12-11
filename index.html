@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Habit Tracker</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://dexavpakvvrhpjamoivo.supabase.co wss://dexavpakvvrhpjamoivo.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://js.hcaptcha.com https://hcaptcha.com https://*.hcaptcha.com; frame-src https://challenges.cloudflare.com https://hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://dexavpakvvrhpjamoivo.supabase.co wss://dexavpakvvrhpjamoivo.supabase.co https://hcaptcha.com https://*.hcaptcha.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#23211d">
 <link rel="manifest" href="manifest.webmanifest">
@@ -133,6 +133,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .chead .btn{padding:6px 12px;font-size:13px}
 .wd .mini.rs{display:grid;place-items:center;font-size:17px;line-height:26px}
 .chip.lnk{cursor:pointer;background:var(--accent2);color:#23211d}
+button.chip{border:0;font-family:var(--ui);font-size:12px}
 .note{font-size:12px;color:var(--muted);margin:10px 0 0}
 tr.restrow td{background:#6aa8d422}
 .cell.rest{background:repeating-linear-gradient(45deg,#6aa8d455,#6aa8d455 2px,transparent 2px,transparent 4px)}
@@ -254,7 +255,7 @@ td.x::after{content:"✕";font-weight:700}
 @media(min-width:620px){.ov{align-items:center;padding:14px}.modal{border-radius:24px}}
 .modal h2{margin:0 0 6px;font-size:19px}
 .modal p{font-size:13px;color:var(--muted);margin:6px 0 10px;line-height:1.45}
-.modal input[type=email],.modal input[type=password]{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:12px;margin:4px 0 8px;background:var(--bg);color:var(--ink)}
+.modal input[type=email],.modal input[type=password],.modal input.fld{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:12px;margin:4px 0 8px;background:var(--bg);color:var(--ink)}
 .err{color:var(--red);font-size:13px;min-height:18px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-size:14px}
 .btn.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}

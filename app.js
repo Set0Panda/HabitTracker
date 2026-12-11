@@ -709,6 +709,29 @@ function dataModal(msg){
     cache();markDirty("cfg");Object.keys(S.days).forEach(markDirty);toast("Restored");closeModal()}catch(e){dataModal("That doesn't look like a valid backup.")}};
   $("dclose").onclick=closeModal;
 }
+// ---- CAPTCHA (only used when a site key is in config.js and CAPTCHA is switched on in Supabase) ----
+const CAP={provider:String(CFG.CAPTCHA_PROVIDER||"turnstile").toLowerCase(),key:CFG.CAPTCHA_SITE_KEY||""};
+let capToken="",capLoading=null;
+function capScript(){
+  if(capLoading)return capLoading;
+  const src=CAP.provider==="hcaptcha"?"https://js.hcaptcha.com/1/api.js?render=explicit":"https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  capLoading=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=ok;s.onerror=()=>{capLoading=null;no(new Error("blocked"))};document.head.appendChild(s)});
+  return capLoading;
+}
+async function capRender(){
+  capToken="";const box=$("cap");if(!CAP.key||!box)return;
+  box.textContent="Loading security check…";
+  try{
+    await capScript();
+    const api=CAP.provider==="hcaptcha"?window.hcaptcha:window.turnstile;
+    const t=document.documentElement.dataset.theme,dark=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
+    box.textContent="";
+    api.render(box,{sitekey:CAP.key,theme:dark?"dark":"light",callback:tok=>{capToken=tok},"expired-callback":()=>{capToken=""},"error-callback":()=>{capToken=""}});
+  }catch(e){box.textContent="Couldn't load the security check. Check your connection and try again."}
+}
+const capNeeded=()=>CAP.key&&!capToken;
+const capErr=m=>/captcha/i.test(m||"")&&!CAP.key?"Sign-in protection (CAPTCHA) is switched on for this app, but this copy hasn't been set up for it yet. The owner needs to add the site key to config.js.":m;
+
 function accountModal(msg,mode){
   if(!cloudConfigured){
     openModal(`<h2>Sync</h2><p>Cloud sync isn't set up on this copy of the app, so your journal is saved only on this device.</p><div class="rowm"><button class="btn pri" id="aclose">OK</button></div>`);
@@ -733,10 +756,11 @@ function accountModal(msg,mode){
   }
   const up=mode==="up";
   openModal(`<h2>${up?"Create account":"Sign in"}</h2><p>${up?"Make an account to sync your journal between your phone and computer.":"Sign in to sync your journal."} Anything already on this device will be uploaded to your account.</p>
-  <input id="aem" type="email" placeholder="Email" autocomplete="email" aria-label="Email">
-  <input id="apw" type="password" placeholder="Password" autocomplete="${up?"new-password":"current-password"}" aria-label="Password">
-  <div style="margin:2px 0 4px"><button type="button" class="chip lnk" id="apt" style="border:0;font:inherit">👁 Show password</button></div>
-  <div class="err" id="aerr">${esc(msg||"")}</div>
+  <input id="aem" class="fld" type="email" placeholder="Email" autocomplete="email" aria-label="Email">
+  <input id="apw" class="fld" type="password" placeholder="Password" autocomplete="${up?"new-password":"current-password"}" aria-label="Password">
+  <div style="margin:2px 0 4px"><button type="button" class="chip lnk" id="apt">👁 Show password</button></div>
+  ${CAP.key?`<div id="cap" style="margin:8px 0;min-height:70px"></div>`:""}
+  <div class="err" id="aerr">${esc(capErr(msg)||"")}</div>
   <div class="rowm sp"><button class="btn" id="aalt">${up?"I have an account":"Create account"}</button><button class="btn pri" id="ago">${up?"Sign up":"Sign in"}</button></div>
   <div class="rowm sp">${up?"<span></span>":'<button class="btn" id="afg">Forgot password</button>'}<button class="btn" id="aclose">Keep using locally</button></div>`);
   $("aclose").onclick=closeModal;
@@ -744,8 +768,10 @@ function accountModal(msg,mode){
   const go=async()=>{
     const email=$("aem").value.trim(),password=$("apw").value;
     if(!email||password.length<6){$("aerr").textContent="Enter an email and a password of 6+ characters.";return}
+    if(capNeeded()){$("aerr").textContent="Please complete the security check first.";return}
     $("ago").disabled=true;$("aerr").textContent="Working…";
-    const r=up?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
+    const captchaToken=capToken||undefined;
+    const r=up?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,captchaToken}}):await sb.auth.signInWithPassword({email,password,options:{captchaToken}});
     if(r.error){accountModal(r.error.message,mode);return}
     if(up&&!r.data.session){accountModal("Check your email to confirm your account, then sign in.","in");return}
     closeModal();toast("Signed in");
@@ -755,15 +781,19 @@ function accountModal(msg,mode){
   $("aem").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("apw").focus()}};
   $("apt").onclick=()=>{const p=$("apw"),s=p.type==="password";p.type=s?"text":"password";$("apt").textContent=s?"🙈 Hide password":"👁 Show password"};
   if($("afg"))$("afg").onclick=async()=>{const email=$("aem").value.trim();if(!email){$("aerr").textContent="Type your email first.";return}
-    const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-    $("aerr").textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way."};
+    if(capNeeded()){$("aerr").textContent="Please complete the security check first.";return}
+    const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname,captchaToken:capToken||undefined});
+    $("aerr").textContent=r.error?capErr(r.error.message):"If that email has an account, a reset link is on its way.";
+    capRender(); // a token works only once, so get a fresh check
+  };
+  capRender();
 }
 
 function passwordModal(msg){
   if(!sb||!user){accountModal("","in");return}
   openModal(`<h2>Set a new password</h2><p>Choose a new password for <b>${esc(user.email||"your account")}</b>.</p>
-   <input id="np1" type="password" placeholder="New password (6+ characters)" autocomplete="new-password" aria-label="New password">
-   <input id="np2" type="password" placeholder="Repeat it" autocomplete="new-password" aria-label="Repeat new password">
+   <input id="np1" class="fld" type="password" placeholder="New password (6+ characters)" autocomplete="new-password" aria-label="New password">
+   <input id="np2" class="fld" type="password" placeholder="Repeat it" autocomplete="new-password" aria-label="Repeat new password">
    <div class="err" id="aerr">${esc(msg||"")}</div>
    <div class="rowm sp"><button class="btn" id="npx">Cancel</button><button class="btn pri" id="npgo">Save password</button></div>`);
   $("npx").onclick=closeModal;
