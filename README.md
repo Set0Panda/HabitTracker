@@ -10,7 +10,8 @@ Plain static files: no build step.
 |---|---|
 | `index.html` | The whole app |
 | `config.js` | **You fill in** your Supabase URL and anon key |
-| `supabase/schema.sql` | Database tables and the row-level security that keeps users' data private |
+| `supabase/schema.sql` | Database tables, privacy rules and storage limits. Safe to re-run |
+| `supabase/rls_test.sql` | Optional self-test that tries to read other users. data |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Make it installable and offline-capable |
 | `vendor/supabase.js` | Supabase client, vendored so the app has no CDN dependency |
 
@@ -18,7 +19,7 @@ Plain static files: no build step.
 
 ### 1. Create the Supabase project
 1. Sign up at supabase.com and create a new project (free tier).
-2. Open **SQL Editor -> New query**, paste all of `supabase/schema.sql`, and press **Run**.
+2. Open **SQL Editor -> New query**, paste all of `supabase/schema.sql`, and press **Run**. Re-run the same file after any app update that touches it: it is safe to repeat and never touches your entries.
 3. Open **Project Settings -> API**. Copy the **Project URL** and the **anon public** key into `config.js`.
    Never use the `service_role` key. The anon key is meant to be public; the row-level security in the SQL is what protects the data.
 4. **Authentication -> Providers -> Email**: leave it enabled. Optionally turn off "Confirm email" while testing (leave it on for real users).
@@ -48,9 +49,6 @@ Service workers need http, not file://. Serve the folder with any static server,
 
 ## Notes if other people use it
 You're storing people's weight and sleep. Keep Supabase email confirmation on, and tell users what is stored (what they enter, readable only by them).
-
-## Updating an existing database
-When a release changes `supabase/hardening.sql` (for example, the per-month habit plans raised the config size limit to 60000), open the Supabase SQL Editor, paste that file and run it again. It is safe to re-run.
 
 ## How habits per month work
 - Each month can have its own habit list. A month without one inherits from the nearest earlier month, so a change applies "from this month onward".
