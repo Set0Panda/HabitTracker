@@ -743,13 +743,14 @@ let lastFocus=null;
 // While a sheet or the setup wizard is open, everything behind it is inert: Tab and screen readers stay inside it.
 function setBackdrop(on){for(const s of [".hud","main",".nav"]){const e=document.querySelector(s);if(e)e.inert=on}}
 function openModal(html){
+  if(typeof closeEmoji==="function")closeEmoji();
   // one history entry per open sheet, so the phone's Back button closes the sheet instead of leaving the app
   if(!modalOpen()){lastFocus=document.activeElement;try{history.pushState({m:1},"")}catch(e){}}
   $("modal").innerHTML=html;$("ov").classList.add("show");setBackdrop(true);
   const mh=$("modal").querySelector("h2");if(mh){mh.id="modaltitle";$("modal").setAttribute("aria-labelledby","modaltitle")}else $("modal").removeAttribute("aria-labelledby");
   const f=$("modal").querySelector("input,button");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus();
 }
-function doClose(){$("ov").classList.remove("show");setBackdrop(typeof obOpen==="function"&&!!obOpen());pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
+function doClose(){if(typeof closeEmoji==="function")closeEmoji();$("ov").classList.remove("show");setBackdrop(typeof obOpen==="function"&&!!obOpen());pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
 function closeModal(){if(history.state&&history.state.m)history.back();else doClose()}
 // History stack: [root] [home = Home screen] [today/month/year view] [sheet]. So Back closes a sheet, then returns to Home,
 // and from Home asks once more before leaving the app (the phone's Back otherwise just closes it).
@@ -868,7 +869,7 @@ function habitsModal(mk,confirmId){
    <p>${esc(inheritTxt)} Changes apply from <b>${esc(mkLabel(mk))}</b> onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked.</p>`;
   L.forEach((x,i)=>{
     h+=`<div class="hrow"><button class="dot ${x.red?"red":""}" data-c="${i}" aria-label="Toggle colour"></button>
-    <input class="emo" type="text" data-e="${i}" value="${esc(x.e||"")}" maxlength="4" placeholder="🙂" aria-label="Emoji">
+    <button type="button" class="emo ${x.e?"":"none"}" data-e="${i}" aria-label="Emoji for ${esc(x.name)}: ${x.e?esc(x.e):"none"}. Tap to choose">${x.e?esc(x.e):"🙂"}</button>
     <input type="text" data-n="${i}" value="${esc(x.name)}" maxlength="30" aria-label="Habit name">
     <button class="btn" data-u="${i}" aria-label="Move up" ${i?"":"disabled"}>↑</button><button class="btn" data-d="${i}" aria-label="Move down" ${i<L.length-1?"":"disabled"}>↓</button>
     <button class="btn ${confirmId===x.id?"danger":""}" data-x="${i}" aria-label="Remove from this month">${confirmId===x.id?"Sure?":"✕"}</button></div>`});
@@ -881,7 +882,8 @@ function habitsModal(mk,confirmId){
   $("pm").onclick=()=>habitsModal(mkShift(mk,-1));
   $("nm").onclick=()=>habitsModal(mkShift(mk,1));
   m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const x=planFor(mk)[+b.dataset.c];x.red=x.red?0:1;redo()});
-  m.querySelectorAll("[data-e]").forEach(i=>i.onchange=()=>{const x=planFor(mk)[+i.dataset.e],v=i.value.trim();if(v)x.e=v;else delete x.e;normalizePlan(mk);pushConfig()});
+  m.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const x=planFor(mk)[+b.dataset.e];
+    pickEmoji(b,x.e||"",v=>{if(v)x.e=v;else delete x.e;normalizePlan(mk);pushConfig();b.textContent=v||"🙂";b.classList.toggle("none",!v);b.setAttribute("aria-label",`Emoji for ${x.name}: ${v||"none"}. Tap to choose`)})});
   m.querySelectorAll("[data-n]").forEach(i=>i.onchange=()=>{const v=i.value.trim(),x=planFor(mk)[+i.dataset.n];if(v){x.name=v;normalizePlan(mk);pushConfig()}else{i.value=x.name;toast("A habit needs a name")}});
   m.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const p=planFor(mk),i=+b.dataset.u;[p[i-1],p[i]]=[p[i],p[i-1]];redo()});
   m.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const p=planFor(mk),i=+b.dataset.d;[p[i+1],p[i]]=[p[i],p[i+1]];redo()});
@@ -893,6 +895,31 @@ function habitsModal(mk,confirmId){
   if($("hreset"))$("hreset").onclick=()=>{delete S.plans[mk];pushConfig();habitsModal(mk)};
   $("hdone").onclick=closeModal;
 }
+// ================= emoji picker =================
+// A web page can't open the phone's emoji keyboard, so the emoji boxes open this grid instead of a text keyboard.
+const EMOJI=[["Move","🏃","🚶","🏋️","🧘","🚴","🏊","🤸","⚽","🎾","🥾","💪","👟"],
+ ["Health","💧","🥗","🍎","🥦","💊","😴","🛌","🌅","☀️","🧊","🦷","⚖️"],
+ ["Mind","📖","✍️","🧠","🙏","📝","🎧","🎨","🎸","🎹","💻","🌱","📚"],
+ ["Life","📞","👪","❤️","🐶","🧹","🍳","💰","📵","🌳","🏠","🛒","🎮"],
+ ["Keep an eye on","☕","🍺","🍷","🍬","🍔","🍟","🚬","📱","📺","🎰","🥤","🍫"]];
+let emoPick=null;
+function closeEmoji(){if(emoPick){emoPick.remove();emoPick=null}}
+function pickEmoji(anchor,cur,onPick){
+  closeEmoji();
+  const d=document.createElement("div");d.className="emopick";d.setAttribute("role","dialog");d.setAttribute("aria-label","Choose an emoji");
+  d.innerHTML=EMOJI.map(([t,...es])=>`<b>${esc(t)}</b><div>${es.map(e=>`<button type="button" data-emo="${e}" aria-label="${e}"${e===cur?' class="on" aria-current="true"':""}>${e}</button>`).join("")}</div>`).join("")
+    +`<button type="button" class="btn" data-emo="">No emoji</button>`;
+  document.body.appendChild(d);emoPick=d;   // on the page itself: inside a sheet, its slide-in animation would move the picker
+  const r=anchor.getBoundingClientRect(),W=innerWidth,H=innerHeight,pw=Math.min(300,W-16);d.style.width=pw+"px";d._a=anchor;d._t=r.top;
+  const ph=d.offsetHeight;let top=r.bottom+6;if(top+ph>H-8)top=Math.max(8,r.top-ph-6);
+  d.style.left=Math.max(8,Math.min(r.left,W-pw-8))+"px";d.style.top=top+"px";
+  d.onclick=e=>{const b=e.target.closest("[data-emo]");if(!b)return;e.stopPropagation();closeEmoji();onPick(b.dataset.emo);try{anchor.focus({preventScroll:true})}catch(_){}};
+  if(!matchMedia("(pointer:coarse)").matches)(d.querySelector(".on")||d.querySelector("[data-emo]")).focus({preventScroll:true});
+}
+document.addEventListener("pointerdown",e=>{if(emoPick&&!emoPick.contains(e.target)&&!e.target.closest(".emo"))closeEmoji()},true);
+document.addEventListener("keydown",e=>{if(emoPick&&e.key==="Escape"){e.stopImmediatePropagation();closeEmoji()}},true);
+addEventListener("resize",closeEmoji);
+document.addEventListener("scroll",e=>{if(!emoPick||emoPick.contains(e.target))return;const a=emoPick._a,t=a&&a.getBoundingClientRect().top;if(!a||!a.isConnected||Math.abs(t-emoPick._t)>4)closeEmoji()},true);   // the box moved, so the picker would point at nothing
 // ================= your data: export, restore, delete =================
 const stamp=()=>dkDate(new Date());
 const backupText=()=>JSON.stringify({habits:S.habits,plans:S.plans,opts:S.opts,mantras:S.mantras,days:S.days});
@@ -1126,6 +1153,7 @@ function hideOb(){
 }
 function obNameOf(id){for(const[,l]of PRESETS){const x=l.find(a=>a[0]===id);if(x)return x}return null}
 function obRender(){
+  if(typeof closeEmoji==="function")closeEmoji();
   if(!ob)return;
   const s=ob.step,N=4;
   const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i<=s?"on":""}"></i>`).join("")}</div>`;
@@ -1144,7 +1172,7 @@ function obRender(){
      <p class="sub" style="font-size:calc(12px*var(--fs));margin:4px 0 0">${STARTER_SET.map(id=>esc(obNameOf(id)[1])).join(", ")}. You can untick any of them.</p>`+
      PRESETS.map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}${g==="Keep an eye on"?" <span style='text-transform:none;letter-spacing:0'>(shown in red)</span>":""}</h3><div class="pchips">`+l.map(([id,nm,em,red])=>`<button class="pc ${red?"red":""} ${sel.has(id)?"on":""}" data-p="${id}">${em} ${esc(nm)}</button>`).join("")+`</div></div>`).join("")+
      `<div class="pgroup"><h3>Your own</h3><div class="pchips">${ob.custom.map((c,i)=>`<button class="pc on ${c.red?"red":""}" data-cx="${i}">${esc((c.e?c.e+" ":"")+c.name)} ✕</button>`).join("")}</div>
-      <div class="hrow" style="margin-top:8px"><input class="emo" id="cem" type="text" maxlength="4" placeholder="🙂" aria-label="Emoji"><input type="text" id="cnm" maxlength="30" placeholder="Add your own…" aria-label="Habit name"><button class="btn" id="cad">Add</button></div></div>`;
+      <div class="hrow" style="margin-top:8px"><button type="button" class="emo ${ob.cem?"":"none"}" id="cem" aria-label="Emoji for your new habit: ${ob.cem||"none"}. Tap to choose">${ob.cem||"🙂"}</button><input type="text" id="cnm" maxlength="30" placeholder="Add your own…" aria-label="Habit name"><button class="btn" id="cad">Add</button></div></div>`;
     foot=`<button class="btn" id="obb">Back</button><button class="btn pri" id="obn" ${ob.picked.length+ob.custom.length?"":"disabled"}>${ob.picked.length+ob.custom.length?`Next · ${ob.picked.length+ob.custom.length} chosen`:"Pick at least one"}</button>`;
   }else if(s===2){
     const O=ob.opts,row=(k,l,sm)=>`<div class="optrow"><span>${l}<br><small style="color:var(--muted)">${sm}</small></span><button class="tg ${O.f[k]?"on":""}" data-f="${k}" role="switch" aria-checked="${!!O.f[k]}" aria-label="${l}"></button></div>`;
@@ -1171,7 +1199,8 @@ function obRender(){
     $("ob").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const id=b.dataset.p,i=ob.picked.indexOf(id);if(i>=0)ob.picked.splice(i,1);else ob.picked.push(id);obRender()});
     $("ob").querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>{ob.custom.splice(+b.dataset.cx,1);obRender()});
     g("obv").onclick=()=>{ob.picked=[...STARTER_SET];obRender()};
-    const add=()=>{const nm=g("cnm").value.trim();if(!nm)return;ob.custom.push({id:"h"+Date.now().toString(36)+ob.custom.length,name:nm,red:0,e:g("cem").value.trim()});obRender();g("cnm").focus()};
+    const add=()=>{const nm=g("cnm").value.trim();if(!nm)return;ob.custom.push({id:"h"+Date.now().toString(36)+ob.custom.length,name:nm,red:0,e:ob.cem||""});ob.cem="";obRender();g("cnm").focus()};
+    g("cem").onclick=()=>pickEmoji(g("cem"),ob.cem||"",v=>{const typed=g("cnm").value;ob.cem=v;obRender();g("cnm").value=typed;g("cnm").focus()});
     g("cad").onclick=add;g("cnm").onkeydown=e=>{if(e.key==="Enter")add()};
   }
   if(s===2){
