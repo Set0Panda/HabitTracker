@@ -534,12 +534,12 @@ function drawSleep(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),R=25,W=180,mx=10,goal=opts().goal;
   const svg=$("sleepsvg");svg.setAttribute("height",n*R+6);
   let s="";
-  for(let i=0;i<=mx;i+=2)s+=`<line x1="${i/mx*W}" y1="0" x2="${i/mx*W}" y2="${n*R}" stroke="#e3ded0"/><text x="${i/mx*W+2}" y="10" font-size="9" fill="#777">${i}</text>`;
-  for(let d=0;d<=n;d++)s+=`<line x1="0" y1="${d*R}" x2="${W}" y2="${d*R}" stroke="#e3ded0"/>`;
+  for(let i=0;i<=mx;i+=2)s+=`<line class="gl" x1="${i/mx*W}" y1="0" x2="${i/mx*W}" y2="${n*R}"/><text x="${i/mx*W+2}" y="10" font-size="9">${i}</text>`;
+  for(let d=0;d<=n;d++)s+=`<line class="gl" x1="0" y1="${d*R}" x2="${W}" y2="${d*R}"/>`;
   const pts=[];
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d));if(e&&e.s!==""&&e.s!=null){const v=Math.min(mx,+e.s);pts.push([v/mx*W,(d-.5)*R,+e.s])}}
-  if(pts.length>1)s+=`<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="#23211d" stroke-width="1.5"/>`;
-  for(const p of pts)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${p[2]>=goal?"#2e7d32":p[2]>=goal-1?"#23211d":"#c0392b"}"/>`;
+  if(pts.length>1)s+=`<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" class="ln" stroke-width="1.5"/>`;
+  for(const p of pts)s+=p[2]>=goal?`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#2e7d32"/>`:p[2]>=goal-1?`<circle class="dm" cx="${p[0]}" cy="${p[1]}" r="3.5"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#c0392b"/>`;
   svg.innerHTML=s;
 }
 function renderQuests(){

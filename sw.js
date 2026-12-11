@@ -1,5 +1,5 @@
 // Offline app shell. Supabase API calls are cross-origin and always go to the network.
-const CACHE = "habit-journal-v9";
+const CACHE = "habit-journal-v11";
 const SHELL = ["./", "index.html", "app.js", "config.js", "manifest.webmanifest", "vendor/supabase.js", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
