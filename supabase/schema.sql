@@ -1,11 +1,22 @@
--- Run this once in Supabase: SQL Editor -> New query -> paste -> Run.
--- Every row belongs to one user and row-level security makes the database
--- refuse to show or change anyone else's rows.
+-- =====================================================================
+-- Habit Journal: database setup
+--
+-- Paste ALL of this into Supabase -> SQL Editor -> New query -> Run.
+-- It is safe to run again whenever the app is updated: it creates what is
+-- missing and replaces the rules and limits with the current versions.
+-- It never deletes or changes anyone's journal entries.
+-- (Supabase may warn about "destructive operations": that is just the
+-- "drop ... if exists" lines that swap old rules for new ones.)
+-- =====================================================================
+
+
+-- 1. Tables ------------------------------------------------------------
+-- One row per user for settings, one row per user per day for entries.
 
 create table if not exists public.journal_config (
   user_id    uuid primary key default auth.uid() references auth.users(id) on delete cascade,
   habits     jsonb not null default '[]'::jsonb,
-  mantras    jsonb not null default '{}'::jsonb,
+  mantras    jsonb not null default '{}'::jsonb,   -- also holds per-month habit plans and preferences
   updated_at timestamptz not null default now()
 );
 
@@ -16,6 +27,9 @@ create table if not exists public.journal_days (
   updated_at timestamptz not null default now(),
   primary key (user_id, day)
 );
+
+
+-- 2. Privacy: each person can only touch their own rows ----------------
 
 alter table public.journal_config enable row level security;
 alter table public.journal_days   enable row level security;
@@ -30,13 +44,9 @@ create policy "own days" on public.journal_days
   for all to authenticated
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
--- Live updates between your devices.
-do $$ begin
-  begin alter publication supabase_realtime add table public.journal_config; exception when duplicate_object then null; end;
-  begin alter publication supabase_realtime add table public.journal_days;   exception when duplicate_object then null; end;
-end $$;
 
--- Storage limits (see hardening.sql)
+-- 3. Storage limits: stop any one account filling the database ---------
+-- A normal day is a few hundred bytes, so these are very generous.
 
 alter table public.journal_days   drop constraint if exists journal_days_size;
 alter table public.journal_days   drop constraint if exists journal_days_range;
@@ -48,3 +58,11 @@ alter table public.journal_days
 
 alter table public.journal_config
   add constraint journal_config_size check (octet_length(habits::text) + octet_length(mantras::text) <= 60000);
+
+
+-- 4. Live updates between your devices ---------------------------------
+
+do $$ begin
+  begin alter publication supabase_realtime add table public.journal_config; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.journal_days;   exception when duplicate_object then null; end;
+end $$;

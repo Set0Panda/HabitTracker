@@ -11,7 +11,7 @@ Plain static files: no build step.
 | `index.html` | The whole app |
 | `config.js` | **You fill in** your Supabase URL and anon key |
 | `supabase/schema.sql` | Database tables, privacy rules and storage limits. Safe to re-run |
-| `supabase/rls_test.sql` | Optional self-test that tries to read other users. data |
+| `supabase/rls_test.sql` | Optional self-test that tries to read other users' data |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Make it installable and offline-capable |
 | `vendor/supabase.js` | Supabase client, vendored so the app has no CDN dependency |
 
