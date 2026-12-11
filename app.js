@@ -640,15 +640,20 @@ function alignSleep(){
 }
 // Two-page layout: make the day list on the left use the table's exact row heights and start line, so day 11 is level with row 11.
 function syncList(){
-  const mm=$("mm"),trs=[...$("tbl").querySelectorAll("tbody tr")];
-  mm.style.gridTemplateRows="";mm.style.marginTop="";
+  const mm=$("mm"),pane=$("pane"),trs=[...$("tbl").querySelectorAll("tbody tr")];
+  mm.style.gridTemplateRows="";mm.style.marginTop="";pane.style.paddingTop="";
   if(!matchMedia("(min-width:981px)").matches||!trs.length||!trs[0].offsetHeight||!mm.firstElementChild)return;
   mm.style.gridTemplateRows=trs.map(t=>t.getBoundingClientRect().height+"px").join(" ");
-  let m=trs[0].getBoundingClientRect().top-mm.firstElementChild.getBoundingClientRect().top;
-  for(let i=0;i<3;i++){                       // margins can collapse with the heading above, so measure again and correct the rest
-    mm.style.marginTop=m+"px";
-    const r=trs[0].getBoundingClientRect().top-mm.firstElementChild.getBoundingClientRect().top;
-    if(Math.abs(r)<.2)break;m+=r;
+  const gap=()=>trs[0].getBoundingClientRect().top-mm.firstElementChild.getBoundingClientRect().top;   // + : table starts lower than the list
+  // Never pull the list UP (it would sit on top of the mantra when that wraps onto several lines).
+  // List higher than the table: push the list down. List lower than the table: push the table down instead.
+  // Margins can collapse with the heading above, so measure again and correct what is left over.
+  if(gap()>=0){
+    let m=0;
+    for(let i=0;i<4;i++){const r=gap();if(Math.abs(r)<.2)break;m+=r;mm.style.marginTop=m+"px"}
+  }else{
+    let p=parseFloat(getComputedStyle(pane).paddingTop)||0;
+    for(let i=0;i<4;i++){const r=gap();if(Math.abs(r)<.2)break;p-=r;pane.style.paddingTop=p+"px"}
   }
 }
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{alignSleep()}catch(e){}});
