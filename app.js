@@ -674,9 +674,9 @@ function renderJournal(){
   document.querySelector(".page.right .sleep").style.display=O.f.s?"":"none";
   // steps come from the watch, so their column only appears in months that have some
   let hasSt=false;for(let d=1;d<=n&&!hasSt;d++){const e=peek(dk(y,m,d));if(e&&e.st>0)hasSt=true}
-  let t='<thead><tr><th class="dcol"></th>'+(O.f.w?`<th><div>⚖️ Weight (${O.unit})</div></th>`:"");
-  for(const hb of hs)t+=`<th class="${colCls(hb)}"><div>${esc((hb.e?hb.e+" ":"")+hb.name)}</div></th>`;
-  t+=(O.f.s?`<th><div>😴 Sleep (h)</div></th>`:"")+(O.f.sc?`<th class="red"><div>💤 Sleep score</div></th>`:"")+(hasSt?`<th><div>👟 Steps</div></th>`:"")+`</tr><tr class="line"><th class="dcol"></th>${O.f.w?"<th></th>":""}${hs.map(()=>"<th></th>").join("")}${O.f.s?"<th></th>":""}${O.f.sc?"<th></th>":""}${hasSt?"<th></th>":""}</tr></thead><tbody>`;
+  let t='<thead><tr><th class="dcol"></th>'+(O.f.w?`<th><div><span class="he">⚖️</span> Weight (${O.unit})</div></th>`:"");
+  for(const hb of hs)t+=`<th class="${colCls(hb)}"><div>${hb.e?`<span class="he">${esc(hb.e)}</span> `:""}${esc(hb.name)}</div></th>`;
+  t+=(O.f.s?`<th><div><span class="he">😴</span> Sleep (h)</div></th>`:"")+(O.f.sc?`<th class="red"><div><span class="he">💤</span> Sleep score</div></th>`:"")+(hasSt?`<th><div><span class="he">👟</span> Steps</div></th>`:"")+`</tr><tr class="line"><th class="dcol"></th>${O.f.w?"<th></th>":""}${hs.map(()=>"<th></th>").join("")}${O.f.s?"<th></th>":""}${O.f.sc?"<th></th>":""}${hasSt?"<th></th>":""}</tr></thead><tbody>`;
   const goalSt=stepGoal();
   for(let d=1;d<=n;d++){
     const k=dk(y,m,d),e=peek(k)||{h:{}},hl=(isNow&&d===td?"rowhl ":"")+(e.rest?"restrow":"");
