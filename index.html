@@ -208,9 +208,10 @@ tr.restrow td{background:#6aa8d422}
 .tchart .tgt{stroke:var(--good);stroke-dasharray:4 3;stroke-width:1;opacity:.8}
 .tchart .bg{fill:var(--good)}.tchart .bn{fill:var(--accent2)}.tchart .br{fill:var(--red)}
 .tchart .hit{fill:transparent;cursor:pointer}
-.tstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.tstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
 .tstats div{background:var(--bg);border-radius:12px;padding:8px 6px;text-align:center}
-.tstats b{display:block;font-size:calc(16px*var(--fs))}
+.tstats b{display:block;font-size:calc(16px*var(--fs));overflow-wrap:anywhere}
+@media(max-width:360px){.tstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tstats span{font-size:calc(10.5px*var(--fs));color:var(--muted)}
 .key{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:calc(11px*var(--fs));color:var(--muted);margin-top:8px}
 .key i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:-4px}

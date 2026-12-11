@@ -740,13 +740,16 @@ function renderQuests(){
 
 // ================= sheets =================
 let lastFocus=null;
+// While a sheet or the setup wizard is open, everything behind it is inert: Tab and screen readers stay inside it.
+function setBackdrop(on){for(const s of [".hud","main",".nav"]){const e=document.querySelector(s);if(e)e.inert=on}}
 function openModal(html){
   // one history entry per open sheet, so the phone's Back button closes the sheet instead of leaving the app
   if(!modalOpen()){lastFocus=document.activeElement;try{history.pushState({m:1},"")}catch(e){}}
-  $("modal").innerHTML=html;$("ov").classList.add("show");
+  $("modal").innerHTML=html;$("ov").classList.add("show");setBackdrop(true);
+  const mh=$("modal").querySelector("h2");if(mh){mh.id="modaltitle";$("modal").setAttribute("aria-labelledby","modaltitle")}else $("modal").removeAttribute("aria-labelledby");
   const f=$("modal").querySelector("input,button");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus();
 }
-function doClose(){$("ov").classList.remove("show");pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
+function doClose(){$("ov").classList.remove("show");setBackdrop(typeof obOpen==="function"&&!!obOpen());pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
 function closeModal(){if(history.state&&history.state.m)history.back();else doClose()}
 // History stack: [root] [home = Home screen] [today/month/year view] [sheet]. So Back closes a sheet, then returns to Home,
 // and from Home asks once more before leaving the app (the phone's Back otherwise just closes it).
@@ -1113,12 +1116,12 @@ function maybeOnboard(){
   let done=false;try{done=!!localStorage.getItem(KEY+".ob")}catch(e){}
   if(done||Object.keys(S.days).length||user)return;
   ob={step:0,picked:[],custom:[],opts:{unit:"kg",goal:7,f:{w:1,s:1,sc:0,m:1}}};
-  $("ob").classList.add("show");obRender();
+  $("ob").classList.add("show");setBackdrop(true);obRender();
 }
 function hideOb(){
   // remove the history entries the setup steps added, so Back from Today leaves the app normally
   const n=ob?ob.step:0;
-  $("ob").classList.remove("show");ob=null;render();
+  $("ob").classList.remove("show");setBackdrop(false);ob=null;render();
   if(n>0&&history.state&&history.state.ob)try{history.go(-n)}catch(e){}
 }
 function obNameOf(id){for(const[,l]of PRESETS){const x=l.find(a=>a[0]===id);if(x)return x}return null}
@@ -1520,7 +1523,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)remSoon()}
 const VIEWS={home:["vHome","tHome"],today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","tYear"]};
 function setView(v,fromPop){
   view=v;try{localStorage.setItem(KEY+".view",v)}catch(e){}
-  for(const k in VIEWS){$(VIEWS[k][0]).classList.toggle("show",k===v);$(VIEWS[k][1]).classList.toggle("on",k===v)}
+  for(const k in VIEWS){$(VIEWS[k][0]).classList.toggle("show",k===v);$(VIEWS[k][1]).classList.toggle("on",k===v);if(k===v)$(VIEWS[k][1]).setAttribute("aria-current","page");else $(VIEWS[k][1]).removeAttribute("aria-current")}
   $("hhome").classList.toggle("show",v!=="home");document.querySelector(".hud").classList.toggle("sub",v!=="home");
   jScrolled="";render();scrollTo({top:0});
   if(fromPop)return;
