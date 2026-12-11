@@ -554,18 +554,19 @@ function renderJournal(){
   $("mm").querySelectorAll("span").forEach(s=>s.onclick=()=>{sel=new Date(y,m,+s.dataset.go);setView("today")});
   $("mm").querySelectorAll("input").forEach(i=>i.onchange=()=>{const k=dk(y,m,+i.dataset.d);day(k).m=i.value;pushDay(k);renderHUD(true);renderQuests()});
   document.querySelector(".page.right .sleep").style.display=O.f.s?"":"none";
-  let t="<thead><tr>"+(O.f.w?`<th><div>Weight (${O.unit})</div></th>`:"");
+  let t='<thead><tr><th class="dcol"></th>'+(O.f.w?`<th><div>Weight (${O.unit})</div></th>`:"");
   for(const hb of hs)t+=`<th class="${hb.red?"red":""}"><div>${esc((hb.e?hb.e+" ":"")+hb.name)}</div></th>`;
-  t+=(O.f.s?`<th><div>Sleep (h)</div></th>`:"")+(O.f.sc?`<th class="red"><div>Sleep score</div></th>`:"")+`</tr><tr class="line">${O.f.w?"<th></th>":""}${hs.map(()=>"<th></th>").join("")}${O.f.s?"<th></th>":""}${O.f.sc?"<th></th>":""}</tr></thead><tbody>`;
+  t+=(O.f.s?`<th><div>Sleep (h)</div></th>`:"")+(O.f.sc?`<th class="red"><div>Sleep score</div></th>`:"")+`</tr><tr class="line"><th class="dcol"></th>${O.f.w?"<th></th>":""}${hs.map(()=>"<th></th>").join("")}${O.f.s?"<th></th>":""}${O.f.sc?"<th></th>":""}</tr></thead><tbody>`;
   for(let d=1;d<=n;d++){
     const k=dk(y,m,d),e=peek(k)||{h:{}},hl=(isNow&&d===td?"rowhl ":"")+(e.rest?"restrow":"");
-    t+=`<tr class="${hl}">`+(O.f.w?`<td class="num"><input type="number" step="0.1" data-k="${k}" data-f="w" value="${esc(e.w)}" aria-label="Weight, day ${d}"></td>`:"");
+    t+=`<tr class="${hl}"><td class="dcol ${isNow&&d===td?"tdy":""}" data-go="${d}" title="Open this day">${d}</td>`+(O.f.w?`<td class="num"><input type="number" step="0.1" data-k="${k}" data-f="w" value="${esc(e.w)}" aria-label="Weight, day ${d}"></td>`:"");
     for(const hb of hs)t+=`<td class="${hb.red?"red":""} ${e.h&&e.h[hb.id]?"x":""}" data-k="${k}" data-h="${esc(hb.id)}"></td>`;
     t+=(O.f.s?`<td class="num sep"><input type="number" step="0.25" data-k="${k}" data-f="s" value="${esc(e.s)}" aria-label="Sleep hours, day ${d}"></td>`:"")+
        (O.f.sc?`<td class="num"><input type="number" data-k="${k}" data-f="sc" value="${esc(e.sc)}" aria-label="Sleep score, day ${d}"></td>`:"")+"</tr>";
   }
-  t+="</tbody><tfoot><tr>"+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak">🔥${streak(hb.id)}</td>`).join("")+"</tr></tfoot>";
+  t+='</tbody><tfoot><tr><td class="dcol"></td>'+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak">🔥${streak(hb.id)}</td>`).join("")+"</tr></tfoot>";
   $("tbl").innerHTML=t;
+  $("tbl").querySelectorAll("td.dcol[data-go]").forEach(c=>c.onclick=()=>{sel=new Date(y,m,+c.dataset.go);setView("today")});
   $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{if(c.dataset.k>dkDate(new Date())){toast("That day hasn't happened yet");return}const perfect=toggle(c.dataset.k,c.dataset.h);c.classList.toggle("x");renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
   $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
