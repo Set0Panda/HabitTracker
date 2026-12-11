@@ -307,18 +307,22 @@ button.chip.lnk{min-height:36px;padding-top:8px;padding-bottom:8px}
 .modal .hrow .btn{width:38px}
 .modal .hrow .dot{position:relative}
 .modal .hrow .dot::after{content:"";position:absolute;inset:-10px}   /* same dot, 42px touch area */
+.hq{display:flex;gap:8px;margin:14px 0}
+.hq .btn{flex:1;min-height:44px}
+.nav button{padding-left:2px;padding-right:2px}
 </style>
 </head>
 <body>
 <header class="hud">
-  <button id="hhome" class="hhome" aria-label="Back to Today">‹ Today</button>
+  <button id="hhome" class="hhome" aria-label="Back to Home">‹ Home</button>
   <span class="lvl" id="lvl">Lv 1</span>
   <div class="xpwrap"><div class="xpbar"><i id="xpfill"></i></div><div class="xptxt" id="xptxt"></div></div>
   <button id="sync">● local</button>
 </header>
 
 <main>
-  <section class="view show" id="vToday"></section>
+  <section class="view show" id="vHome"></section>
+  <section class="view" id="vToday"></section>
   <section class="view" id="vMonth">
     <div class="book">
       <section class="page left">
@@ -344,7 +348,8 @@ button.chip.lnk{min-height:36px;padding-top:8px;padding-bottom:8px}
 </main>
 
 <nav class="nav" aria-label="Main">
-  <button id="tToday" class="on"><span>✅</span>Today</button>
+  <button id="tHome" class="on"><span>🏠</span>Home</button>
+  <button id="tToday"><span>✅</span>Today</button>
   <button id="tMonth"><span>📖</span>Month</button>
   <button id="tYear"><span>🔥</span>Year</button>
   <button id="tMore"><span>⋯</span>More</button>

@@ -6,7 +6,7 @@ const DEF_HABITS=[
  {id:"cof",name:"Coffee",red:1},{id:"sau",name:"Sauna",red:1},{id:"med",name:"Meditation",red:1}];
 const freshState=()=>({habits:structuredClone(DEF_HABITS),plans:{},opts:null,mantras:{},days:{},_t:0});
 let S=load();
-let view="today", cur=new Date(), sel=new Date();
+let view="home", cur=new Date(), sel=new Date();
 cur.setDate(1);
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
@@ -356,6 +356,68 @@ function renderToday(){
   });
 })();
 
+// ================= home (overview) =================
+function latestVal(f){const t=dkDate(new Date());let b=null;for(const k in S.days){const e=S.days[k];if(k<=t&&e&&e[f]!==""&&e[f]!=null&&+e[f]>0&&(!b||k>b[0]))b=[k,+e[f]]}return b}
+const agoText=k=>{const n=Math.round((new Date(dkDate(new Date()))-new Date(k))/864e5);return n<=0?"today":n===1?"yesterday":n+" days ago"};
+// weight change compared with about a week before the latest weigh-in
+function weightDelta(k0,v0){
+  const base=new Date(k0);let best=null;
+  for(const k in S.days){
+    const e=S.days[k];if(!e||e.w===""||e.w==null||!(+e.w>0)||k>=k0)continue;
+    const gap=Math.round((base-new Date(k))/864e5);if(gap<4||gap>10)continue;
+    if(!best||Math.abs(gap-7)<Math.abs(best[1]-7))best=[+e.w,gap];
+  }
+  return best?v0-best[0]:null;
+}
+function renderHome(){
+  const now=new Date(),todayK=dkDate(now),hs=habitsForDay(todayK),e=peek(todayK)||{h:{}},O=opts();
+  const done=doneCount(todayK),total=hs.length,rest=isRest(todayK),p=total?done/total:0;
+  const hr=now.getHours(),greet=hr<5?"Still up?":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+  const msg=!total?"Plan some habits to begin":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
+  const R=32,C=2*Math.PI*R;
+  let h=`<div class="head"><div class="txt"><h1>${esc(greet)}</h1><p>${esc(now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))}</p><p><b>${esc(msg)}</b></p></div>
+   <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"😴":done+"/"+total}</div></div></div>`;
+  h+=`<div class="qline">${esc(lineFor(todayK))}</div>`;
+  const rc=remCfg();
+  if(total&&rc.on&&pastRemTime(rc)&&!loggedToday())h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:22px">🔔</span><div><b>Daily check-in</b><br><small style="color:var(--muted)">You haven't logged today yet. Tick what you've done below.</small></div></div>`;
+  const yd=new Date(now);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
+  if(total&&!doneCount(yk)&&!isRest(yk)&&habitsForDay(yk).length&&Object.keys(S.days).some(x=>x<yk&&doneCount(x)>0))
+    h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="hfill">📝 Yesterday is empty — fill it in</button></div>`;
+  // habits still to do today, tickable right here
+  const todo=hs.filter(x=>!(e.h&&e.h[x.id]));
+  if(!total)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(todayK)))}. <button class="btn pri" id="hplan">Plan habits</button></div>`;
+  else if(todo.length){
+    h+=`<div class="chead" style="margin:4px 2px 8px"><h2>Next up</h2><button class="btn" id="hall">All habits ›</button></div><div class="habits">`+
+      todo.slice(0,6).map(x=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""}" data-id="${esc(x.id)}" aria-pressed="false"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`+
+      (todo.length>6?`<p class="note" style="text-align:center">+${todo.length-6} more on Today</p>`:"");
+  }else h+=`<div class="card" style="text-align:center"><b>${rest&&!done?"Rest day. Nothing to do 😴":"All "+total+" habits done 🎉"}</b></div>`;
+  h+=`<div class="hq"><button class="btn pri" id="hlog">📝 Open today's log</button><button class="btn" id="hmonth">📖 This month</button></div>`;
+  // best streaks right now
+  const ss=hs.map(x=>[x,streak(x.id)]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(ss.length)h+=`<div class="card"><div class="chead"><h2>Streaks</h2></div><div class="chips">${ss.map(([x,n])=>`<span class="chip">🔥 ${n} days · ${esc(x.name)}</span>`).join("")}</div></div>`;
+  // snapshot of the latest weight, sleep and steps
+  const tiles=[],lw=O.f.w?latestVal("w"):null,ls=O.f.s?latestVal("s"):null,lst=latestVal("st");
+  if(lw){const d=weightDelta(lw[0],lw[1]);tiles.push(`<div><b>${lw[1]} ${O.unit}</b><span>weight · ${d==null?agoText(lw[0]):(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(1)+" in a week"}</span></div>`)}
+  if(ls){const sc=peek(ls[0]).sc;tiles.push(`<div><b>${ls[1]}h</b><span>sleep · ${ls[0]===todayK?"last night":agoText(ls[0])}${sc?" · score "+esc(sc):""}</span></div>`)}
+  if(lst){tiles.push(`<div><b>${Math.round(lst[1]).toLocaleString()}</b><span>steps · ${lst[0]===todayK?"today":agoText(lst[0])} · goal ${kfmt(stepGoal())}</span></div>`)}
+  if(tiles.length)h+=`<div class="card"><div class="chead"><h2>Latest</h2></div><div class="tstats" style="grid-template-columns:repeat(${tiles.length},1fr)">${tiles.join("")}</div></div>`;
+  const mon=new Date(now);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  h+=weekCard(mon,todayK);
+  $("vHome").innerHTML=h;
+  const go=v=>()=>setView(v);
+  if($("hplan"))$("hplan").onclick=()=>habitsModal(mkOf(todayK));
+  if($("hall"))$("hall").onclick=()=>{sel=new Date();setView("today")};
+  if($("hlog"))$("hlog").onclick=()=>{sel=new Date();setView("today")};
+  if($("hmonth"))$("hmonth").onclick=()=>{cur=new Date();cur.setDate(1);setView("month")};
+  if($("hfill"))$("hfill").onclick=()=>{sel=yd;setView("today")};
+  $("vHome").querySelectorAll(".hb").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id,nm=(hs.find(x=>x.id===id)||{}).name||"Habit",r=b.getBoundingClientRect();
+    const perfect=toggle(todayK,id);renderHUD(true);renderHome();
+    if(perfect){toast("⭐ Perfect day! +25 XP");burst(r.left+r.width/2,r.top+r.height/2)}
+    else toast(nm+" ✓","Undo",()=>{toggle(todayK,id);renderHUD(true);renderHome()});
+  });
+}
+
 // ================= year =================
 let yr=new Date().getFullYear(),yHabit="all";
 function renderYear(){
@@ -661,8 +723,8 @@ function openModal(html){
 }
 function doClose(){$("ov").classList.remove("show");pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
 function closeModal(){if(history.state&&history.state.m)history.back();else doClose()}
-// History stack: [root] [home = Today] [month/year view] [sheet]. So Back closes a sheet, then returns to Today,
-// and from Today asks once more before leaving the app (the phone's Back otherwise just closes it).
+// History stack: [root] [home = Home screen] [today/month/year view] [sheet]. So Back closes a sheet, then returns to Home,
+// and from Home asks once more before leaving the app (the phone's Back otherwise just closes it).
 let navBack=false,exitArmed=0;
 window.addEventListener("popstate",()=>{
   if(navBack){navBack=false;return}
@@ -675,7 +737,7 @@ window.addEventListener("popstate",()=>{
     exitArmed=Date.now();try{history.pushState({home:1},"")}catch(e){}
     toast("Press Back again to exit");return;
   }
-  if(view!=="today")setView("today",true);
+  if(view!=="home")setView("home",true);
 });
 
 // install as an app (Android/desktop Chrome prompt; iPhone needs the Share menu)
@@ -1023,7 +1085,7 @@ function finishOb(createAccount){
   S.habits=hs;S.plans={};S.opts=ob.opts;
   try{localStorage.setItem(KEY+".ob","1")}catch(e){}
   pushConfig();
-  hideOb();setView("today");
+  hideOb();setView("home");
   toast("You're all set! 🎉");
   if(createAccount)setTimeout(()=>accountModal("","up"),250); // after the history clean-up has settled
 }
@@ -1350,26 +1412,27 @@ setTimeout(remSoon,2000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)remSoon()});
 
 // ================= wiring =================
-const VIEWS={today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","tYear"]};
+const VIEWS={home:["vHome","tHome"],today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","tYear"]};
 function setView(v,fromPop){
   view=v;try{localStorage.setItem(KEY+".view",v)}catch(e){}
   for(const k in VIEWS){$(VIEWS[k][0]).classList.toggle("show",k===v);$(VIEWS[k][1]).classList.toggle("on",k===v)}
-  $("hhome").classList.toggle("show",v!=="today");document.querySelector(".hud").classList.toggle("sub",v!=="today");
+  $("hhome").classList.toggle("show",v!=="home");document.querySelector(".hud").classList.toggle("sub",v!=="home");
   jScrolled="";render();scrollTo({top:0});
   if(fromPop)return;
   // keep the browser history in step with the screen, so Back means "go back" and not "close the app"
   const s=history.state||{};
   try{
-    if(v==="today"){if(s.v){navBack=true;history.back()}}         // tapping Today undoes the extra entry
+    if(v==="home"){if(s.v){navBack=true;history.back()}}          // tapping Home undoes the extra entry
     else if(s.v)history.replaceState({v},"");                     // Month <-> Year: one entry is enough
     else history.pushState({v},"");
   }catch(e){}
 }
 function render(){
   renderHUD(false);
-  if(view==="today")renderToday();else if(view==="month")renderJournal();else renderYear();
+  if(view==="home")renderHome();else if(view==="today")renderToday();else if(view==="month")renderJournal();else renderYear();
 }
-$("tToday").onclick=()=>setView("today");
+$("tHome").onclick=()=>setView("home");
+$("tToday").onclick=()=>{sel=new Date();setView("today")};
 $("tMonth").onclick=()=>setView("month");
 $("tYear").onclick=()=>{yr=new Date().getFullYear();setView("year")};
 $("tMore").onclick=moreModal;
@@ -1407,12 +1470,11 @@ document.addEventListener("visibilitychange",()=>{
   lastToday=t;
   if(!busy()&&!modalOpen()&&!obOpen())render();
 });
-$("hhome").onclick=()=>setView("today");
+$("hhome").onclick=()=>setView("home");
 { // fresh start: make Today the entry you land on when you press Back from Month/Year (a reload keeps its stack)
   const s=history.state||{};
   if(!(s.root||s.home||s.v))try{history.replaceState({root:1},"");history.pushState({home:1},"")}catch(e){}
 }
-let savedView=null;try{savedView=localStorage.getItem(KEY+".view")}catch(e){}
-setView(VIEWS[savedView]?savedView:"today");
+setView("home");                          // the app always opens on Home
 initSync();
 setTimeout(autoWatch,1500);
