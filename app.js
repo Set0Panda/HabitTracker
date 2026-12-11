@@ -343,7 +343,7 @@ function renderToday(){
   const fld=[];
   if(O.f.w)fld.push(`<div><label for="fw">Weight (${O.unit})</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>`);
   if(O.f.s)fld.push(`<div><label for="fs">Sleep (hours)</label><input id="fs" type="number" step="0.25" inputmode="decimal" placeholder="${esc(lastVal("s",k))}" value="${esc(e.s)}"></div>`);
-  if(O.f.sc)fld.push(`<div><label for="fsc">Sleep score</label><input id="fsc" type="number" inputmode="numeric" value="${esc(e.sc)}"></div>`);
+  if(O.f.sc)fld.push(`<div><label for="fsc">Sleep score${e.hs&&e.hs.sc?" (est.)":""}</label><input id="fsc" type="number" inputmode="numeric" value="${esc(e.sc)}"></div>`);
   h+=`<div class="card" style="margin-top:14px"><div class="chead"><h2>Daily log</h2><button class="btn ${rest?"pri":""}" id="restbtn" aria-pressed="${rest}">😴 Rest day</button></div>
     ${fld.length?`<div class="log" style="grid-template-columns:repeat(${fld.length},1fr)">${fld.join("")}</div>`:""}
     ${O.f.m?`<div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>`:""}
@@ -619,25 +619,55 @@ function renderJournal(){
   $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{if(c.dataset.k>dkDate(new Date())){toast("That day hasn't happened yet");return}const perfect=toggle(c.dataset.k,c.dataset.h);c.classList.toggle("x");renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
   $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
-  drawSleep();renderQuests();
+  drawSleep();renderQuests();alignSleep();
   // on a phone the table is its own scroll pane: start it at today, once per visit, so you don't begin at the 1st
   if(jScrolled!==mk){
     jScrolled=mk;const pane=$("pane");
-    if(isNow&&pane.scrollHeight>pane.clientHeight+1){
+    const bounded=getComputedStyle(pane).maxHeight!=="none";        // only the phone layout has a scroll box; on desktop the page itself scrolls
+    if(!bounded)pane.scrollTop=0;
+    else if(isNow&&pane.scrollHeight>pane.clientHeight+1){
       const row=$("tbl").querySelector("tbody tr.rowhl"),head=$("tbl").tHead.offsetHeight;
       if(row)pane.scrollTop=Math.max(0,row.offsetTop-head-row.offsetHeight*2);
     }else pane.scrollTop=0;
   }
 }
 let jScrolled="";
+// The graph's first row must start exactly where the table's first row does, however tall the habit names make the header.
+function alignSleep(){
+  const lab=document.querySelector(".sleep .lab"),th=$("tbl").tHead;
+  if(lab&&th&&th.offsetHeight){lab.style.height=th.offsetHeight+"px";if(view==="month")drawSleep()}
+  syncList();
+}
+// Two-page layout: make the day list on the left use the table's exact row heights and start line, so day 11 is level with row 11.
+function syncList(){
+  const mm=$("mm"),trs=[...$("tbl").querySelectorAll("tbody tr")];
+  mm.style.gridTemplateRows="";mm.style.marginTop="";
+  if(!matchMedia("(min-width:981px)").matches||!trs.length||!trs[0].offsetHeight||!mm.firstElementChild)return;
+  mm.style.gridTemplateRows=trs.map(t=>t.getBoundingClientRect().height+"px").join(" ");
+  let m=trs[0].getBoundingClientRect().top-mm.firstElementChild.getBoundingClientRect().top;
+  for(let i=0;i<3;i++){                       // margins can collapse with the heading above, so measure again and correct the rest
+    mm.style.marginTop=m+"px";
+    const r=trs[0].getBoundingClientRect().top-mm.firstElementChild.getBoundingClientRect().top;
+    if(Math.abs(r)<.2)break;m+=r;
+  }
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{alignSleep()}catch(e){}});
+addEventListener("resize",()=>{try{alignSleep()}catch(e){}});
 function drawSleep(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),R=25,W=180,mx=10,goal=opts().goal;
-  const svg=$("sleepsvg");svg.setAttribute("height",n*R+6);
+  // Row positions come from the table itself, so the graph lines up whatever font the phone uses (rows can differ by a pixel or two).
+  const trs=[...$("tbl").querySelectorAll("tbody tr")];
+  const live=trs.length===n&&trs.every(t=>t.offsetHeight>0),base=live?trs[0].offsetTop:0;
+  const top=d=>live?trs[d-1].offsetTop-base:(d-1)*R;                 // top edge of day d's row
+  const mid=d=>live?top(d)+trs[d-1].offsetHeight/2:(d-.5)*R;
+  const H=live?top(n)+trs[n-1].offsetHeight:n*R;
+  const svg=$("sleepsvg");svg.setAttribute("height",H+6);
   let s="";
-  for(let i=0;i<=mx;i+=2)s+=`<line class="gl" x1="${i/mx*W}" y1="0" x2="${i/mx*W}" y2="${n*R}"/><text x="${i/mx*W+2}" y="10" font-size="9">${i}</text>`;
-  for(let d=0;d<=n;d++)s+=`<line class="gl" x1="0" y1="${d*R}" x2="${W}" y2="${d*R}"/>`;
+  for(let i=0;i<=mx;i+=2)s+=`<line class="gl" x1="${i/mx*W}" y1="0" x2="${i/mx*W}" y2="${H}"/><text x="${i/mx*W+2}" y="10" font-size="9">${i}</text>`;
+  for(let d=1;d<=n;d++)s+=`<line class="gl" x1="0" y1="${top(d)}" x2="${W}" y2="${top(d)}"/>`;
+  s+=`<line class="gl" x1="0" y1="${H}" x2="${W}" y2="${H}"/>`;
   const pts=[];
-  for(let d=1;d<=n;d++){const e=peek(dk(y,m,d));if(e&&e.s!==""&&e.s!=null){const v=Math.min(mx,+e.s);pts.push([v/mx*W,(d-.5)*R,+e.s])}}
+  for(let d=1;d<=n;d++){const e=peek(dk(y,m,d));if(e&&e.s!==""&&e.s!=null){const v=Math.min(mx,+e.s);pts.push([v/mx*W,mid(d),+e.s])}}
   if(pts.length>1)s+=`<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" class="ln" stroke-width="1.5"/>`;
   for(const p of pts)s+=p[2]>=goal?`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#2e7d32"/>`:p[2]>=goal-1?`<circle class="dm" cx="${p[0]}" cy="${p[1]}" r="3.5"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#c0392b"/>`;
   svg.innerHTML=s;
@@ -1061,28 +1091,52 @@ function stepsTarget(h){
 // setting a field by hand means it is no longer "from the watch"
 function setField(k,f,v){const e=day(k);e[f]=v;if(e.hs)delete e.hs[f]}
 // Turn the sleep records Health Connect returns into hours per night (the night is dated by the morning you woke up).
-function sleepHoursByDay(samples){
-  const iv=[];
+// Group the sleep records into nights: { "2026-12-11": {ms, start, end, deep, rem, light, awake} } (times in ms).
+function sleepNights(samples){
+  const seg=[];                                 // every piece of sleep data as [start, end, stage]
   for(const s of samples||[]){
-    if(Array.isArray(s.stages)&&s.stages.length){
-      for(const g of s.stages)if(g.stage!=="awake"&&g.stage!=="inBed")iv.push([+new Date(g.startDate),+new Date(g.endDate)]);
-    }else if(s.sleepState!=="awake"&&s.sleepState!=="inBed")iv.push([+new Date(s.startDate),+new Date(s.endDate)]);
+    if(Array.isArray(s.stages)&&s.stages.length)for(const g of s.stages)seg.push([+new Date(g.startDate),+new Date(g.endDate),g.stage]);
+    else seg.push([+new Date(s.startDate),+new Date(s.endDate),s.sleepState]);
   }
-  iv.sort((a,b)=>a[0]-b[0]);
+  const iv=seg.filter(g=>g[2]!=="awake"&&g[2]!=="inBed").map(g=>[g[0],g[1]]).sort((a,b)=>a[0]-b[0]);
   const U=[];                                   // union of overlapping records, so nothing is counted twice
   for(const [a,b] of iv){if(!(b>a))continue;const l=U[U.length-1];if(l&&a<=l.end)l.end=Math.max(l.end,b);else U.push({start:a,end:b})}
   const blocks=[];                              // short wake-ups (< 90 min) stay inside the same night
   for(const u of U){const l=blocks[blocks.length-1],len=u.end-u.start;
-    if(l&&u.start-l.end<90*60000){l.end=u.end;l.ms+=len}else blocks.push({end:u.end,ms:len})}
+    if(l&&u.start-l.end<90*60000){l.end=u.end;l.ms+=len}else blocks.push({start:u.start,end:u.end,ms:len})}
   const best={};                                // the main sleep of each morning; naps are ignored
-  for(const b of blocks){if(b.ms<30*60000)continue;const k=dkDate(new Date(b.end));if(!best[k]||b.ms>best[k])best[k]=b.ms}
-  const out={};for(const k in best)out[k]=Math.round(best[k]/36e3)/100;
+  for(const b of blocks){if(b.ms<30*60000)continue;const k=dkDate(new Date(b.end));if(!best[k]||b.ms>best[k].ms)best[k]=b}
+  for(const k in best){                         // how long was spent in each stage during that night
+    const b=best[k];b.deep=b.rem=b.light=b.awake=0;
+    for(const [s,e,st] of seg){
+      const len=Math.min(e,b.end)-Math.max(s,b.start);if(!(len>0))continue;
+      if(st==="deep")b.deep+=len;else if(st==="rem")b.rem+=len;else if(st==="awake")b.awake+=len;else if(st!=="inBed")b.light+=len;
+    }
+  }
+  return best;
+}
+function sleepHoursByDay(samples){
+  const n=sleepNights(samples),out={};
+  for(const k in n)out[k]=Math.round(n[k].ms/36e3)/100;
+  return out;
+}
+// Health Connect has no "sleep score" (Samsung keeps its own score to itself), so this is an ESTIMATE from the stages:
+// 50 points for enough hours (vs your goal), 30 for deep + REM share (40% = full marks), 20 for sleeping without long wake-ups.
+// Needs stage data with deep or REM; otherwise it gives nothing rather than a made-up number.
+function sleepScoresByDay(samples,goal){
+  const n=sleepNights(samples),out={};
+  for(const k in n){
+    const b=n[k],asleep=b.deep+b.rem+b.light;
+    if(!(b.deep+b.rem>0)||asleep<=0)continue;
+    const dur=50*Math.min(1,(b.ms/36e5)/(goal||7)),rest=30*Math.min(1,((b.deep+b.rem)/asleep)/.4),cont=20*Math.min(1,(asleep/(asleep+b.awake))/.95);
+    out[k]=Math.max(1,Math.min(100,Math.round(dur+rest+cont)));
+  }
   return out;
 }
 // Put watch data into the journal. Fills empty fields or ones the watch filled before; never overwrites what you typed.
 function mergeHealth(d){
-  const O=opts(),res={steps:0,sleep:0,weight:0,ticks:0},todayK=dkDate(new Date());
-  const keys=new Set([...Object.keys(d.steps||{}),...Object.keys(d.sleep||{}),...Object.keys(d.weight||{})]);
+  const O=opts(),res={steps:0,sleep:0,weight:0,score:0,ticks:0},todayK=dkDate(new Date());
+  const keys=new Set([...Object.keys(d.steps||{}),...Object.keys(d.sleep||{}),...Object.keys(d.weight||{}),...Object.keys(d.score||{})]);
   for(const k of keys){
     if(k>todayK)continue;
     const e=peek(k)||{h:{}};let changed=false;
@@ -1092,6 +1146,7 @@ function mergeHealth(d){
       const t=day(k);t[f]=String(v);t.hs=t.hs||{};t.hs[f]=1;changed=true;return true;
     };
     if(d.sleep&&d.sleep[k]>0&&fill("s",d.sleep[k]))res.sleep++;
+    if(d.score&&d.score[k]>0&&fill("sc",d.score[k]))res.score++;
     if(d.weight&&d.weight[k]>0){const w=O.unit==="lb"?d.weight[k]*2.20462:d.weight[k];if(fill("w",w.toFixed(1)))res.weight++}
     const n=d.steps&&d.steps[k];
     if(n>0){
@@ -1105,7 +1160,7 @@ function mergeHealth(d){
 }
 async function readHealth(days,types){
   const H=health(),start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(days-1));
-  const end=new Date().toISOString(),out={steps:{},sleep:{},weight:{},errors:[]};
+  const end=new Date().toISOString(),out={steps:{},sleep:{},weight:{},score:{},errors:[]};
   if(types.includes("steps"))try{
     const r=await H.queryAggregated({dataType:"steps",startDate:start.toISOString(),endDate:end,bucket:"day",aggregation:"sum"});
     for(const b of r.samples||[]){const k=dkDate(new Date(b.startDate));out.steps[k]=(out.steps[k]||0)+Math.round(b.value)}
@@ -1113,8 +1168,9 @@ async function readHealth(days,types){
   if(types.includes("sleep"))try{
     const s0=new Date(start);s0.setDate(s0.getDate()-1);
     const r=await H.readSamples({dataType:"sleep",startDate:s0.toISOString(),endDate:end,limit:2000,ascending:true});
-    const hrs=sleepHoursByDay(r.samples);const from=dkDate(start);
+    const hrs=sleepHoursByDay(r.samples),sc=sleepScoresByDay(r.samples,opts().goal),from=dkDate(start);
     for(const k in hrs)if(k>=from)out.sleep[k]=hrs[k];
+    for(const k in sc)if(k>=from)out.score[k]=sc[k];
   }catch(e){out.errors.push("sleep: "+(e&&e.message||e))}
   if(types.includes("weight"))try{
     const r=await H.readSamples({dataType:"weight",startDate:start.toISOString(),endDate:end,limit:1000,ascending:true});
@@ -1153,6 +1209,7 @@ function watchSummary(r){
   const bits=[];
   if(r.steps)bits.push(`steps for ${r.steps} day${r.steps===1?"":"s"}`);
   if(r.sleep)bits.push(`${r.sleep} night${r.sleep===1?"":"s"} of sleep`);
+  if(r.score)bits.push(`${r.score} sleep score${r.score===1?"":"s"} (estimated)`);
   if(r.weight)bits.push(`${r.weight} weigh-in${r.weight===1?"":"s"}`);
   if(r.ticks)bits.push(`${r.ticks} habit${r.ticks===1?"":"s"} ticked`);
   let t=bits.length?`<p><b>Updated:</b> ${esc(bits.join(", "))}.</p>`:`<p><b>Up to date.</b> Found steps on ${r.found.steps} day${r.found.steps===1?"":"s"}, sleep on ${r.found.sleep}, weight on ${r.found.weight}; nothing new to add.</p>`;
@@ -1171,6 +1228,7 @@ function watchModal(res){
   const last=+localStorage.getItem(HS_KEY)||0;
   openModal(`<h2>⌚ Watch sync</h2><p>Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app. Anything you type yourself is never overwritten. A “10,000 steps” habit ticks itself when you reach the number in its name.</p>
    ${watchSummary(res)}
+   <p class="note"><b>Sleep score:</b> Samsung doesn't share its own score with other apps, so this is an <b>estimate</b> from your sleep stages: hours vs your goal, deep + REM share, and how unbroken the night was. It needs stage data from your watch, and anything you type yourself replaces it.</p>
    <p class="note">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
    <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
    <p class="note">If nothing shows up: open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then sync again.</p>

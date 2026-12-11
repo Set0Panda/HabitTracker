@@ -225,7 +225,7 @@ tr.restrow td{background:#6aa8d422}
   .pane{overflow:auto;max-height:min(72dvh,640px);padding:0 14px 14px 0;overscroll-behavior-x:contain;
     background:radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.4),transparent) right center/12px 100% no-repeat scroll}
   th.dcol,td.dcol{display:table-cell;position:sticky;left:0;background:var(--card);width:34px;min-width:34px;
-    font:600 calc(12px*var(--fs)) var(--ui);color:var(--muted);border-right:1px solid var(--line)}
+    font:600 calc(12px*var(--fs))/calc(var(--row) - 1px) var(--ui);color:var(--muted);border-right:1px solid var(--line)}
   td.dcol{cursor:pointer;z-index:1;border-bottom:1px solid var(--line);text-align:center;padding:0 2px}
   td.dcol.tdy{color:var(--ink);background-image:linear-gradient(rgba(246,196,69,.28),rgba(246,196,69,.28))}
   thead tr:first-child th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:0 2px 0 var(--line)}
@@ -250,15 +250,15 @@ th,td{padding:0;text-align:center}
 thead th{vertical-align:bottom;height:130px;font-weight:400;font-size:14px}
 thead th div{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;padding:4px 2px;margin:0 auto}
 .page th.red,.page td.red{color:var(--red)}
-td{height:var(--row);width:28px;border-bottom:1px solid var(--line);font-size:20px;line-height:var(--row);cursor:pointer;user-select:none}
+td{height:var(--row);width:28px;border-bottom:1px solid var(--line);font-size:20px;line-height:calc(var(--row) - 1px);cursor:pointer;user-select:none}
 td.sep{border-left:2px solid var(--line)}
 td.num{width:52px;cursor:text}
-td.stc{width:58px;min-width:58px;font:calc(12px*var(--fs)) var(--ui);color:var(--muted);cursor:default}
+td.stc{width:58px;min-width:58px;font:calc(12px*var(--fs))/calc(var(--row) - 1px) var(--ui);color:var(--muted);cursor:default}
 td.stc.hit{color:var(--good);font-weight:700}
-td.num input{width:100%;height:calc(var(--row) - 1px);border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:center;outline:none;padding:0}
+td.num input{display:block;width:100%;height:calc(var(--row) - 1px);border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:center;outline:none;padding:0}
 thead tr.line th{height:6px;border-bottom:2px solid var(--line)}
 tfoot td{font-size:11px;font-family:var(--ui);height:30px;border:0;cursor:default;color:var(--muted)}
-td.x::after{content:"✕";font-weight:700}
+td.x::after{content:"✕";font-weight:700;display:block;height:calc(var(--row) - 1px);line-height:calc(var(--row) - 1px);overflow:hidden}
 .wrap{display:flex;align-items:flex-start}
 .wrap table{flex:none}
 .sleep{flex:0 0 180px;margin-left:6px}
