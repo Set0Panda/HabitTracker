@@ -967,7 +967,19 @@ const APK_URL="https://github.com/Set0Panda/HabitTracker/releases/download/andro
 const HS_KEY=KEY+".watch";
 const isNativeApp=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
 let _health=null;
-const health=()=>_health||(_health=Capacitor.registerPlugin("Health"));
+// When the Android shell opens a hosted website it gives the page only a small native bridge (no registerPlugin),
+// so try the ways of reaching the plugin from most to least complete.
+function health(){
+  if(_health)return _health;
+  const C=window.Capacitor;
+  if(!C)throw new Error("native bridge not found");
+  if(C.Plugins&&C.Plugins.Health)return _health=C.Plugins.Health;
+  if(typeof C.nativePromise==="function")
+    return _health=new Proxy({},{get:(_,m)=>opts=>C.nativePromise("Health",String(m),opts||{})});
+  if(typeof C.registerPlugin==="function")return _health=C.registerPlugin("Health");
+  throw new Error("native bridge has no way to call plugins");
+}
+const bridgeInfo=()=>{try{const C=window.Capacitor||{};return "bridge: "+Object.keys(C).slice(0,12).join(",")+(C.Plugins?" | plugins: "+Object.keys(C.Plugins).join(","):"")}catch(e){return ""}};
 // "10,000 steps" -> 10000, "12k steps" -> 12000 (so renaming the habit changes the goal)
 function stepsTarget(h){
   const m=/(\d[\d,.]*)\s*(k)?\s*steps/i.exec(h.name||"");
@@ -1059,7 +1071,7 @@ async function watchSync(manual){
     try{localStorage.setItem(HS_KEY,String(Date.now()))}catch(e){}
     renderHUD(true);
     return{ok:true,...r,errors:data.errors,found:{steps:Object.keys(data.steps).length,sleep:Object.keys(data.sleep).length,weight:Object.keys(data.weight).length},skipped:want.filter(t=>!types.includes(t))};
-  }catch(e){return{msg:"Sync failed: "+(e&&e.message||e)}}
+  }catch(e){return{msg:"Sync failed: "+(e&&e.message||e)+" ("+bridgeInfo()+")"}}
   finally{watchSync.busy=false}
 }
 function watchSummary(r){
