@@ -301,7 +301,7 @@ function renderToday(){
   const fld=[];
   if(O.f.w)fld.push(`<div><label for="fw">Weight (${O.unit})</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>`);
   if(O.f.s)fld.push(`<div><label for="fs">Sleep (hours)</label><input id="fs" type="number" step="0.25" inputmode="decimal" placeholder="${esc(lastVal("s",k))}" value="${esc(e.s)}"></div>`);
-  if(O.f.sc)fld.push(`<div><label for="fsc">Sleep score${e.hs&&e.hs.sc?" (est.)":""}</label><input id="fsc" type="number" inputmode="numeric" value="${esc(e.sc)}"></div>`);
+  if(O.f.sc)fld.push(`<div><label for="fsc">Sleep score${e.hs&&e.hs.sc===2?" (Samsung)":e.hs&&e.hs.sc?" (est.)":""}</label><input id="fsc" type="number" inputmode="numeric" value="${esc(e.sc)}"></div>`);
   h+=`<div class="card" style="margin-top:14px"><div class="chead"><h2>Daily log</h2><button class="btn ${rest?"pri":""}" id="restbtn" aria-pressed="${rest}">😴 Rest day</button></div>
     ${fld.length?`<div class="log" style="grid-template-columns:repeat(${fld.length},1fr)">${fld.join("")}</div>`:""}
     ${O.f.m?`<div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>`:""}
@@ -1099,18 +1099,21 @@ function sleepScoresByDay(samples,goal){
 }
 // Put watch data into the journal. Fills empty fields or ones the watch filled before; never overwrites what you typed.
 function mergeHealth(d){
-  const O=opts(),res={steps:0,sleep:0,weight:0,score:0,ticks:0},todayK=dkDate(new Date());
+  const O=opts(),res={steps:0,sleep:0,weight:0,score:0,scoreReal:0,ticks:0},todayK=dkDate(new Date());
   const keys=new Set([...Object.keys(d.steps||{}),...Object.keys(d.sleep||{}),...Object.keys(d.weight||{}),...Object.keys(d.score||{})]);
   for(const k of keys){
     if(k>todayK)continue;
     const e=peek(k)||{h:{}};let changed=false;
-    const fill=(f,v)=>{
+    // hs[field] says who filled it: 1 = the watch / an estimate, 2 = Samsung Health's own sleep score. Typing it yourself clears the mark.
+    const fill=(f,v,src=1)=>{
       const empty=e[f]===""||e[f]==null,ours=e.hs&&e.hs[f];
-      if(!(empty||ours)||String(e[f])===String(v))return false;
-      const t=day(k);t[f]=String(v);t.hs=t.hs||{};t.hs[f]=1;changed=true;return true;
+      if(!(empty||ours))return false;
+      if(ours&&ours>src)return false;                 // never replace Samsung's real score with an estimate
+      if(String(e[f])===String(v)){if(ours&&ours!==src){const t=day(k);t.hs[f]=src;changed=true}return false}
+      const t=day(k);t[f]=String(v);t.hs=t.hs||{};t.hs[f]=src;changed=true;return true;
     };
     if(d.sleep&&d.sleep[k]>0&&fill("s",d.sleep[k]))res.sleep++;
-    if(d.score&&d.score[k]>0&&fill("sc",d.score[k]))res.score++;
+    if(d.score&&d.score[k]>0){const real=!!(d.scoreReal&&d.scoreReal[k]);if(fill("sc",d.score[k],real?2:1)){if(real)res.scoreReal++;else res.score++}}
     if(d.weight&&d.weight[k]>0){const w=O.unit==="lb"?d.weight[k]*2.20462:d.weight[k];if(fill("w",w.toFixed(1)))res.weight++}
     const n=d.steps&&d.steps[k];
     if(n>0){
@@ -1122,9 +1125,34 @@ function mergeHealth(d){
   }
   return res;
 }
+// ---- Samsung Health's own sleep score (optional; Android app only) ----
+// Health Connect has no sleep score, so a small native plugin asks Samsung Health directly. It needs Samsung Health's
+// "Developer mode for data read" switched on (Samsung only lets approved apps do this without it).
+let _sh=null;
+function shealth(){
+  if(_sh)return _sh;
+  const C=window.Capacitor;if(!C)throw new Error("native bridge not found");
+  if(C.Plugins&&C.Plugins.ShealthSleep)return _sh=C.Plugins.ShealthSleep;
+  if(typeof C.nativePromise==="function")return _sh=new Proxy({},{get:(_,m)=>o=>C.nativePromise("ShealthSleep",String(m),o||{})});
+  if(typeof C.registerPlugin==="function")return _sh=C.registerPlugin("ShealthSleep");
+  throw new Error("native bridge has no way to call plugins");
+}
+const SH_KEY=KEY+".shs";
+const shOn=()=>localStorage.getItem(SH_KEY)==="1";
+// { "2026-12-11": 84, ... }: the score of each morning's main sleep (naps and unscored sessions are ignored)
+async function readSamsungScores(days){
+  const r=await shealth().readSleep({days:Math.min(60,days+1)}),main={};
+  for(const s of r.sessions||[]){
+    if(!(s.minutes>=30))continue;
+    if(!main[s.day]||s.minutes>main[s.day].minutes)main[s.day]=s;
+  }
+  const out={};
+  for(const k in main)if(main[k].score>0)out[k]=Math.round(main[k].score);
+  return out;
+}
 async function readHealth(days,types){
   const H=health(),start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(days-1));
-  const end=new Date().toISOString(),out={steps:{},sleep:{},weight:{},score:{},errors:[]};
+  const end=new Date().toISOString(),out={steps:{},sleep:{},weight:{},score:{},scoreReal:{},errors:[]};
   if(types.includes("steps"))try{
     const r=await H.queryAggregated({dataType:"steps",startDate:start.toISOString(),endDate:end,bucket:"day",aggregation:"sum"});
     for(const b of r.samples||[]){const k=dkDate(new Date(b.startDate));out.steps[k]=(out.steps[k]||0)+Math.round(b.value)}
@@ -1136,13 +1164,17 @@ async function readHealth(days,types){
     for(const k in hrs)if(k>=from)out.sleep[k]=hrs[k];
     for(const k in sc)if(k>=from)out.score[k]=sc[k];
   }catch(e){out.errors.push("sleep: "+(e&&e.message||e))}
+  if(shOn())try{                                  // Samsung's real score replaces the estimate for the same night
+    const real=await readSamsungScores(days),from=dkDate(start);
+    for(const k in real)if(k>=from){out.score[k]=real[k];out.scoreReal[k]=1}
+  }catch(e){out.errors.push("Samsung sleep score: "+(e&&e.message||e))}
   if(types.includes("weight"))try{
     const r=await H.readSamples({dataType:"weight",startDate:start.toISOString(),endDate:end,limit:1000,ascending:true});
     for(const s of r.samples||[])out.weight[dkDate(new Date(s.startDate))]=s.value; // ascending, so the last one of a day wins
   }catch(e){out.errors.push("weight: "+(e&&e.message||e))}
   return out;
 }
-async function watchSync(manual){
+async function watchSync(manual,forceSpan){
   if(!isNativeApp()||watchSync.busy)return null;
   watchSync.busy=true;
   try{
@@ -1158,7 +1190,7 @@ async function watchSync(manual){
     if(!types.length)return{msg:"No access was granted. Tap Sync again and allow steps, sleep and weight, or open Health Connect settings below."};
     // first sync reads a month; later ones read back to the last sync (at least a week), so days away leave no gaps
     const lastT=+localStorage.getItem(HS_KEY)||0;
-    const span=lastT?Math.min(30,Math.max(7,Math.ceil((Date.now()-lastT)/864e5)+2)):30;
+    const span=forceSpan||(lastT?Math.min(30,Math.max(7,Math.ceil((Date.now()-lastT)/864e5)+2)):30);
     const data=await readHealth(span,types);
     const r=mergeHealth(data);
     try{localStorage.setItem(HS_KEY,String(Date.now()))}catch(e){}
@@ -1173,6 +1205,7 @@ function watchSummary(r){
   const bits=[];
   if(r.steps)bits.push(`steps for ${r.steps} day${r.steps===1?"":"s"}`);
   if(r.sleep)bits.push(`${r.sleep} night${r.sleep===1?"":"s"} of sleep`);
+  if(r.scoreReal)bits.push(`${r.scoreReal} sleep score${r.scoreReal===1?"":"s"} from Samsung Health`);
   if(r.score)bits.push(`${r.score} sleep score${r.score===1?"":"s"} (estimated)`);
   if(r.weight)bits.push(`${r.weight} weigh-in${r.weight===1?"":"s"}`);
   if(r.ticks)bits.push(`${r.ticks} habit${r.ticks===1?"":"s"} ticked`);
@@ -1192,13 +1225,39 @@ function watchModal(res){
   const last=+localStorage.getItem(HS_KEY)||0;
   openModal(`<h2>⌚ Watch sync</h2><p>Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app. Anything you type yourself is never overwritten. A “10,000 steps” habit ticks itself when you reach the number in its name.</p>
    ${watchSummary(res)}
-   <p class="note"><b>Sleep score:</b> Samsung doesn't share its own score with other apps, so this is an <b>estimate</b> from your sleep stages: hours vs your goal, deep + REM share, and how unbroken the night was. It needs stage data from your watch, and anything you type yourself replaces it.</p>
+   <p class="note"><b>Sleep score:</b> Health Connect doesn't carry Samsung's score, so by default this is an <b>estimate</b> from your sleep stages: hours vs your goal, deep + REM share, and how unbroken the night was. Anything you type yourself replaces it. For Samsung's real score, switch on the option below.</p>
+   <div class="optrow"><span>Use Samsung's real sleep score</span><button class="tg ${shOn()?"on":""}" id="shtg" role="switch" aria-checked="${shOn()}" aria-label="Use Samsung Health's sleep score"></button></div>
+   <details class="note" ${shOn()?"":"open"}><summary>How to switch on Samsung's score (one time)</summary>
+    <ol style="margin:6px 0 0;padding-left:20px">
+     <li>Open <b>Samsung Health</b>, tap <b>⋮</b> (or ☰), then <b>Settings → About Samsung Health</b>.</li>
+     <li>Tap the <b>version number about 10 times</b>. A “Developer mode (Samsung Health Data SDK)” button appears.</li>
+     <li>Open it, accept the notice, and turn on <b>Developer Mode for Data Read</b>.</li>
+     <li>Come back here and switch the option above on, then allow sleep access when Samsung Health asks.</li>
+    </ol>
+    <p style="margin:6px 0 0">Samsung only lets approved apps read this without developer mode, so it can stop working after a Samsung Health update. The estimate fills in when it does.</p>
+   </details>
    <p class="note">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
    <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
    <p class="note">If nothing shows up: open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then sync again.</p>
    <div class="rowm"><button class="btn" id="wclose">Close</button></div>`);
   $("wclose").onclick=closeModal;
   $("wset").onclick=()=>{try{health().openHealthConnectSettings()}catch(e){}};
+  $("shtg").onclick=async()=>{
+    if(shOn()){try{localStorage.setItem(SH_KEY,"0")}catch(e){}return watchModal(res)}
+    $("shtg").disabled=true;
+    try{
+      const r=await shealth().requestAccess();
+      if(!(r&&r.granted))return watchModal({msg:"Samsung Health didn't allow sleep access. Switch it on again and tap Allow. If no permission screen appears, check that Developer Mode for Data Read is on (steps below)."});
+      try{localStorage.setItem(SH_KEY,"1")}catch(e){}
+      const x=await watchSync(true,30);              // read the last month again so Samsung's scores replace the estimates
+      watchModal(x);if(x&&x.ok)render();
+    }catch(e){
+      const m=String(e&&e.message||e);
+      watchModal({msg:/not implemented|UNIMPLEMENTED|not available|no way/i.test(m)
+        ?"This version of the Android app doesn't include Samsung sleep score support. Install the latest app from the download page, then try again."
+        :"Couldn't connect to Samsung Health: "+m+". If it mentions permission or developer mode, turn on Developer Mode for Data Read (steps below)."});
+    }
+  };
   $("wsync").onclick=async()=>{$("wsync").disabled=true;$("wsync").textContent="Syncing…";const r=await watchSync(true);watchModal(r);if(r&&r.ok)render()};
 }
 function autoWatch(){

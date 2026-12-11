@@ -34,11 +34,44 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # Samsung's SDK file isn't published in readable form in this repo. It is stored encrypted (shsdk.aar.enc) and unlocked here
+      # with the repository secret SHEALTH_SDK_KEY. Without the secret the app still builds, just without Samsung's sleep score.
+      - name: Samsung sleep score support (needs the SHEALTH_SDK_KEY secret)
+        env:
+          SHEALTH_SDK_KEY: ${{ secrets.SHEALTH_SDK_KEY }}
+        run: |
+          if [ -n "$SHEALTH_SDK_KEY" ]; then
+            mkdir -p sdk
+            printf '%s' "$SHEALTH_SDK_KEY" | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in shsdk.aar.enc -out sdk/samsung-health-data-api-1.1.0.aar -pass stdin
+            ls -l sdk
+            echo "SHEALTH=1" >> "$GITHUB_ENV"
+          else
+            echo "No SHEALTH_SDK_KEY secret: building WITHOUT Samsung sleep score support"
+            npm pkg delete dependencies.capacitor-shealth-sleep
+          fi
+
       - name: Install dependencies
         run: npm install 2>&1 | tee ../build-log.txt
 
       - name: Create the Android project
         run: npx cap add android 2>&1 | tee -a ../build-log.txt
+
+      - name: Add Samsung's SDK to the app
+        if: env.SHEALTH == '1'
+        run: |
+          mkdir -p android/app/libs
+          cp sdk/samsung-health-data-api-1.1.0.aar android/app/libs/
+          cat >> android/app/build.gradle <<'EOF'
+
+          dependencies {
+              implementation files('libs/samsung-health-data-api-1.1.0.aar')
+              implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+              implementation 'com.google.code.gson:gson:2.13.2'
+          }
+          EOF
+          # Samsung's SDK needs Android 10 (API 29) or newer
+          sed -i -E 's/minSdkVersion *= *[0-9]+/minSdkVersion = 29/' android/variables.gradle
+          grep -n "minSdk" android/variables.gradle
 
       - name: Only ask for the health permissions we use (read steps, sleep, weight)
         run: bash strip-permissions.sh 2>&1 | tee -a ../build-log.txt

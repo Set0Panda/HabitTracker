@@ -1,0 +1,15 @@
+{
+  "name": "capacitor-shealth-sleep",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reads the sleep score from the Samsung Health Data SDK (developer mode, read-only).",
+  "files": ["android/src/main/", "android/build.gradle"],
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=9.0.0"
+  }
+}

@@ -2,12 +2,13 @@
   "name": "habit-tracker-android",
   "private": true,
   "version": "1.0.0",
-  "description": "Android wrapper for Habit Tracker. It opens the hosted app and adds Health Connect (watch) sync and daily reminders.",
+  "description": "Android wrapper for Habit Tracker. It opens the hosted app and adds Health Connect (watch) sync, daily reminders and Samsung sleep score.",
   "dependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/cli": "^9.0.0",
     "@capacitor/core": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
+    "capacitor-shealth-sleep": "file:./plugins/shealth-sleep",
     "@capgo/capacitor-health": "^9.0.0"
   }
 }
