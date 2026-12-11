@@ -147,7 +147,13 @@ function streak(id){
   while(peek(dkDate(d))&&peek(dkDate(d)).h[id]){n++;d.setDate(d.getDate()-1)}
   return n;
 }
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2400)}
+function toast(t,label,fn,ms){
+  const e=$("toast");e.textContent=t;e.classList.toggle("act",!!fn);
+  if(fn){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{e.classList.remove("show");fn()};e.appendChild(b)}
+  e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),ms||(fn?5000:2400));
+}
+// most recent logged value of a field before day k (used as a hint in empty boxes)
+function lastVal(f,k){let best=null;for(const kk in S.days){const e=S.days[kk];if(kk<k&&e&&e[f]!==""&&e[f]!=null&&isFinite(+e[f])&&(best===null||kk>best[0]))best=[kk,e[f]]}return best?best[1]:""}
 function haptic(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 function burst(x,y){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -191,15 +197,15 @@ function renderToday(){
     `${sel.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${diff>0?diff+" day"+(diff>1?"s":"")+" ago":"in "+(-diff)+" day"+(diff<-1?"s":"")}`;
   const msg=!total?"Add some habits to begin":done===total?"Perfect day! ⭐":done?`${total-done} to go`:"Tap a habit to tick it off";
   const R=32,C=2*Math.PI*R;
-  let h=`<div class="week">${wk}</div>`;
+  let h=(isT?"":`<div class="tdyrow"><button class="btn" id="gotoday">↩ Back to today</button></div>`)+`<div class="week">${wk}</div>`;
   if(!tipGone&&!Object.keys(S.days).length)h+=`<div class="tip"><span>👋</span><div><b>Welcome!</b> Tap a habit to tick it. Swipe left or right to change day. Change your habits under <b>More → Habits</b>.</div><button id="tipx" aria-label="Dismiss">×</button></div>`;
   h+=`<div class="head"><div class="txt"><h1>${isT?esc(greet):esc(sel.toLocaleDateString(undefined,{weekday:"long"}))}</h1><p>${esc(sub)}</p><p><b>${esc(msg)}</b></p></div>
    <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${done}/${total}</div></div></div>`;
   h+=`<div class="habits">`+S.habits.map(x=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""} ${e.h&&e.h[x.id]?"done":""}" data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`;
   if(!total)h+=`<div class="card" style="text-align:center">No habits yet. <button class="btn pri" id="addfirst">Add habits</button></div>`;
   h+=`<div class="card" style="margin-top:14px"><h2>Daily log</h2><div class="log">
-    <div><label for="fw">Weight (kg)</label><input id="fw" type="number" step="0.1" inputmode="decimal" value="${esc(e.w)}"></div>
-    <div><label for="fs">Sleep (hours)</label><input id="fs" type="number" step="0.25" inputmode="decimal" value="${esc(e.s)}"></div>
+    <div><label for="fw">Weight (kg)</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>
+    <div><label for="fs">Sleep (hours)</label><input id="fs" type="number" step="0.25" inputmode="decimal" placeholder="${esc(lastVal("s",k))}" value="${esc(e.s)}"></div>
     <div><label for="fsc">Sleep score</label><input id="fsc" type="number" inputmode="numeric" value="${esc(e.sc)}"></div></div>
     <div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>
     <div class="chips"><span class="chip">+${dayXP(peek(k))} XP</span>${e.s?`<span class="chip">😴 ${esc(e.s)}h</span>`:""}${e.w?`<span class="chip">⚖️ ${esc(e.w)} kg</span>`:""}</div></div>`;
@@ -207,12 +213,20 @@ function renderToday(){
   $("vToday").querySelectorAll(".wd").forEach(b=>b.onclick=()=>{const[y,m,d]=b.dataset.go.split("-");sel=new Date(+y,+m-1,+d);renderToday()});
   if($("tipx"))$("tipx").onclick=()=>{tipGone=true;try{localStorage.setItem(KEY+".tip","1")}catch(e){}renderToday()};
   if($("addfirst"))$("addfirst").onclick=()=>habitsModal();
+  if($("gotoday"))$("gotoday").onclick=()=>{sel=new Date();renderToday()};
   $("vToday").querySelectorAll(".hb").forEach(b=>b.onclick=()=>{
-    const perfect=toggle(k,b.dataset.id);renderHUD(true);
+    const id=b.dataset.id,was=!!(peek(k)&&peek(k).h[id]),nm=(S.habits.find(x=>x.id===id)||{}).name||"Habit";
+    const perfect=toggle(k,id);renderHUD(true);
     const r=b.getBoundingClientRect();renderToday();
     if(perfect){toast("⭐ Perfect day! +25 XP");burst(r.left+r.width/2,r.top+r.height/2)}
+    else if(was)toast(nm+" unticked","Undo",()=>{toggle(k,id);renderHUD(true);renderToday()});
   });
-  const f=(id,key)=>$(id).onchange=()=>{day(k)[key]=$(id).value;pushDay(k);renderHUD(true);renderToday()};
+  // save as you type (debounced) so nothing is lost if the app is closed mid-entry
+  const f=(id,key)=>{
+    const el=$(id);let t;
+    el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{day(k)[key]=el.value;pushDay(k);renderHUD(false)},600)};
+    el.onchange=()=>{clearTimeout(t);day(k)[key]=el.value;pushDay(k);renderHUD(true);renderToday()};
+  };
   f("fw","w");f("fs","s");f("fsc","sc");f("fm","m");
 }
 // swipe + keyboard between days
@@ -517,7 +531,7 @@ function accountModal(msg,mode){
 // ================= wiring =================
 const VIEWS={today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","tYear"]};
 function setView(v){
-  view=v;
+  view=v;try{localStorage.setItem(KEY+".view",v)}catch(e){}
   for(const k in VIEWS){$(VIEWS[k][0]).classList.toggle("show",k===v);$(VIEWS[k][1]).classList.toggle("on",k===v)}
   render();scrollTo({top:0})
 }
@@ -533,6 +547,13 @@ $("sync").onclick=()=>accountModal("",user?null:"in");
 $("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
 $("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
 $("mantra").onblur=()=>{S.mantras[`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`]=$("mantra").textContent.trim();pushConfig()};
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-render();
+$("mtitle").title="Back to this month";$("mtitle").style.cursor="pointer";
+$("mtitle").onclick=()=>{cur=new Date();cur.setDate(1);render()};
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  const hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl)toast("A new version is ready","Reload",()=>location.reload(),12000)});
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+let savedView=null;try{savedView=localStorage.getItem(KEY+".view")}catch(e){}
+setView(VIEWS[savedView]?savedView:"today");
 initSync();
