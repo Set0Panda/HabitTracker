@@ -45,6 +45,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .xpbar{height:10px;background:var(--line);border-radius:8px;overflow:hidden}
 .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:8px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .xptxt{font-size:calc(11px*var(--fs));color:var(--muted);margin-top:3px}
+.hhome{display:none;flex:none;font:600 calc(13px*var(--fs)) var(--ui);padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap;cursor:pointer}
+.hhome.show{display:inline-flex;align-items:center}
+.hud.sub .xptxt{display:none}   /* make room for the Today button on narrow phones */
 #sync{font-size:calc(12px*var(--fs));padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
 /* ---------- bottom nav ---------- */
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;
@@ -305,6 +308,7 @@ td.x::after{content:"✕";font-weight:700}
 </head>
 <body>
 <header class="hud">
+  <button id="hhome" class="hhome" aria-label="Back to Today">‹ Today</button>
   <span class="lvl" id="lvl">Lv 1</span>
   <div class="xpwrap"><div class="xpbar"><i id="xpfill"></i></div><div class="xptxt" id="xptxt"></div></div>
   <button id="sync">● local</button>

@@ -334,6 +334,9 @@ function renderToday(){
   h+=`<div class="qline">${esc(lineFor(k))}</div>`;
   // same as yesterday
   const yd=new Date(sel);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
+  // gentle nudge when yesterday was left empty (only for people who have been using the app)
+  if(isT&&total&&!doneCount(yk)&&!isRest(yk)&&habitsForDay(yk).length&&Object.keys(S.days).some(x=>x<yk&&doneCount(x)>0))
+    h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="fillyd">📝 Yesterday is empty — fill it in</button></div>`;
   if(!done&&total&&k<=todayK&&hs.some(x=>peek(yk)&&peek(yk).h&&peek(yk).h[x.id]))h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="sameyd">↻ Same as yesterday</button></div>`;
   h+=`<div class="habits">`+hs.map((x,i)=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""} ${e.h&&e.h[x.id]?"done":""}" ${i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}${(()=>{const t=stepsTarget(x);return t&&e.st>0?` · 👟 ${kfmt(e.st)}/${kfmt(t)}`:""})()}</small></span></button>`}).join("")+`</div>`;
   if(!total)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(k)))}. <button class="btn pri" id="addfirst">Plan habits</button></div>`;
@@ -345,11 +348,13 @@ function renderToday(){
     ${fld.length?`<div class="log" style="grid-template-columns:repeat(${fld.length},1fr)">${fld.join("")}</div>`:""}
     ${O.f.m?`<div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>`:""}
     <div class="chips"><span class="chip">+${dayXP(peek(k),k)} XP</span>${e.s?`<span class="chip">😴 ${esc(e.s)}h</span>`:""}${e.w?`<span class="chip">⚖️ ${esc(e.w)} ${O.unit}</span>`:""}${e.st?`<span class="chip">👟 ${(+e.st).toLocaleString()} steps</span>`:""}<span class="chip lnk" id="planchip">📅 ${esc(mkLabel(mkOf(k)))} habits</span></div></div>`;
+  h+=weekCard(mon,todayK);
   $("vToday").innerHTML=h;
   $("vToday").querySelectorAll(".wd").forEach(b=>b.onclick=()=>{const[y,m,d]=b.dataset.go.split("-");sel=new Date(+y,+m-1,+d);renderToday()});
   if($("addfirst"))$("addfirst").onclick=()=>habitsModal(mkOf(k));
   $("planchip").onclick=()=>habitsModal(mkOf(k));
   if($("gotoday"))$("gotoday").onclick=()=>{sel=new Date();renderToday()};
+  if($("fillyd"))$("fillyd").onclick=()=>{sel=yd;renderToday();scrollTo({top:0})};
   if($("sameyd"))$("sameyd").onclick=()=>{
     const ye=peek(yk),dd=day(k);hs.forEach(x=>{if(ye.h[x.id])dd.h[x.id]=1});pushDay(k);haptic();renderHUD(true);renderToday();
     if(hs.every(x=>dd.h[x.id])){toast("⭐ Perfect day! +25 XP");burst(innerWidth/2,200)}
@@ -553,6 +558,33 @@ function bindTrends(){
   }
 }
 
+// ================= weekly summary (Today screen) =================
+function wkStats(start,n,todayK){
+  let done=0,poss=0,perf=0,sl=0,sn=0,sp=0,spn=0;
+  for(let i=0;i<n;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=dkDate(d);if(k>todayK)break;
+    const hs=habitsForDay(k),c=doneCount(k),e=peek(k);
+    if(isRest(k)&&!c)continue;                       // rest days don't count against you
+    poss+=hs.length;done+=c;if(hs.length&&c>=hs.length)perf++;
+    if(e&&e.s!==""&&e.s!=null&&+e.s>0){sl+=+e.s;sn++}
+    if(e&&e.st>0){sp+=+e.st;spn++}
+  }
+  return{done,poss,perf,pct:poss?Math.round(done/poss*100):null,sl:sn?sl/sn:null,sp:spn?sp/spn:null};
+}
+function weekCard(mon,todayK){
+  // days of this week that have happened; last week is compared over the same number of days
+  const n=Math.max(0,Math.min(7,Math.round((new Date(todayK)-new Date(dkDate(mon)))/864e5)+1));
+  if(!n)return "";
+  const cur=wkStats(mon,n,todayK),prevStart=new Date(mon);prevStart.setDate(mon.getDate()-7);
+  const prev=wkStats(prevStart,n,todayK),isCur=dkDate(mon)<=todayK&&new Date(todayK)-mon<7*864e5;
+  if(cur.pct==null&&cur.sl==null&&cur.sp==null)return "";
+  const diff=cur.pct!=null&&prev.pct!=null?cur.pct-prev.pct:null;
+  const dchip=diff==null?"":`<span class="chip" style="color:${diff>=0?"var(--good)":"var(--red)"}">${diff>=0?"▲":"▼"} ${Math.abs(diff)} pts vs last week</span>`;
+  const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  return `<div class="card" style="margin-top:14px"><div class="chead"><h2>${isCur?"This week":"Week of "+shortDate(mon)}</h2>${dchip}</div>
+    <div class="tstats">${tile(cur.pct==null?"–":cur.pct+"%","completion")}${tile(cur.perf,"perfect days")}${tile(cur.sl==null?"–":cur.sl.toFixed(1)+"h","avg sleep")}${tile(cur.sp==null?"–":Math.round(cur.sp).toLocaleString(),"avg steps")}</div></div>`;
+}
+
 // ================= month (journal spread) =================
 function renderJournal(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),O=opts();
@@ -637,9 +669,21 @@ function openModal(html){
 }
 function doClose(){$("ov").classList.remove("show");pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
 function closeModal(){if(history.state&&history.state.m)history.back();else doClose()}
+// History stack: [root] [home = Today] [month/year view] [sheet]. So Back closes a sheet, then returns to Today,
+// and from Today asks once more before leaving the app (the phone's Back otherwise just closes it).
+let navBack=false,exitArmed=0;
 window.addEventListener("popstate",()=>{
-  if(modalOpen())doClose();
-  else if(typeof ob!=="undefined"&&ob&&ob.step>0&&obOpen()){ob.step--;obRender();$("ob").scrollTo(0,0)}
+  if(navBack){navBack=false;return}
+  if(modalOpen()){doClose();return}
+  if(typeof ob!=="undefined"&&ob&&ob.step>0&&obOpen()){ob.step--;obRender();$("ob").scrollTo(0,0);return}
+  if(typeof ob!=="undefined"&&obOpen())return;
+  const s=history.state||{};
+  if(s.root){
+    if(exitArmed&&Date.now()-exitArmed<2500){exitArmed=0;history.back();return}   // second press: really leave
+    exitArmed=Date.now();try{history.pushState({home:1},"")}catch(e){}
+    toast("Press Back again to exit");return;
+  }
+  if(view!=="today")setView("today",true);
 });
 
 // install as an app (Android/desktop Chrome prompt; iPhone needs the Share menu)
@@ -1144,10 +1188,19 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoWatch(
 
 // ================= wiring =================
 const VIEWS={today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","tYear"]};
-function setView(v){
+function setView(v,fromPop){
   view=v;try{localStorage.setItem(KEY+".view",v)}catch(e){}
   for(const k in VIEWS){$(VIEWS[k][0]).classList.toggle("show",k===v);$(VIEWS[k][1]).classList.toggle("on",k===v)}
-  jScrolled="";render();scrollTo({top:0})
+  $("hhome").classList.toggle("show",v!=="today");document.querySelector(".hud").classList.toggle("sub",v!=="today");
+  jScrolled="";render();scrollTo({top:0});
+  if(fromPop)return;
+  // keep the browser history in step with the screen, so Back means "go back" and not "close the app"
+  const s=history.state||{};
+  try{
+    if(v==="today"){if(s.v){navBack=true;history.back()}}         // tapping Today undoes the extra entry
+    else if(s.v)history.replaceState({v},"");                     // Month <-> Year: one entry is enough
+    else history.pushState({v},"");
+  }catch(e){}
 }
 function render(){
   renderHUD(false);
@@ -1157,7 +1210,15 @@ $("tToday").onclick=()=>setView("today");
 $("tMonth").onclick=()=>setView("month");
 $("tYear").onclick=()=>{yr=new Date().getFullYear();setView("year")};
 $("tMore").onclick=moreModal;
-$("sync").onclick=()=>accountModal("",user?null:"in");
+// signed out: open sign-in. Signed in: tap = sync right now (the account sheet is still under More)
+$("sync").onclick=async()=>{
+  if(!user)return accountModal("",cloudConfigured?"in":null);
+  if(!navigator.onLine){toast("You're offline — it will sync when you're back");return}
+  setSync("↻ syncing…");
+  try{await flush();await pull()}catch(e){}
+  status();if(!busy()&&!modalOpen())render();
+  toast(dirty.length?"Couldn't sync everything yet — will retry":"☁ Up to date");
+};
 $("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
 $("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
 $("planm").onclick=()=>habitsModal(`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`);
@@ -1183,6 +1244,11 @@ document.addEventListener("visibilitychange",()=>{
   lastToday=t;
   if(!busy()&&!modalOpen()&&!obOpen())render();
 });
+$("hhome").onclick=()=>setView("today");
+{ // fresh start: make Today the entry you land on when you press Back from Month/Year (a reload keeps its stack)
+  const s=history.state||{};
+  if(!(s.root||s.home||s.v))try{history.replaceState({root:1},"");history.pushState({home:1},"")}catch(e){}
+}
 let savedView=null;try{savedView=localStorage.getItem(KEY+".view")}catch(e){}
 setView(VIEWS[savedView]?savedView:"today");
 checkBadges(false);
