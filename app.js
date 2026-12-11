@@ -630,11 +630,15 @@ function weekCard(mon,todayK){
 }
 
 // ================= month (journal spread) =================
+// shrink the month name until it fits between the arrows (long months, big text or a wide font would otherwise be cut off)
+function fitMTitle(){const t=$("mtitle");if(!t||!t.offsetParent)return;t.style.fontSize="";t.style.letterSpacing="";if(t.scrollWidth<=t.clientWidth+1)return;t.style.letterSpacing="0";let fs=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>t.clientWidth+1&&fs>10){fs-=.5;t.style.fontSize=fs+"px"}}
+addEventListener("resize",()=>{if(view==="month")fitMTitle()});
+if(document.fonts)document.fonts.ready.then(()=>{if(view==="month")fitMTitle()});   // a web font can arrive after the first fit
 function renderJournal(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),O=opts();
   const now=new Date(),isNow=now.getFullYear()===y&&now.getMonth()===m,td=now.getDate();
   const mk=`${y}-${pad(m+1)}`,hs=habitsFor(mk);
-  $("mtitle").textContent=MONTHS[m]+" "+y;
+  $("mtitle").textContent=MONTHS[m]+" "+y;fitMTitle();
   $("mantra").textContent=mantraFor(mk);
   let h="";
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d)),t=isNow&&d===td?"tdy":"";
@@ -909,17 +913,27 @@ function pickEmoji(anchor,cur,onPick){
   const d=document.createElement("div");d.className="emopick";d.setAttribute("role","dialog");d.setAttribute("aria-label","Choose an emoji");
   d.innerHTML=EMOJI.map(([t,...es])=>`<b>${esc(t)}</b><div>${es.map(e=>`<button type="button" data-emo="${e}" aria-label="${e}"${e===cur?' class="on" aria-current="true"':""}>${e}</button>`).join("")}</div>`).join("")
     +`<button type="button" class="btn" data-emo="">No emoji</button>`;
-  document.body.appendChild(d);emoPick=d;   // on the page itself: inside a sheet, its slide-in animation would move the picker
-  const r=anchor.getBoundingClientRect(),W=innerWidth,H=innerHeight,pw=Math.min(300,W-16);d.style.width=pw+"px";d._a=anchor;d._t=r.top;
-  const ph=d.offsetHeight;let top=r.bottom+6;if(top+ph>H-8)top=Math.max(8,r.top-ph-6);
-  d.style.left=Math.max(8,Math.min(r.left,W-pw-8))+"px";d.style.top=top+"px";
+  document.body.appendChild(d);emoPick=d;d._a=anchor;openedAt=Date.now();   // on the page itself: inside a sheet, its slide-in animation would move the picker
+  placeEmoji();
   d.onclick=e=>{const b=e.target.closest("[data-emo]");if(!b)return;e.stopPropagation();closeEmoji();onPick(b.dataset.emo);try{anchor.focus({preventScroll:true})}catch(_){}};
   if(!matchMedia("(pointer:coarse)").matches)(d.querySelector(".on")||d.querySelector("[data-emo]")).focus({preventScroll:true});
 }
 document.addEventListener("pointerdown",e=>{if(emoPick&&!emoPick.contains(e.target)&&!e.target.closest(".emo"))closeEmoji()},true);
 document.addEventListener("keydown",e=>{if(emoPick&&e.key==="Escape"){e.stopImmediatePropagation();closeEmoji()}},true);
-addEventListener("resize",closeEmoji);
-document.addEventListener("scroll",e=>{if(!emoPick||emoPick.contains(e.target))return;const a=emoPick._a,t=a&&a.getBoundingClientRect().top;if(!a||!a.isConnected||Math.abs(t-emoPick._t)>4)closeEmoji()},true);   // the box moved, so the picker would point at nothing
+// Phones resize and scroll the screen on their own (the keyboard hiding after you typed a name, the address bar),
+// so the picker follows its emoji box instead of closing. It only closes once the box has left the screen.
+let openedAt=0;
+function placeEmoji(){
+  const d=emoPick;if(!d)return;const a=d._a;if(!a||!a.isConnected){closeEmoji();return}
+  const vv=window.visualViewport,W=vv?vv.width:innerWidth,H=vv?vv.height:innerHeight,oy=vv?vv.offsetTop:0,ox=vv?vv.offsetLeft:0;
+  const r=a.getBoundingClientRect(),pw=Math.min(300,W-16);d.style.width=pw+"px";
+  if(Date.now()-openedAt>700&&(r.bottom<oy||r.top>oy+H)){closeEmoji();return}
+  const ph=d.offsetHeight;let top=r.bottom+6;if(top+ph>oy+H-8)top=Math.max(oy+8,r.top-ph-6);
+  d.style.left=Math.max(ox+8,Math.min(r.left,ox+W-pw-8))+"px";d.style.top=top+"px";
+}
+addEventListener("resize",placeEmoji);
+if(window.visualViewport){visualViewport.addEventListener("resize",placeEmoji);visualViewport.addEventListener("scroll",placeEmoji)}
+document.addEventListener("scroll",e=>{if(emoPick&&!emoPick.contains(e.target))placeEmoji()},true);
 // ================= your data: export, restore, delete =================
 const stamp=()=>dkDate(new Date());
 const backupText=()=>JSON.stringify({habits:S.habits,plans:S.plans,opts:S.opts,mantras:S.mantras,days:S.days});
