@@ -335,7 +335,7 @@ function renderToday(){
   // same as yesterday
   const yd=new Date(sel);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
   if(!done&&total&&k<=todayK&&hs.some(x=>peek(yk)&&peek(yk).h&&peek(yk).h[x.id]))h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="sameyd">↻ Same as yesterday</button></div>`;
-  h+=`<div class="habits">`+hs.map((x,i)=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""} ${e.h&&e.h[x.id]?"done":""}" ${i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`;
+  h+=`<div class="habits">`+hs.map((x,i)=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""} ${e.h&&e.h[x.id]?"done":""}" ${i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}${(()=>{const t=stepsTarget(x);return t&&e.st>0?` · 👟 ${kfmt(e.st)}/${kfmt(t)}`:""})()}</small></span></button>`}).join("")+`</div>`;
   if(!total)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(k)))}. <button class="btn pri" id="addfirst">Plan habits</button></div>`;
   const fld=[];
   if(O.f.w)fld.push(`<div><label for="fw">Weight (${O.unit})</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>`);
@@ -588,7 +588,16 @@ function renderJournal(){
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
   $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
   drawSleep();renderQuests();
+  // on a phone the table is its own scroll pane: start it at today, once per visit, so you don't begin at the 1st
+  if(jScrolled!==mk){
+    jScrolled=mk;const pane=$("pane");
+    if(isNow&&pane.scrollHeight>pane.clientHeight+1){
+      const row=$("tbl").querySelector("tbody tr.rowhl"),head=$("tbl").tHead.offsetHeight;
+      if(row)pane.scrollTop=Math.max(0,row.offsetTop-head-row.offsetHeight*2);
+    }else pane.scrollTop=0;
+  }
 }
+let jScrolled="";
 function drawSleep(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),R=25,W=180,mx=10,goal=opts().goal;
   const svg=$("sleepsvg");svg.setAttribute("height",n*R+6);
@@ -1083,8 +1092,10 @@ async function watchSync(manual){
     }
     const types=want.filter(t=>(st.readAuthorized||[]).includes(t));
     if(!types.length)return{msg:"No access was granted. Tap Sync again and allow steps, sleep and weight, or open Health Connect settings below."};
-    const first=!localStorage.getItem(HS_KEY);
-    const data=await readHealth(first?30:7,types);
+    // first sync reads a month; later ones read back to the last sync (at least a week), so days away leave no gaps
+    const lastT=+localStorage.getItem(HS_KEY)||0;
+    const span=lastT?Math.min(30,Math.max(7,Math.ceil((Date.now()-lastT)/864e5)+2)):30;
+    const data=await readHealth(span,types);
     const r=mergeHealth(data);
     try{localStorage.setItem(HS_KEY,String(Date.now()))}catch(e){}
     renderHUD(true);
@@ -1136,7 +1147,7 @@ const VIEWS={today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","
 function setView(v){
   view=v;try{localStorage.setItem(KEY+".view",v)}catch(e){}
   for(const k in VIEWS){$(VIEWS[k][0]).classList.toggle("show",k===v);$(VIEWS[k][1]).classList.toggle("on",k===v)}
-  render();scrollTo({top:0})
+  jScrolled="";render();scrollTo({top:0})
 }
 function render(){
   renderHUD(false);
