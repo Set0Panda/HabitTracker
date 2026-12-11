@@ -1,0 +1,44 @@
+// Local Capacitor plugin: Samsung Health sleep score (read-only).
+// Samsung's SDK file (samsung-health-data-api-1.1.0.aar) is NOT in this repo in readable form. The build decrypts it into
+// android/app/libs/ (see .github/workflows/android.yml). Here it is only used to compile against; the app module packs it.
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1'
+    }
+}
+
+apply plugin: 'com.android.library'
+
+android {
+    namespace = "com.habittracker.shealth"
+    compileSdk = rootProject.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 37
+    defaultConfig {
+        minSdkVersion rootProject.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 29
+        versionCode 1
+        versionName "1.0"
+    }
+    lintOptions {
+        abortOnError = false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    // Compile-only: the app module bundles the real file. (Kotlin types appear in the SDK's method signatures.)
+    compileOnly files(rootProject.file('app/libs/samsung-health-data-api-1.1.0.aar'))
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.1.0'
+    compileOnly 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
+}
