@@ -178,7 +178,7 @@ try{applyTheme()}catch(e){}
 const FONTS={
   hand:["Handwriting",'"Segoe Print","Bradley Hand","Comic Sans MS",cursive'],
   clean:["Clean",'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'],
-  round:["Rounded",'ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif'],
+  round:["Rounded",'"HT Rounded",ui-rounded,"SF Pro Rounded",system-ui,sans-serif'],
   serif:["Serif",'Georgia,"Iowan Old Style","Times New Roman",serif'],
   mono:["Typewriter",'ui-monospace,"SF Mono","Cascadia Mono","Courier New",monospace'],
 };
@@ -805,7 +805,7 @@ function lookModal(){
   openModal(`<h2>Fonts &amp; size</h2>
    <div class="card" style="margin:6px 0 12px"><b style="font-family:var(--hand);font-size:calc(20px*var(--fs))">Cold shower</b><br><span class="qline" style="display:block;text-align:left;margin:4px 0 0">Keep showing up. That's the whole trick.</span></div>
    <p style="margin:0 0 6px"><b>Font</b></p>
-   <div class="pchips">${Object.entries(FONTS).map(([k,[n,css]])=>`<button class="pc ${L.f===k?"on":""}" data-fk="${k}" style="font-family:${css}">${n}</button>`).join("")}</div>
+   <div class="pchips">${Object.entries(FONTS).map(([k,[n,css]])=>`<button class="pc ${L.f===k?"on":""}" data-fk="${k}" style="font-family:${esc(css)}">${n}</button>`).join("")}</div>
    <div class="optrow"><span>Use it for everything<br><small style="color:var(--muted)">Off: only habit names, quotes and the Month page</small></span><button class="tg ${L.all?"on":""}" id="lall" role="switch" aria-checked="${!!L.all}" aria-label="Use this font for everything"></button></div>
    <p style="margin:14px 0 6px"><b>Text size</b></p>
    <div class="seg" style="width:100%">${SIZES.map(([n,v])=>`<button data-sz="${v}" class="${L.s===v?"on":""}" style="flex:1;padding:8px 2px">${n}</button>`).join("")}</div>
