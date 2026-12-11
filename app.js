@@ -33,7 +33,7 @@ function status(){
   setSync(dirty.length?"↻ syncing…":"☁ synced");
 }
 function markDirty(k){if(!dirty.includes(k)){dirty.push(k);saveDirty()}clearTimeout(markDirty.t);markDirty.t=setTimeout(flush,400);status()}
-function pushDay(k){S.days[k]._t=Date.now();cache();markDirty(k)}
+function pushDay(k){S.days[k]._t=Date.now();cache();markDirty(k);if(typeof remSoon==="function")remSoon()}
 function pushConfig(){S._t=Date.now();cache();markDirty("cfg")}
 async function flush(){
   if(!sb||!user||flushing||!navigator.onLine||!dirty.length)return;
@@ -118,7 +118,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
 let pending=false;
 const modalOpen=()=>$("ov").classList.contains("show");
 function busy(){const a=document.activeElement;return !!(a&&a.matches&&a.matches("input,textarea,[contenteditable]"))}
-function remoteChanged(){checkBadges(false);if(busy()||modalOpen())pending=true;else render()}
+function remoteChanged(){if(busy()||modalOpen())pending=true;else render()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!busy()&&!modalOpen()){pending=false;render()}},50));
 
 
@@ -201,7 +201,6 @@ function renderHUD(celebrate){
   $("xptxt").textContent=`${xp} XP · ${b-xp} to Lv ${l+1}`;
   if(celebrate&&lastLevel!==null&&l>lastLevel){toast(`🎉 Level up! You're Lv ${l}`);burst(innerWidth/2,90)}
   lastLevel=l;
-  if(celebrate)checkBadges(true);
 }
 // streak: unticked rest days neither add to nor break a streak
 function streak(id){
@@ -242,51 +241,6 @@ function toggle(k,id){
   return e.h[id]&&hs.length&&hs.every(x=>e.h[x.id]);
 }
 
-// ================= badges =================
-function statsForBadges(){
-  const keys=Object.keys(S.days).sort();
-  const st={streak:0,perfect:0,ticks:0,logged:0,moments:0,level:lvlFor(totalXP())};
-  if(!keys.length)return st;
-  for(const k of keys){
-    const e=S.days[k],hs=habitsForDay(k),c=hs.filter(h=>e.h&&e.h[h.id]).length;
-    st.ticks+=c;if(c)st.logged++;if(hs.length&&c===hs.length)st.perfect++;if(e.m)st.moments++;
-  }
-  const first=keys[0],[y,m,d]=first.split("-"),end=new Date();end.setHours(0,0,0,0);
-  for(const h of allHabits()){
-    let run=0;
-    for(const dd=new Date(+y,+m-1,+d);dd<=end;dd.setDate(dd.getDate()+1)){
-      const e=peek(dkDate(dd));
-      if(e&&e.h&&e.h[h.id]){run++;if(run>st.streak)st.streak=run}else if(e&&e.rest){}else run=0;
-    }
-  }
-  return st;
-}
-const BADGES=[
-  ...[3,7,14,30,60,100,365].map(n=>({id:"st"+n,e:"🔥",t:n+"-day streak",f:"streak",n})),
-  ...[1,7,30,100].map(n=>({id:"pf"+n,e:"⭐",t:n===1?"First perfect day":n+" perfect days",f:"perfect",n})),
-  ...[50,250,1000,5000].map(n=>({id:"tk"+n,e:"✅",t:n+" ticks",f:"ticks",n})),
-  ...[7,30,100,365].map(n=>({id:"lg"+n,e:"📅",t:n+" days tracked",f:"logged",n})),
-  ...[10,50].map(n=>({id:"mm"+n,e:"📝",t:n+" memories",f:"moments",n})),
-  ...[5,10,20].map(n=>({id:"lv"+n,e:"🏆",t:"Level "+n,f:"level",n})),
-];
-let badgeSeen=null;
-function checkBadges(announce){
-  const st=statsForBadges(),earned=BADGES.filter(b=>st[b.f]>=b.n).map(b=>b.id);
-  if(badgeSeen===null){try{badgeSeen=JSON.parse(localStorage.getItem(KEY+".badges")||"null")}catch(e){}}
-  if(badgeSeen===null){badgeSeen=earned;try{localStorage.setItem(KEY+".badges",JSON.stringify(earned))}catch(e){}return st}
-  const fresh=earned.filter(id=>!badgeSeen.includes(id));
-  if(fresh.length){
-    badgeSeen=[...new Set([...badgeSeen,...earned])];try{localStorage.setItem(KEY+".badges",JSON.stringify(badgeSeen))}catch(e){}
-    if(announce){const b=BADGES.find(x=>x.id===fresh[fresh.length-1]);setTimeout(()=>{toast(`${b.e} Badge unlocked: ${b.t}`,null,null,3200);burst(innerWidth/2,120)},700)}
-  }
-  return st;
-}
-function badgesHTML(){
-  const st=checkBadges(false);
-  return `<div class="card"><h2>Badges</h2><div class="badges">`+BADGES.map(b=>{
-    const have=st[b.f]>=b.n;
-    return `<div class="badge ${have?"got":""}" title="${esc(b.t)}"><span class="be">${b.e}</span><b>${esc(b.t)}</b><small>${have?"Unlocked":Math.min(st[b.f],b.n)+" / "+b.n}</small></div>`}).join("")+`</div></div>`;
-}
 
 // ================= daily lines & mantras (Ted Lasso spirit) =================
 // Written for this app in the spirit of the show's warmth, not copied from it.
@@ -332,6 +286,10 @@ function renderToday(){
   h+=`<div class="head"><div class="txt"><h1>${isT?esc(greet):esc(sel.toLocaleDateString(undefined,{weekday:"long"}))}</h1><p>${esc(sub)}</p><p><b>${esc(msg)}</b></p></div>
    <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"😴":done+"/"+total}</div></div></div>`;
   h+=`<div class="qline">${esc(lineFor(k))}</div>`;
+  { // check-in banner: reminder is on, its time has passed, and nothing is logged today yet
+    const rc=remCfg();
+    if(isT&&total&&rc.on&&pastRemTime(rc)&&!loggedToday())h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:22px">🔔</span><div><b>Daily check-in</b><br><small style="color:var(--muted)">You haven't logged today yet. Tick what you've done below.</small></div></div>`;
+  }
   // same as yesterday
   const yd=new Date(sel);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
   // gentle nudge when yesterday was left empty (only for people who have been using the app)
@@ -449,7 +407,6 @@ function renderYear(){
     }).join("");
     if(rows)h+=`<div class="card"><h2>By habit</h2><div class="bars">${rows}</div><p class="note">Each habit is measured only over the months it was on your plan.</p></div>`;
   }
-  h+=badgesHTML();
   $("vYear").innerHTML=h;
   bindTrends();
   $("yp").onclick=()=>{yr--;renderYear()};
@@ -745,6 +702,7 @@ function moreModal(){
    <button id="mp"><span>⚙️</span><div>Preferences<small>Units, sleep goal, what to track</small></div></button>
    ${!isStandalone()&&(deferredInstall||isIOS())?`<button id="mi"><span>📲</span><div>Install app<small>Add it to your home screen</small></div></button>`:""}
    <button id="ma"><span>☁️</span><div>${user?"Account & sync":"Sign in & sync"}<small>${user?esc(user.email):cloudConfigured?"Keep your journal on all your devices":"Sync isn't set up on this copy"}</small></div></button>
+   <button id="mr"><span>🔔</span><div>Daily reminder<small>${remCfg().on?"On, every day at "+esc(remCfg().t):"Get a nudge to log your day"}</small></div></button>
    <button id="ml"><span>🔤</span><div>Fonts &amp; size<small>Pick a font and make the text bigger or smaller</small></div></button>
    <button id="mw"><span>⌚</span><div>Watch sync<small>${isNativeApp()?"Steps, sleep and weight from Health Connect":"Samsung watch & Health Connect (Android app)"}</small></div></button>
    <button id="mt"><span>${th==="dark"?"🌙":th==="light"?"☀️":"🌗"}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
@@ -758,6 +716,7 @@ function moreModal(){
   $("mb").onclick=()=>dataModal();
   $("mw").onclick=()=>watchModal();
   $("ml").onclick=()=>lookModal();
+  $("mr").onclick=()=>reminderModal();
   $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();moreModal()};
 }
 function lookModal(){
@@ -1003,7 +962,7 @@ function obRender(){
      <p class="sub" style="text-align:center">A habit tracker that feels like a handwritten journal — with streaks, levels and a year-long view.</p>
      <div class="feat"><span>✅</span><div><b>Tick off your day</b><br><small>A few taps each day. Swipe between days.</small></div></div>
      <div class="feat"><span>📅</span><div><b>Plan month by month</b><br><small>Life changes — so your habits can too, without losing any history.</small></div></div>
-     <div class="feat"><span>🔥</span><div><b>See it add up</b><br><small>Streaks, badges, heatmaps and weight &amp; sleep trends.</small></div></div>`;
+     <div class="feat"><span>🔥</span><div><b>See it add up</b><br><small>Streaks, heatmaps and weight &amp; sleep trends.</small></div></div>`;
     foot=`<button class="btn pri" id="obn">Get started</button>`+(cloudConfigured?`<button class="btn" id="oba">I already have an account</button>`:"");
   }else if(s===1){
     const sel=new Set(ob.picked);
@@ -1249,6 +1208,85 @@ function autoWatch(){
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoWatch()});
 
+// ================= daily check-in reminder =================
+// In the Android app: local notifications scheduled on the phone itself (no server, works offline).
+// We schedule one per day for the next week, and leave out today's if you've already logged, so it only nags when it should.
+// Every time you open or log something, the week is scheduled again, so it keeps rolling forward.
+// In a browser there is no way to wake the page up, so you get a banner on Today when you open the app after the time.
+const REM_KEY=KEY+".rem";
+const REM_MSGS=["Time for your daily check-in ✅ It takes 30 seconds.","How did today go? Tick off your habits.","Quick check-in? Log today before you forget.","Keep it going — log today's habits.","A minute now saves guessing tomorrow. Check in?","Your future self will thank you. Log today."];
+function remCfg(){try{return{on:false,t:"20:00",...JSON.parse(localStorage.getItem(REM_KEY)||"{}")}}catch(e){return{on:false,t:"20:00"}}}
+function saveRem(c){try{localStorage.setItem(REM_KEY,JSON.stringify(c))}catch(e){}}
+let _ln=null;
+function notif(){
+  if(_ln)return _ln;
+  const C=window.Capacitor;if(!C)throw new Error("native bridge not found");
+  if(C.Plugins&&C.Plugins.LocalNotifications)return _ln=C.Plugins.LocalNotifications;
+  if(typeof C.nativePromise==="function")return _ln=new Proxy({},{get:(_,m)=>o=>C.nativePromise("LocalNotifications",String(m),o||{})});
+  if(typeof C.registerPlugin==="function")return _ln=C.registerPlugin("LocalNotifications");
+  throw new Error("notifications aren't available in this app version");
+}
+const loggedToday=()=>{const k=dkDate(new Date());return doneCount(k)>0||isRest(k)};
+const pastRemTime=c=>{const[h,m]=c.t.split(":").map(Number),n=new Date();return n.getHours()*60+n.getMinutes()>=h*60+m};
+async function scheduleReminders(){
+  if(!isNativeApp())return;
+  try{
+    const N=notif(),c=remCfg();
+    await N.cancel({notifications:[1,2,3,4,5,6,7].map(i=>({id:7000+i}))});
+    if(!c.on)return;
+    const perm=await N.checkPermissions();
+    if(perm.display!=="granted")return;
+    try{await N.createChannel({id:"checkin",name:"Daily check-in",description:"A nudge to log your habits",importance:3,visibility:1})}catch(e){}
+    const[hh,mm]=c.t.split(":").map(Number),now=new Date(),list=[];
+    for(let i=0;i<7;i++){
+      const d=new Date(now);d.setDate(now.getDate()+i);d.setHours(hh,mm,0,0);
+      if(d<=now)continue;                         // that time has passed today
+      if(i===0&&loggedToday())continue;           // already checked in today: no nudge
+      list.push({id:7001+i,title:"Habit Tracker",body:REM_MSGS[(d.getDate()+i)%REM_MSGS.length],channelId:"checkin",isExactNotification:false,schedule:{at:d.toISOString(),allowWhileIdle:true}});
+    }
+    if(list.length)await N.schedule({notifications:list});
+  }catch(e){}
+}
+let remTimer=0;
+function remSoon(){clearTimeout(remTimer);remTimer=setTimeout(scheduleReminders,1500)}
+function reminderModal(msg){
+  const c=remCfg(),nat=isNativeApp();
+  openModal(`<h2>🔔 Daily check-in</h2>
+   <p>A nudge at the time you choose, so you remember to log your day.${nat?" If you've already logged today, that day's reminder is skipped.":""}</p>
+   <div class="optrow"><span>Remind me every day</span><button class="tg ${c.on?"on":""}" id="rtg" role="switch" aria-checked="${c.on}" aria-label="Daily reminder"></button></div>
+   <div class="optrow"><span>Time</span><input type="time" id="rtime" class="fld" value="${esc(c.t)}" style="width:auto" aria-label="Reminder time"></div>
+   ${msg?`<p class="note" style="color:var(--ink)">${esc(msg)}</p>`:""}
+   ${nat?"":`<p class="note">Phone notifications need the <b>Android app</b>. In a browser you'll see a check-in reminder at the top of Today when you open the app after this time.</p>`}
+   <div class="rowm sp">${nat?`<button class="btn" id="rtest">Send a test</button>`:"<span></span>"}<button class="btn pri" id="rdone">Done</button></div>`);
+  $("rdone").onclick=closeModal;
+  $("rtg").onclick=async()=>{
+    const x=remCfg();x.on=!x.on;
+    if(x.on&&nat){
+      try{
+        const N=notif();let p=await N.checkPermissions();
+        if(p.display!=="granted")p=await N.requestPermissions();
+        if(p.display!=="granted"){x.on=false;saveRem(x);return reminderModal("Notifications are blocked for this app. Turn them on in Android Settings → Apps → Habit Tracker → Notifications, then try again.")}
+      }catch(e){x.on=false;saveRem(x);return reminderModal("Couldn't turn on notifications: "+(e&&e.message||e))}
+    }
+    saveRem(x);scheduleReminders();
+    reminderModal(x.on?(nat?"On. You'll be reminded at "+x.t+" each day you haven't logged yet.":"On. You'll see a reminder on Today after "+x.t+"."):"Off.");
+    render();
+  };
+  $("rtime").onchange=()=>{const x=remCfg();if(/^\d\d:\d\d$/.test($("rtime").value)){x.t=$("rtime").value;saveRem(x);scheduleReminders();toast("Reminder time set to "+x.t);render()}};
+  if(nat&&$("rtest"))$("rtest").onclick=async()=>{
+    try{
+      const N=notif();let p=await N.checkPermissions();
+      if(p.display!=="granted")p=await N.requestPermissions();
+      if(p.display!=="granted")return reminderModal("Notifications are blocked for this app. Turn them on in Android Settings → Apps → Habit Tracker → Notifications.");
+      try{await N.createChannel({id:"checkin",name:"Daily check-in",description:"A nudge to log your habits",importance:3,visibility:1})}catch(e){}
+      await N.schedule({notifications:[{id:7099,title:"Habit Tracker",body:"This is how your daily check-in will look. ✅",channelId:"checkin",isExactNotification:false,schedule:{at:new Date(Date.now()+5000).toISOString(),allowWhileIdle:true}}]});
+      toast("Test sent — it arrives in about 5 seconds");
+    }catch(e){reminderModal("Couldn't send a test: "+(e&&e.message||e))}
+  };
+}
+setTimeout(remSoon,2000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)remSoon()});
+
 // ================= wiring =================
 const VIEWS={today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","tYear"]};
 function setView(v,fromPop){
@@ -1314,6 +1352,5 @@ $("hhome").onclick=()=>setView("today");
 }
 let savedView=null;try{savedView=localStorage.getItem(KEY+".view")}catch(e){}
 setView(VIEWS[savedView]?savedView:"today");
-checkBadges(false);
 initSync();
 setTimeout(autoWatch,1500);
