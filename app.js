@@ -504,8 +504,13 @@ function renderYear(){
   if($("ynow"))$("ynow").onclick=()=>{yr=new Date().getFullYear();renderYear()};
   $("ysel").onchange=()=>{yHabit=$("ysel").value;renderYear()};
   $("heat").querySelectorAll(".cell[data-k]").forEach(c=>c.onclick=()=>{const[y,m,d]=c.dataset.k.split("-");sel=new Date(+y,+m-1,+d);setView("today")});
-  const heat=$("heat");if(todayWeek>=0)heat.scrollLeft=Math.max(0,heat.scrollWidth*(todayWeek/weeks)-heat.clientWidth/2);
+  const heat=$("heat");fitHeat();if(todayWeek>=0)heat.scrollLeft=Math.max(0,heat.scrollWidth*(todayWeek/weeks)-heat.clientWidth/2);
 }
+
+// Size the heatmap squares so the whole year fills the card. Phones can't fit 53 weeks at a
+// tappable size, so there it stays scrollable (and opens at today).
+function fitHeat(){const h=$("heat");if(!h||!h.offsetParent)return;const wk=h.querySelector(".mrow").children.length||53,g=3;
+  const min=matchMedia("(pointer:coarse)").matches?15:10;h.style.setProperty("--c",Math.max(min,Math.min(22,Math.floor((h.clientWidth-g*(wk-1))/wk)))+"px")}
 
 // ================= trends (weight + sleep + steps) =================
 let trendRange=90,trendW=0;   // trendW: the charts' real width in pixels, measured after the first draw
@@ -1672,4 +1677,4 @@ setView("home");                          // the app always opens on Home
 initSync();
 setTimeout(autoWatch,1500);
 // redraw the trend charts at their new size when the window is resized (debounced)
-let trendT=0;addEventListener("resize",()=>{clearTimeout(trendT);trendT=setTimeout(()=>{if(view==="year"&&$("vYear").querySelector(".tchart"))bindTrends()},150)});
+let trendT=0;addEventListener("resize",()=>{clearTimeout(trendT);trendT=setTimeout(()=>{if(view==="year"){fitHeat();if($("vYear").querySelector(".tchart"))bindTrends()}},150)});
