@@ -128,11 +128,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .stat b{display:block;font-size:calc(24px*var(--fs))}
 .stat span{font-size:calc(12px*var(--fs));color:var(--muted)}
 .bars{display:flex;flex-direction:column;gap:9px}
-.bar{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:calc(13px*var(--fs))}
+.bar{display:grid;grid-template-columns:minmax(96px,34%) 1fr 40px;gap:8px;align-items:center;font-size:calc(13px*var(--fs))}
 .bar .t{height:9px;border-radius:6px;background:var(--line);overflow:hidden}
 .bar .t i{display:block;height:100%;background:var(--accent);border-radius:6px}
 .bar.red .t i{background:var(--red)}
 .bar em{font-style:normal;color:var(--muted);text-align:right;font-size:calc(12px*var(--fs))}
+.bar .bn{line-height:1.15;overflow-wrap:anywhere}
+#hall{min-height:36px}
 /* ---------- planning, rest days, setup ---------- */
 .em{font-style:normal}
 .chead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}

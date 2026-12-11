@@ -465,7 +465,7 @@ function renderYear(){
     const rows=AH.map(x=>{
       let n=0,dn=0;for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){const k=dkDate(d);if(k>todayK)break;
         if(habitsForDay(k).some(q=>q.id===x.id)){dn++;const e=peek(k);if(e&&e.h&&e.h[x.id])n++}}
-      return dn?`<div class="bar ${x.red?"red":""}"><span class="hand" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((x.e?x.e+" ":"")+x.name)}</span><div class="t"><i style="width:${Math.round(n/dn*100)}%"></i></div><em>${Math.round(n/dn*100)}%</em></div>`:"";
+      return dn?`<div class="bar ${x.red?"red":""}"><span class="hand bn">${esc((x.e?x.e+" ":"")+x.name)}</span><div class="t"><i style="width:${Math.round(n/dn*100)}%"></i></div><em>${Math.round(n/dn*100)}%</em></div>`:"";
     }).join("");
     if(rows)h+=`<div class="card"><h2>By habit</h2><div class="bars">${rows}</div><p class="note">Each habit is measured only over the months it was on your plan.</p></div>`;
   }
