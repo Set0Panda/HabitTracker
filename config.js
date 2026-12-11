@@ -7,5 +7,5 @@ window.HT_CONFIG = {
   // Sign-in protection. Only fill these in if you turned on CAPTCHA in Supabase (Authentication -> Attack Protection).
   // CAPTCHA_PROVIDER is "turnstile" (Cloudflare) or "hcaptcha". The SITE key is public; never put the SECRET key here.
   CAPTCHA_PROVIDER: "turnstile",
-  CAPTCHA_SITE_KEY: ""
+  CAPTCHA_SITE_KEY: "0x4AAAAAAGqvuGd4pMUamKqY"
 };
