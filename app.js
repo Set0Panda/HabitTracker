@@ -91,18 +91,25 @@ function subscribe(){
       if(rt>(S._t||0)){unpackCfg(r);cache();remoteChanged()}})
    .subscribe();
 }
+let linkErr=false;
 async function initSync(){
   status();
   if(!cloudConfigured){maybeOnboard();return}
+  try{const hp=new URLSearchParams(location.hash.slice(1));
+    if(hp.get("error_description")||hp.get("error_code")){linkErr=true;history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
   sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   const {data}=await sb.auth.getSession();
   user=data.session?data.session.user:null;
   sb.auth.onAuthStateChange((ev,session)=>{
     const u=session?session.user:null;const changed=(u&&u.id)!==(user&&user.id);user=u;
     if(changed){subscribe();status();if(user)setTimeout(pull,0)}
+    // the "forgot password" email link signs the person in; let them choose a new password right away
+    if(ev==="PASSWORD_RECOVERY")setTimeout(()=>passwordModal(),400);
   });
   subscribe();status();
   if(user){setObDone();pull()}else maybeOnboard();
+  // an expired or already-used email link used to land on a blank page with the error only in the address bar
+  if(linkErr)setTimeout(()=>accountModal("That email link is invalid or has expired. Sign in below, or tap “Forgot password” for a fresh one.",user?null:"in"),500);
 }
 window.addEventListener("online",()=>{status();pull()});
 window.addEventListener("offline",status);
@@ -314,6 +321,7 @@ function renderToday(){
   };
   $("restbtn").onclick=()=>{const dd=day(k);if(dd.rest)delete dd.rest;else dd.rest=1;pushDay(k);renderToday();toast(dd.rest?"Rest day on — streaks are safe":"Rest day off")};
   $("vToday").querySelectorAll(".hb").forEach(b=>b.onclick=()=>{
+    if(k>todayK){toast("That day hasn't happened yet");return}
     const id=b.dataset.id,was=!!(peek(k)&&peek(k).h[id]),nm=(hs.find(x=>x.id===id)||{}).name||"Habit";
     const perfect=toggle(k,id);renderHUD(true);
     const r=b.getBoundingClientRect();renderToday();
@@ -517,7 +525,7 @@ function renderJournal(){
   }
   t+="</tbody><tfoot><tr>"+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak">🔥${streak(hb.id)}</td>`).join("")+"</tr></tfoot>";
   $("tbl").innerHTML=t;
-  $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{const perfect=toggle(c.dataset.k,c.dataset.h);c.classList.toggle("x");renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
+  $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{if(c.dataset.k>dkDate(new Date())){toast("That day hasn't happened yet");return}const perfect=toggle(c.dataset.k,c.dataset.h);c.classList.toggle("x");renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{day(i.dataset.k)[i.dataset.f]=i.value;pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
   $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
   drawSleep();renderQuests();
@@ -561,7 +569,10 @@ function openModal(html){
 }
 function doClose(){$("ov").classList.remove("show");pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
 function closeModal(){if(history.state&&history.state.m)history.back();else doClose()}
-window.addEventListener("popstate",()=>{if(modalOpen())doClose()});
+window.addEventListener("popstate",()=>{
+  if(modalOpen())doClose();
+  else if(typeof ob!=="undefined"&&ob&&ob.step>0&&obOpen()){ob.step--;obRender();$("ob").scrollTo(0,0)}
+});
 
 // install as an app (Android/desktop Chrome prompt; iPhone needs the Share menu)
 let deferredInstall=null;
@@ -608,7 +619,19 @@ function prefsModal(){
    <p>Turning something off only hides it. Everything you've logged is kept.</p>
    <div class="rowm"><button class="btn pri" id="pdone">Done</button></div>`);
   const save=()=>{S.opts=O;pushConfigOnly();prefsModal()};
-  $("modal").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{O.unit=b.dataset.u;save()});
+  $("modal").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{
+    const nu=b.dataset.u;if(nu===O.unit)return;
+    const n=Object.values(S.days).filter(e=>e&&e.w!==""&&e.w!=null&&isFinite(+e.w)).length;
+    if(!n){O.unit=nu;save();return}
+    // logged weights would silently be relabelled (80 kg -> "80 lb"), so ask
+    openModal(`<h2>Switch to ${nu}?</h2><p>You've logged ${n} weight${n===1?"":"s"} in ${O.unit}. Convert ${n===1?"it":"them"} to ${nu}, or keep the numbers exactly as they are?</p>
+     <div class="rowm sp"><button class="btn pri" id="ucv">Convert to ${nu}</button><button class="btn" id="ukp">Keep numbers</button></div>
+     <div class="rowm"><button class="btn" id="ucn">Cancel</button></div>`);
+    const f=nu==="lb"?2.20462:1/2.20462,fin=conv=>{
+      if(conv)for(const k in S.days){const e=S.days[k];if(e&&e.w!==""&&e.w!=null&&isFinite(+e.w)){e.w=(+e.w*f).toFixed(1);pushDay(k)}}
+      O.unit=nu;S.opts=O;pushConfigOnly();prefsModal();toast(conv?"Weights converted":"Unit changed")};
+    $("ucv").onclick=()=>fin(true);$("ukp").onclick=()=>fin(false);$("ucn").onclick=()=>prefsModal();
+  });
   $("modal").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{O.f[b.dataset.f]=O.f[b.dataset.f]?0:1;save()});
   $("gm").onclick=()=>{O.goal=Math.max(5,O.goal-.5);save()};
   $("gp").onclick=()=>{O.goal=Math.min(10,O.goal+.5);save()};
@@ -658,7 +681,10 @@ function dataModal(msg){
   <textarea id="dt" aria-label="Backup data">${esc(JSON.stringify({habits:S.habits,plans:S.plans,opts:S.opts,mantras:S.mantras,days:S.days}))}</textarea>
   <div class="rowm"><button class="btn" id="dcopy">Copy</button><button class="btn" id="drest">Restore from text</button><button class="btn pri" id="dclose">Close</button></div>`);
   $("dcopy").onclick=()=>{$("dt").select();try{navigator.clipboard.writeText($("dt").value).then(()=>toast("Copied"),()=>toast("Press Ctrl/Cmd+C to copy"))}catch(e){toast("Press Ctrl/Cmd+C to copy")}};
-  $("drest").onclick=()=>{try{const d=JSON.parse($("dt").value);if(!d.habits||!d.days)throw 0;
+  let armed=false;
+  $("drest").onclick=()=>{
+    if(!armed){armed=true;$("drest").textContent="Replace everything? Tap again";$("drest").classList.add("danger");return}
+    try{const d=JSON.parse($("dt").value);if(!d.habits||!d.days)throw 0;
     S={habits:d.habits,plans:d.plans||{},opts:d.opts||null,mantras:d.mantras||{},days:d.days,_t:Date.now()};
     for(const k in S.days){S.days[k]._t=Date.now();S.days[k].h=S.days[k].h||{}}
     cache();markDirty("cfg");Object.keys(S.days).forEach(markDirty);toast("Restored");closeModal()}catch(e){dataModal("That doesn't look like a valid backup.")}};
@@ -672,10 +698,12 @@ function accountModal(msg,mode){
   if(user){
     openModal(`<h2>Account</h2><p>Signed in as <b>${esc(user.email)}</b>.<br>Your journal syncs between your devices and only you can read it.</p><div class="err" id="aerr">${esc(msg||"")}</div>
     <div class="rowm sp"><button class="btn" id="anow">Sync now</button><button class="btn" id="aout">Sign out</button></div>
+    <div class="rowm sp"><button class="btn" id="achg">Change password</button><span></span></div>
     <div class="rowm sp" style="margin-top:20px"><button class="btn danger" id="adel">Delete my cloud data</button><button class="btn pri" id="aclose">Close</button></div>
     <p>Deleting removes your journal from the cloud (not from this device). To delete the account itself, contact the app owner.</p>`);
     $("aclose").onclick=closeModal;
     $("anow").onclick=async()=>{await pull();toast("Synced")};
+    $("achg").onclick=()=>passwordModal();
     $("aout").onclick=async()=>{await flush();await sb.auth.signOut();S=freshState();cache();dirty=[];saveDirty();user=null;closeModal();status();toast("Signed out")};
     let armed=false;
     $("adel").onclick=async()=>{
@@ -688,6 +716,7 @@ function accountModal(msg,mode){
   openModal(`<h2>${up?"Create account":"Sign in"}</h2><p>${up?"Make an account to sync your journal between your phone and computer.":"Sign in to sync your journal."} Anything already on this device will be uploaded to your account.</p>
   <input id="aem" type="email" placeholder="Email" autocomplete="email" aria-label="Email">
   <input id="apw" type="password" placeholder="Password" autocomplete="${up?"new-password":"current-password"}" aria-label="Password">
+  <div style="margin:2px 0 4px"><button type="button" class="chip lnk" id="apt" style="border:0;font:inherit">👁 Show password</button></div>
   <div class="err" id="aerr">${esc(msg||"")}</div>
   <div class="rowm sp"><button class="btn" id="aalt">${up?"I have an account":"Create account"}</button><button class="btn pri" id="ago">${up?"Sign up":"Sign in"}</button></div>
   <div class="rowm sp">${up?"<span></span>":'<button class="btn" id="afg">Forgot password</button>'}<button class="btn" id="aclose">Keep using locally</button></div>`);
@@ -704,9 +733,31 @@ function accountModal(msg,mode){
   };
   $("ago").onclick=go;
   $("apw").onkeydown=e=>{if(e.key==="Enter")go()};
+  $("aem").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("apw").focus()}};
+  $("apt").onclick=()=>{const p=$("apw"),s=p.type==="password";p.type=s?"text":"password";$("apt").textContent=s?"🙈 Hide password":"👁 Show password"};
   if($("afg"))$("afg").onclick=async()=>{const email=$("aem").value.trim();if(!email){$("aerr").textContent="Type your email first.";return}
     const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
     $("aerr").textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way."};
+}
+
+function passwordModal(msg){
+  if(!sb||!user){accountModal("","in");return}
+  openModal(`<h2>Set a new password</h2><p>Choose a new password for <b>${esc(user.email||"your account")}</b>.</p>
+   <input id="np1" type="password" placeholder="New password (6+ characters)" autocomplete="new-password" aria-label="New password">
+   <input id="np2" type="password" placeholder="Repeat it" autocomplete="new-password" aria-label="Repeat new password">
+   <div class="err" id="aerr">${esc(msg||"")}</div>
+   <div class="rowm sp"><button class="btn" id="npx">Cancel</button><button class="btn pri" id="npgo">Save password</button></div>`);
+  $("npx").onclick=closeModal;
+  const go=async()=>{
+    const a=$("np1").value,b=$("np2").value;
+    if(a.length<6){$("aerr").textContent="Use at least 6 characters.";return}
+    if(a!==b){$("aerr").textContent="The two passwords don't match.";return}
+    $("npgo").disabled=true;$("aerr").textContent="Saving…";
+    const r=await sb.auth.updateUser({password:a});
+    if(r.error){passwordModal(r.error.message);return}
+    closeModal();toast("Password updated ✅");
+  };
+  $("npgo").onclick=go;$("np2").onkeydown=e=>{if(e.key==="Enter")go()};
 }
 
 // ================= first-run setup =================
@@ -727,7 +778,12 @@ function maybeOnboard(){
   ob={step:0,picked:[],custom:[],opts:{unit:"kg",goal:7,f:{w:1,s:1,sc:0,m:1}}};
   $("ob").classList.add("show");obRender();
 }
-function hideOb(){$("ob").classList.remove("show");ob=null;render()}
+function hideOb(){
+  // remove the history entries the setup steps added, so Back from Today leaves the app normally
+  const n=ob?ob.step:0;
+  $("ob").classList.remove("show");ob=null;render();
+  if(n>0&&history.state&&history.state.ob)try{history.go(-n)}catch(e){}
+}
 function obNameOf(id){for(const[,l]of PRESETS){const x=l.find(a=>a[0]===id);if(x)return x}return null}
 function obRender(){
   if(!ob)return;
@@ -767,8 +823,9 @@ function obRender(){
   }
   $("ob").innerHTML=`<div class="obin">${dots}${body}</div><div class="obfoot">${foot}</div>`;
   const g=id=>$(id);
-  if(g("obn"))g("obn").onclick=()=>{ob.step++;obRender();$("ob").scrollTo(0,0)};
-  if(g("obb"))g("obb").onclick=()=>{ob.step--;obRender();$("ob").scrollTo(0,0)};
+  // each forward step is a history entry, so the phone's Back button goes back a step instead of closing the app
+  if(g("obn"))g("obn").onclick=()=>{ob.step++;try{history.pushState({ob:1},"")}catch(e){}obRender();$("ob").scrollTo(0,0)};
+  if(g("obb"))g("obb").onclick=()=>{if(history.state&&history.state.ob)history.back();else{ob.step--;obRender();$("ob").scrollTo(0,0)}};
   if(g("oba"))g("oba").onclick=()=>accountModal("","in");
   if(s===1){
     $("ob").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const id=b.dataset.p,i=ob.picked.indexOf(id);if(i>=0)ob.picked.splice(i,1);else ob.picked.push(id);obRender()});
@@ -798,7 +855,7 @@ function finishOb(createAccount){
   pushConfig();
   hideOb();setView("today");
   toast("You're all set! 🎉");
-  if(createAccount)accountModal("","up");
+  if(createAccount)setTimeout(()=>accountModal("","up"),250); // after the history clean-up has settled
 }
 
 // ================= wiring =================
@@ -828,6 +885,15 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl)toast("A new version is ready","Reload",()=>location.reload(),12000)});
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
+// left the app open overnight? when it comes back on a new day, move to the new "today"
+let lastToday=dkDate(new Date());
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)return;
+  const t=dkDate(new Date());if(t===lastToday)return;
+  if(dkDate(sel)===lastToday)sel=new Date();
+  lastToday=t;
+  if(!busy()&&!modalOpen()&&!obOpen())render();
+});
 let savedView=null;try{savedView=localStorage.getItem(KEY+".view")}catch(e){}
 setView(VIEWS[savedView]?savedView:"today");
 checkBadges(false);
