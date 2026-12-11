@@ -270,6 +270,22 @@ function badgesHTML(){
     return `<div class="badge ${have?"got":""}" title="${esc(b.t)}"><span class="be">${b.e}</span><b>${esc(b.t)}</b><small>${have?"Unlocked":Math.min(st[b.f],b.n)+" / "+b.n}</small></div>`}).join("")+`</div></div>`;
 }
 
+// ================= daily lines & mantras (Ted Lasso spirit) =================
+// Written for this app in the spirit of the show's warmth, not copied from it.
+const LINES=[
+  "Believe.","Be a goldfish: forget the miss, play the next play.","Forget yesterday. Show up for today.",
+  "Stay curious, skip the judging.","Small wins add up to a big season.","You don't need perfect. You need on the pitch.",
+  "Trust the process, then trust yourself.","Today's job: one more good rep.","Be kind to everyone, yourself included.",
+  "Every day is a new match. Lace up.","Be the teammate your future self thanks.","Missed a day? Shake it off, take the next kick.",
+  "Hope is a habit too.","Progress is a team sport and you're the captain.","Keep showing up. That's the whole trick.",
+  "Make today's version of you proud.","A good day is a few good habits in a row.","Warm heart, steady feet.",
+  "Your streak is just belief with a calendar.","Rest is part of the game plan.","Be the energy you want in the locker room.",
+  "Biscuits optional, consistency mandatory.","Play for the long season, not the single match.","Doing your best beats being the best.",
+];
+const dayNum=k=>{const[y,m,d]=k.split("-").map(Number);return Math.floor(Date.UTC(y,m-1,d)/864e5)};
+const lineFor=k=>LINES[((dayNum(k)%LINES.length)+LINES.length)%LINES.length];
+const mantraFor=mk=>S.mantras[mk]||LINES[(((+mk.slice(0,4))*12+(+mk.slice(5,7))-1)*7)%LINES.length];
+
 // ================= today =================
 function mini(p){
   const r=10,c=2*Math.PI*r;
@@ -297,6 +313,7 @@ function renderToday(){
   let h=(isT?"":`<div class="tdyrow"><button class="btn" id="gotoday">↩ Back to today</button></div>`)+`<div class="week">${wk}</div>`;
   h+=`<div class="head"><div class="txt"><h1>${isT?esc(greet):esc(sel.toLocaleDateString(undefined,{weekday:"long"}))}</h1><p>${esc(sub)}</p><p><b>${esc(msg)}</b></p></div>
    <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"😴":done+"/"+total}</div></div></div>`;
+  h+=`<div class="qline">${esc(lineFor(k))}</div>`;
   // same as yesterday
   const yd=new Date(sel);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
   if(!done&&total&&k<=todayK&&hs.some(x=>peek(yk)&&peek(yk).h&&peek(yk).h[x.id]))h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="sameyd">↻ Same as yesterday</button></div>`;
@@ -505,7 +522,7 @@ function renderJournal(){
   const now=new Date(),isNow=now.getFullYear()===y&&now.getMonth()===m,td=now.getDate();
   const mk=`${y}-${pad(m+1)}`,hs=habitsFor(mk);
   $("mtitle").textContent=MONTHS[m]+" "+y;
-  $("mantra").textContent=S.mantras[mk]||"Stay present";
+  $("mantra").textContent=mantraFor(mk);
   let h="";
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d)),t=isNow&&d===td?"tdy":"";
     h+=`<span class="${t}" data-go="${d}" title="Open this day">${d}</span><input data-d="${d}" maxlength="200" class="${t}" value="${esc(e?e.m:"")}" aria-label="Memorable moment, day ${d}">`}
@@ -877,7 +894,12 @@ $("sync").onclick=()=>accountModal("",user?null:"in");
 $("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
 $("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
 $("planm").onclick=()=>habitsModal(`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`);
-$("mantra").onblur=()=>{S.mantras[`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`]=$("mantra").textContent.trim();pushConfig()};
+$("mantra").onblur=()=>{
+  const mk=`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`,v=$("mantra").textContent.trim();
+  if(v===mantraFor(mk))return; // unchanged: keep following the built-in line
+  if(v)S.mantras[mk]=v;else delete S.mantras[mk];
+  pushConfig();
+};
 $("mtitle").title="Back to this month";$("mtitle").style.cursor="pointer";
 $("mtitle").onclick=()=>{cur=new Date();cur.setDate(1);render()};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
