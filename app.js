@@ -53,6 +53,8 @@ async function flush(){
   flushing=true;
   try{
     const keys=[...dirty];
+    // remember which version of each day we sent: anything edited while the upload is on its way stays queued for the next one
+    const verOf=k=>k==="cfg"?S._t:(S.days[k]&&S.days[k]._t),sent={};keys.forEach(k=>sent[k]=verOf(k));
     const rows=keys.filter(k=>k!=="cfg"&&S.days[k]).map(k=>({user_id:user.id,day:k,data:S.days[k],updated_at:new Date().toISOString()}));
     if(rows.length){
       const r=await sb.from("journal_days").upsert(rows);
@@ -67,10 +69,10 @@ async function flush(){
       }
     }
     if(keys.includes("cfg")){const r=await sb.from("journal_config").upsert({user_id:user.id,habits:S.habits,mantras:packCfg(),updated_at:new Date().toISOString()});if(r.error)throw r.error}
-    dirty=dirty.filter(k=>!keys.includes(k));saveDirty();failN=0;
+    dirty=dirty.filter(k=>!(keys.includes(k)&&verOf(k)===sent[k]));saveDirty();failN=0;
   }catch(e){failN++;if(failN===1)toast("Couldn't sync — will keep retrying")}
   flushing=false;status();
-  if(dirty.length&&navigator.onLine)setTimeout(flush,failN?Math.min(300000,5000*2**(failN-1)):5000);   // 5s, 10s, 20s … up to 5 min while it keeps failing
+  if(dirty.length&&navigator.onLine)setTimeout(flush,failN?Math.min(300000,5000*2**(failN-1)):400);   // edits made mid-upload go right after; failures retry 5s, 10s, 20s … up to 5 min
 }
 async function pull(){
   if(!sb||!user)return;
@@ -1485,10 +1487,10 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoWatch(
 
 // ================= daily check-in reminder =================
 // In the Android app: local notifications scheduled on the phone itself (no server, works offline).
-// We schedule one per day for the next week, and leave out today's if you've already logged, so it only nags when it should.
+// We schedule one per day for the next three weeks, and leave out today's if you've already logged, so it only nags when it should.
 // Every time you open or log something, the week is scheduled again, so it keeps rolling forward.
 // In a browser there is no way to wake the page up, so you get a banner on Today when you open the app after the time.
-const REM_KEY=KEY+".rem";
+const REM_KEY=KEY+".rem",REM_DAYS=21;   // three weeks ahead, so the nudges keep coming even if you stop opening the app for a while
 const REM_MSGS=["Time for your daily check-in ✅ It takes 30 seconds.","How did today go? Tick off your habits.","Quick check-in? Log today before you forget.","Keep it going — log today's habits.","A minute now saves guessing tomorrow. Check in?","Your future self will thank you. Log today."];
 function remCfg(){try{return{on:false,t:"20:00",...JSON.parse(localStorage.getItem(REM_KEY)||"{}")}}catch(e){return{on:false,t:"20:00"}}}
 function saveRem(c){try{localStorage.setItem(REM_KEY,JSON.stringify(c))}catch(e){}}
@@ -1507,13 +1509,13 @@ async function scheduleReminders(){
   if(!isNativeApp())return;
   try{
     const N=notif(),c=remCfg();
-    await N.cancel({notifications:[1,2,3,4,5,6,7].map(i=>({id:7000+i}))});
+    await N.cancel({notifications:Array.from({length:REM_DAYS},(_,i)=>({id:7001+i}))});
     if(!c.on)return;
     const perm=await N.checkPermissions();
     if(perm.display!=="granted")return;
     try{await N.createChannel({id:"checkin",name:"Daily check-in",description:"A nudge to log your habits",importance:3,visibility:1})}catch(e){}
     const[hh,mm]=c.t.split(":").map(Number),now=new Date(),list=[];
-    for(let i=0;i<7;i++){
+    for(let i=0;i<REM_DAYS;i++){
       const d=new Date(now);d.setDate(now.getDate()+i);d.setHours(hh,mm,0,0);
       if(d<=now)continue;                         // that time has passed today
       if(i===0&&loggedToday())continue;           // already checked in today: no nudge
