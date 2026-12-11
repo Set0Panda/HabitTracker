@@ -1,5 +1,5 @@
 // Offline app shell. Supabase API calls are cross-origin and always go to the network.
-const CACHE = "habit-journal-v52";
+const CACHE = "habit-journal-v53";
 const SHELL = ["./", "index.html", "app.js", "config.js", "manifest.webmanifest", "vendor/supabase.js", "fonts/nunito-latin-wght.woff2", "icons/icon-192.png", "icons/icon-512.png"];
 const SLOW_MS = 3500; // on a slow or patchy connection, open from the saved copy after this long
 

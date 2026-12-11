@@ -477,7 +477,7 @@ function renderYear(){
     for(;;){const k=dkDate(d);if(isOn(k))cur2++;else if(!isRest(k))break;d.setDate(d.getDate()-1)}}
   const daysInYear=Math.round((dec31-jan1)/864e5)+1,den=yr<now.getFullYear()?daysInYear:yr>now.getFullYear()?1:elapsed;
   const AH=allHabits();
-  let h=`<div class="ynav"><button class="ibtn" id="yp" aria-label="Previous year">‹</button><b>${yr}</b><button class="ibtn" id="yn" aria-label="Next year">›</button></div>
+  const nowY=new Date().getFullYear();let h=`<div class="ynav"><button class="ibtn" id="yp" aria-label="Previous year">‹</button><b>${yr}</b><button class="ibtn" id="yn" aria-label="Next year">›</button></div>${yr!==nowY?`<div style="text-align:center;margin:-4px 0 10px"><button class="planbtn" id="ynow">↩ Back to ${nowY}</button></div>`:""}
    <select class="sel-habit" id="ysel" aria-label="Habit"><option value="all">All habits</option>${AH.map(x=>`<option value="${esc(x.id)}" ${x.id===yHabit?"selected":""}>${esc((x.e?x.e+" ":"")+x.name)}</option>`).join("")}</select>
    <div class="card"><div class="heat" id="heat"><div class="mrow">${months}</div><div class="grid">${cells}</div></div>
    <div class="legend"><span class="cell rest"></span> rest day &nbsp; Less <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> More</div></div>
@@ -501,6 +501,7 @@ function renderYear(){
   bindTrends();
   $("yp").onclick=()=>{yr--;renderYear()};
   $("yn").onclick=()=>{yr++;renderYear()};
+  if($("ynow"))$("ynow").onclick=()=>{yr=new Date().getFullYear();renderYear()};
   $("ysel").onchange=()=>{yHabit=$("ysel").value;renderYear()};
   $("heat").querySelectorAll(".cell[data-k]").forEach(c=>c.onclick=()=>{const[y,m,d]=c.dataset.k.split("-");sel=new Date(+y,+m-1,+d);setView("today")});
   const heat=$("heat");if(todayWeek>=0)heat.scrollLeft=Math.max(0,heat.scrollWidth*(todayWeek/weeks)-heat.clientWidth/2);
@@ -657,7 +658,7 @@ function renderJournal(){
   $("mantra").textContent=mantraFor(mk);
   let h="";
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d)),t=isNow&&d===td?"tdy":"";
-    h+=`<span class="${t}" data-go="${d}" title="Open this day">${d}</span><input data-d="${d}" maxlength="200" class="${t}" value="${esc(e?e.m:"")}" aria-label="Memorable moment, day ${d}">`}
+    h+=`<span class="${t}" data-go="${d}" title="Open this day">${d}</span><input data-d="${d}" maxlength="200" class="${t}" value="${esc(e?e.m:"")}" title="${esc(e?e.m:"")}" aria-label="Memorable moment, day ${d}">`}
   $("mm").innerHTML=h;
   $("mm").querySelectorAll("span").forEach(s=>s.onclick=()=>{sel=new Date(y,m,+s.dataset.go);setView("today")});
   $("mm").querySelectorAll("input").forEach(i=>i.onchange=()=>{const k=dk(y,m,+i.dataset.d);day(k).m=i.value;pushDay(k);renderHUD(true);renderQuests()});
@@ -682,6 +683,7 @@ function renderJournal(){
   $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{if(c.dataset.k>dkDate(new Date())){toast("That day hasn't happened yet");return}const perfect=toggle(c.dataset.k,c.dataset.h);c.classList.toggle("x");renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
   $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
+  { const n=new Date();$("mnow").hidden=(n.getFullYear()===y&&n.getMonth()===m); }
   drawSleep();renderQuests();alignSleep();
   // on a phone the table is its own scroll pane: start it at today, once per visit, so you don't begin at the 1st
   if(jScrolled!==mk){
@@ -1637,6 +1639,7 @@ $("mantra").onblur=()=>{
 };
 $("mtitle").title="Back to this month";$("mtitle").style.cursor="pointer";
 $("mtitle").onclick=()=>{cur=new Date();cur.setDate(1);render()};
+$("mnow").onclick=()=>{cur=new Date();cur.setDate(1);render()};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl)toast("A new version is ready","Reload",()=>location.reload(),12000)});
