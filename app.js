@@ -14,14 +14,25 @@ const dk=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
 const dkDate=d=>dk(d.getFullYear(),d.getMonth(),d.getDate());
 const MONTHS=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.habits){s.plans=s.plans||{};return s}}catch(e){}return freshState()}
+const MAX_HABITS=30;   // per month: keeps the habit list well inside the database size cap and the screens usable
+function isObj(o){return !!o&&typeof o==="object"&&!Array.isArray(o)}   // a function declaration, so load() (line 8) can use it before this line runs
+// Check a backup's shape before it replaces anything; a malformed one must never be saved (it could stop the app opening).
+function cleanBackup(d){
+  if(!isObj(d)||!Array.isArray(d.habits)||!isObj(d.days))throw new Error("shape");
+  const habits=d.habits.filter(h=>isObj(h)&&h.id!=null&&typeof h.name==="string").map(h=>({...h,id:String(h.id),name:h.name.slice(0,60)}));
+  if(d.habits.length&&!habits.length)throw new Error("habits");
+  const days={};for(const k of Object.keys(d.days))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&isObj(d.days[k]))days[k]=d.days[k];
+  const plans={};if(isObj(d.plans))for(const k of Object.keys(d.plans))if(/^\d{4}-\d{2}$/.test(k)&&Array.isArray(d.plans[k]))plans[k]=d.plans[k];
+  return{habits,days,plans,opts:isObj(d.opts)?d.opts:null,mantras:isObj(d.mantras)?d.mantras:{}};
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.habits)){s.plans=isObj(s.plans)?s.plans:{};s.days=isObj(s.days)?s.days:{};s.mantras=isObj(s.mantras)?s.mantras:{};return s}}catch(e){}return freshState()}
 function cache(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const peek=k=>S.days[k];
 const day=k=>S.days[k]||(S.days[k]={w:"",h:{},s:"",sc:"",m:"",_t:0});
 
 // ================= sync (Supabase) =================
 const CFG=window.HT_CONFIG||{};
-let sb=null,user=null,chan=null,flushing=false,authErr="";
+let sb=null,user=null,chan=null,flushing=false,authErr="",failN=0;   // failN = consecutive failed syncs (drives the retry delay and the warning chip)
 let dirty=[];try{dirty=JSON.parse(localStorage.getItem(KEY+".dirty")||"[]")}catch(e){}
 const saveDirty=()=>{try{localStorage.setItem(KEY+".dirty",JSON.stringify(dirty))}catch(e){}};
 const cloudConfigured=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
@@ -30,7 +41,7 @@ function status(){
   if(!cloudConfigured)return setSync("● local only");
   if(!user)return setSync("○ sign in to sync");
   if(!navigator.onLine)return setSync("◌ offline");
-  setSync(dirty.length?"↻ syncing…":"☁ synced");
+  setSync(dirty.length?(failN?"⚠ can't sync · tap to retry":"↻ syncing…"):"☁ synced");
 }
 function markDirty(k){if(!dirty.includes(k)){dirty.push(k);saveDirty()}clearTimeout(markDirty.t);markDirty.t=setTimeout(flush,400);status()}
 function pushDay(k){S.days[k]._t=Date.now();cache();markDirty(k);if(typeof remSoon==="function")remSoon()}
@@ -54,10 +65,10 @@ async function flush(){
       }
     }
     if(keys.includes("cfg")){const r=await sb.from("journal_config").upsert({user_id:user.id,habits:S.habits,mantras:packCfg(),updated_at:new Date().toISOString()});if(r.error)throw r.error}
-    dirty=dirty.filter(k=>!keys.includes(k));saveDirty();
-  }catch(e){toast("Couldn't sync — will retry")}
+    dirty=dirty.filter(k=>!keys.includes(k));saveDirty();failN=0;
+  }catch(e){failN++;if(failN===1)toast("Couldn't sync — will keep retrying")}
   flushing=false;status();
-  if(dirty.length&&navigator.onLine)setTimeout(flush,5000);
+  if(dirty.length&&navigator.onLine)setTimeout(flush,failN?Math.min(300000,5000*2**(failN-1)):5000);   // 5s, 10s, 20s … up to 5 min while it keeps failing
 }
 async function pull(){
   if(!sb||!user)return;
@@ -328,8 +339,15 @@ function renderToday(){
   });
   const f=(id,key)=>{
     const el=$(id);if(!el)return;let t;
-    el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{setField(k,key,el.value);pushDay(k);renderHUD(false)},600)};
-    el.onchange=()=>{clearTimeout(t);setField(k,key,el.value);pushDay(k);renderHUD(true);renderToday()};
+    // sensible limits so a typo (75 instead of 7.5 hours) can't wreck the charts and averages
+    const lim=key==="w"?(O.unit==="lb"?[40,900]:[20,400]):key==="s"?[0,24]:key==="sc"?[0,100]:null;
+    const what={w:"Weight",s:"Sleep",sc:"Sleep score"}[key];
+    const bad=v=>lim&&v!==""&&!(+v>=lim[0]&&+v<=lim[1]);
+    if(lim){el.min=lim[0];el.max=lim[1]}
+    el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{if(bad(el.value))return;setField(k,key,el.value);pushDay(k);renderHUD(false)},600)};
+    el.onchange=()=>{clearTimeout(t);
+      if(bad(el.value)){const was=peek(k);el.value=was&&was[key]!=null?was[key]:"";toast(`${what} should be between ${lim[0]} and ${lim[1]}${key==="s"?" hours":key==="w"?" "+O.unit:""}`);return}
+      setField(k,key,el.value);pushDay(k);renderHUD(true);renderToday()};
   };
   f("fw","w");f("fs","s");f("fsc","sc");f("fm","m");
 }
@@ -592,12 +610,13 @@ function wkStats(start,n,todayK){
 }
 function weekCard(mon,todayK){
   // days of this week that have happened; last week is compared over the same number of days
-  const n=Math.max(0,Math.min(7,Math.round((new Date(todayK)-new Date(dkDate(mon)))/864e5)+1));
+  const dd=Math.round((new Date(todayK)-new Date(dkDate(mon)))/864e5);   // whole days since Monday (both sides parsed the same way, so no timezone/DST drift)
+  const n=Math.max(0,Math.min(7,dd+1));
   if(!n)return "";
   const cur=wkStats(mon,n,todayK),prevStart=new Date(mon);prevStart.setDate(mon.getDate()-7);
-  const prev=wkStats(prevStart,n,todayK),isCur=dkDate(mon)<=todayK&&new Date(todayK)-mon<7*864e5;
+  const prev=wkStats(prevStart,n,todayK),isCur=dd>=0&&dd<7;
   if(cur.pct==null&&cur.sl==null&&cur.sp==null)return "";
-  const diff=cur.pct!=null&&prev.pct!=null?cur.pct-prev.pct:null;
+  const diff=cur.pct!=null&&prev.pct!=null&&prev.done>0?cur.pct-prev.pct:null;   // no comparison against a week where nothing was ticked (new user / didn't use the app)
   const dchip=diff==null?"":`<span class="chip" style="color:${diff>=0?"var(--good)":"var(--red)"}">${diff>=0?"▲":"▼"} ${Math.abs(diff)} pts vs last week</span>`;
   const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   return `<div class="card" style="margin-top:14px"><div class="chead"><h2>${isCur?"This week":"Week of "+shortDate(mon)}</h2>${dchip}</div>
@@ -854,13 +873,13 @@ function habitsModal(mk,confirmId){
   $("nm").onclick=()=>habitsModal(mkShift(mk,1));
   m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const x=planFor(mk)[+b.dataset.c];x.red=x.red?0:1;redo()});
   m.querySelectorAll("[data-e]").forEach(i=>i.onchange=()=>{const x=planFor(mk)[+i.dataset.e],v=i.value.trim();if(v)x.e=v;else delete x.e;normalizePlan(mk);pushConfig()});
-  m.querySelectorAll("[data-n]").forEach(i=>i.onchange=()=>{const v=i.value.trim();if(v){planFor(mk)[+i.dataset.n].name=v;normalizePlan(mk);pushConfig()}});
+  m.querySelectorAll("[data-n]").forEach(i=>i.onchange=()=>{const v=i.value.trim(),x=planFor(mk)[+i.dataset.n];if(v){x.name=v;normalizePlan(mk);pushConfig()}else{i.value=x.name;toast("A habit needs a name")}});
   m.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const p=planFor(mk),i=+b.dataset.u;[p[i-1],p[i]]=[p[i],p[i-1]];redo()});
   m.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const p=planFor(mk),i=+b.dataset.d;[p[i+1],p[i]]=[p[i],p[i+1]];redo()});
   m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.x];
     if(confirmId===x.id){planFor(mk).splice(+b.dataset.x,1);redo()}else habitsModal(mk,x.id)});
   m.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const x=allHabits().find(q=>q.id===b.dataset.b);if(x){planFor(mk).push({...x});redo()}});
-  $("hadd").onclick=()=>{planFor(mk).push({id:"h"+Date.now().toString(36),name:"New habit",red:0});pushConfig();habitsModal(mk);
+  $("hadd").onclick=()=>{if(planFor(mk).length>=MAX_HABITS){toast("That's the maximum: "+MAX_HABITS+" habits in a month");return}planFor(mk).push({id:"h"+Date.now().toString(36),name:"New habit",red:0});pushConfig();habitsModal(mk);
     const ins=$("modal").querySelectorAll("[data-n]");const l=ins[ins.length-1];l.focus();l.select()};
   if($("hreset"))$("hreset").onclick=()=>{delete S.plans[mk];pushConfig();habitsModal(mk)};
   $("hdone").onclick=closeModal;
@@ -883,9 +902,9 @@ function dataModal(msg){
   let armed=false;
   $("drest").onclick=()=>{
     if(!armed){armed=true;$("drest").textContent="Replace everything? Tap again";$("drest").classList.add("danger");return}
-    try{const d=JSON.parse($("dt").value);if(!d.habits||!d.days)throw 0;
-    S={habits:d.habits,plans:d.plans||{},opts:d.opts||null,mantras:d.mantras||{},days:d.days,_t:Date.now()};
-    for(const k in S.days){S.days[k]._t=Date.now();S.days[k].h=S.days[k].h||{}}
+    try{const d=cleanBackup(JSON.parse($("dt").value));
+    S={habits:d.habits,plans:d.plans,opts:d.opts,mantras:d.mantras,days:d.days,_t:Date.now()};
+    for(const k in S.days){S.days[k]._t=Date.now();S.days[k].h=S.days[k].h&&typeof S.days[k].h==="object"&&!Array.isArray(S.days[k].h)?S.days[k].h:{}}
     cache();markDirty("cfg");Object.keys(S.days).forEach(markDirty);toast("Restored");closeModal()}catch(e){dataModal("That doesn't look like a valid backup.")}};
   $("dclose").onclick=closeModal;
 }
@@ -1440,7 +1459,7 @@ $("tMore").onclick=moreModal;
 $("sync").onclick=async()=>{
   if(!user)return accountModal("",cloudConfigured?"in":null);
   if(!navigator.onLine){toast("You're offline — it will sync when you're back");return}
-  setSync("↻ syncing…");
+  setSync("↻ syncing…");failN=0;
   try{await flush();await pull()}catch(e){}
   status();if(!busy()&&!modalOpen())render();
   toast(dirty.length?"Couldn't sync everything yet — will retry":"☁ Up to date");
