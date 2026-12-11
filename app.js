@@ -791,7 +791,7 @@ function obRender(){
   const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i<=s?"on":""}"></i>`).join("")}</div>`;
   let body="",foot="";
   if(s===0){
-    body=`<div class="hero">📓</div><h1 style="text-align:center">Habit Journal</h1>
+    body=`<div class="hero">📓</div><h1 style="text-align:center">Habit Tracker</h1>
      <p class="sub" style="text-align:center">A habit tracker that feels like a handwritten journal — with streaks, levels and a year-long view.</p>
      <div class="feat"><span>✅</span><div><b>Tick off your day</b><br><small>A few taps each day. Swipe between days.</small></div></div>
      <div class="feat"><span>📅</span><div><b>Plan month by month</b><br><small>Life changes — so your habits can too, without losing any history.</small></div></div>

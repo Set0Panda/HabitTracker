@@ -1,5 +1,5 @@
 {
-  "name": "Habit Journal",
+  "name": "Habit Tracker",
   "short_name": "Habits",
   "description": "A habit tracker modelled on a handwritten monthly journal spread.",
   "start_url": "./",

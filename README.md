@@ -1,4 +1,4 @@
-# Habit Journal
+# Habit Tracker
 
 A habit tracker modelled on a handwritten monthly journal spread. Installable on phone and computer (PWA), works offline, and syncs between devices through a free Supabase account. Each person signs in with their own account and only they can read their data.
 

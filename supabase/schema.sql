@@ -1,5 +1,5 @@
 -- =====================================================================
--- Habit Journal: database setup
+-- Habit Tracker: database setup
 --
 -- Paste ALL of this into Supabase -> SQL Editor -> New query -> Run.
 -- It is safe to run again whenever the app is updated: it creates what is
