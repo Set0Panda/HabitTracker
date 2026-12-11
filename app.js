@@ -163,6 +163,24 @@ function applyTheme(){
 }
 try{applyTheme()}catch(e){}
 
+// ================= look: font and text size (saved on this device only, since fonts differ per device) =================
+const FONTS={
+  hand:["Handwriting",'"Segoe Print","Bradley Hand","Comic Sans MS",cursive'],
+  clean:["Clean",'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'],
+  round:["Rounded",'ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif'],
+  serif:["Serif",'Georgia,"Iowan Old Style","Times New Roman",serif'],
+  mono:["Typewriter",'ui-monospace,"SF Mono","Cascadia Mono","Courier New",monospace'],
+};
+const SIZES=[["Small",.9],["Normal",1],["Large",1.15],["Extra large",1.3]];
+const UI_DEFAULT='system-ui,-apple-system,"Segoe UI",sans-serif';
+function look(){try{return{f:"hand",all:0,s:1,...JSON.parse(localStorage.getItem(KEY+".look")||"{}")}}catch(e){return{f:"hand",all:0,s:1}}}
+function saveLook(L){try{localStorage.setItem(KEY+".look",JSON.stringify(L))}catch(e){}applyLook()}
+function applyLook(){
+  const L=look(),r=document.documentElement.style,f=(FONTS[L.f]||FONTS.hand)[1];
+  r.setProperty("--hand",f);r.setProperty("--ui",L.all?f:UI_DEFAULT);r.setProperty("--fs",String(L.s||1));
+}
+try{applyLook()}catch(e){}
+
 // ================= game layer =================
 const isRest=k=>!!(peek(k)&&peek(k).rest);
 function dayXP(e,k){
@@ -317,7 +335,7 @@ function renderToday(){
   // same as yesterday
   const yd=new Date(sel);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
   if(!done&&total&&k<=todayK&&hs.some(x=>peek(yk)&&peek(yk).h&&peek(yk).h[x.id]))h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="sameyd">↻ Same as yesterday</button></div>`;
-  h+=`<div class="habits">`+hs.map(x=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""} ${e.h&&e.h[x.id]?"done":""}" data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`;
+  h+=`<div class="habits">`+hs.map((x,i)=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""} ${e.h&&e.h[x.id]?"done":""}" ${i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`;
   if(!total)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(k)))}. <button class="btn pri" id="addfirst">Plan habits</button></div>`;
   const fld=[];
   if(O.f.w)fld.push(`<div><label for="fw">Weight (${O.unit})</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>`);
@@ -365,7 +383,13 @@ function renderToday(){
   },{passive:true});
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&modalOpen()){closeModal();return}
-    if(view==="today"&&!busy()&&!modalOpen()&&!$("ob").classList.contains("show")){if(e.key==="ArrowLeft")changeDay(-1);if(e.key==="ArrowRight")changeDay(1)}
+    if(view==="today"&&!busy()&&!modalOpen()&&!$("ob").classList.contains("show")){
+      if(e.key==="ArrowLeft")changeDay(-1);if(e.key==="ArrowRight")changeDay(1);
+      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      if(e.key==="t"||e.key==="T"){sel=new Date();renderToday()}
+      // 1-9 tick the first nine habits, 0 the tenth
+      if(/^[0-9]$/.test(e.key)){const b=document.querySelectorAll("#vToday .hb")[e.key==="0"?9:+e.key-1];if(b)b.click()}
+    }
   });
 })();
 
@@ -427,7 +451,7 @@ function renderYear(){
   $("yn").onclick=()=>{yr++;renderYear()};
   $("ysel").onchange=()=>{yHabit=$("ysel").value;renderYear()};
   $("heat").querySelectorAll(".cell[data-k]").forEach(c=>c.onclick=()=>{const[y,m,d]=c.dataset.k.split("-");sel=new Date(+y,+m-1,+d);setView("today")});
-  const heat=$("heat");if(todayWeek>=0)heat.scrollLeft=Math.max(0,todayWeek*16-heat.clientWidth/2);
+  const heat=$("heat");if(todayWeek>=0)heat.scrollLeft=Math.max(0,heat.scrollWidth*(todayWeek/weeks)-heat.clientWidth/2);
 }
 
 // ================= trends (weight + sleep) =================
@@ -615,6 +639,7 @@ function moreModal(){
    <button id="mp"><span>⚙️</span><div>Preferences<small>Units, sleep goal, what to track</small></div></button>
    ${!isStandalone()&&(deferredInstall||isIOS())?`<button id="mi"><span>📲</span><div>Install app<small>Add it to your home screen</small></div></button>`:""}
    <button id="ma"><span>☁️</span><div>${user?"Account & sync":"Sign in & sync"}<small>${user?esc(user.email):cloudConfigured?"Keep your journal on all your devices":"Sync isn't set up on this copy"}</small></div></button>
+   <button id="ml"><span>🔤</span><div>Fonts &amp; size<small>Pick a font and make the text bigger or smaller</small></div></button>
    <button id="mw"><span>⌚</span><div>Watch sync<small>${isNativeApp()?"Steps, sleep and weight from Health Connect":"Samsung watch & Health Connect (Android app)"}</small></div></button>
    <button id="mt"><span>${th==="dark"?"🌙":th==="light"?"☀️":"🌗"}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
    <button id="mb"><span>💾</span><div>Backup<small>Copy or restore your data as text</small></div></button></div>
@@ -626,7 +651,25 @@ function moreModal(){
   $("ma").onclick=()=>accountModal("",user?null:"in");
   $("mb").onclick=()=>dataModal();
   $("mw").onclick=()=>watchModal();
+  $("ml").onclick=()=>lookModal();
   $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();moreModal()};
+}
+function lookModal(){
+  const L=look();
+  openModal(`<h2>Fonts &amp; size</h2>
+   <div class="card" style="margin:6px 0 12px"><b style="font-family:var(--hand);font-size:calc(20px*var(--fs))">Cold shower</b><br><span class="qline" style="display:block;text-align:left;margin:4px 0 0">Keep showing up. That's the whole trick.</span></div>
+   <p style="margin:0 0 6px"><b>Font</b></p>
+   <div class="pchips">${Object.entries(FONTS).map(([k,[n,css]])=>`<button class="pc ${L.f===k?"on":""}" data-fk="${k}" style="font-family:${css}">${n}</button>`).join("")}</div>
+   <div class="optrow"><span>Use it for everything<br><small style="color:var(--muted)">Off: only habit names, quotes and the Month page</small></span><button class="tg ${L.all?"on":""}" id="lall" role="switch" aria-checked="${!!L.all}" aria-label="Use this font for everything"></button></div>
+   <p style="margin:14px 0 6px"><b>Text size</b></p>
+   <div class="seg" style="width:100%">${SIZES.map(([n,v])=>`<button data-sz="${v}" class="${L.s===v?"on":""}" style="flex:1;padding:8px 2px">${n}</button>`).join("")}</div>
+   <p class="note">Saved on this device. The Month grid keeps its size so the rows stay lined up.</p>
+   <div class="rowm sp"><button class="btn" id="lreset">Reset</button><button class="btn pri" id="ldone">Done</button></div>`);
+  $("modal").querySelectorAll("[data-fk]").forEach(b=>b.onclick=()=>{const x=look();x.f=b.dataset.fk;saveLook(x);lookModal()});
+  $("modal").querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>{const x=look();x.s=+b.dataset.sz;saveLook(x);lookModal()});
+  $("lall").onclick=()=>{const x=look();x.all=x.all?0:1;saveLook(x);lookModal()};
+  $("lreset").onclick=()=>{saveLook({f:"hand",all:0,s:1});lookModal()};
+  $("ldone").onclick=closeModal;
 }
 function prefsModal(){
   const O=opts();
@@ -698,7 +741,17 @@ function habitsModal(mk,confirmId){
 function dataModal(msg){
   openModal(`<h2>Backup</h2><p>Copy this text to back up, or paste a backup here and tap Restore.${msg?`<br><b>${esc(msg)}</b>`:""}</p>
   <textarea id="dt" aria-label="Backup data">${esc(JSON.stringify({habits:S.habits,plans:S.plans,opts:S.opts,mantras:S.mantras,days:S.days}))}</textarea>
-  <div class="rowm"><button class="btn" id="dcopy">Copy</button><button class="btn" id="drest">Restore from text</button><button class="btn pri" id="dclose">Close</button></div>`);
+  <div class="rowm"><button class="btn" id="dcopy">Copy</button><button class="btn" id="drest">Restore from text</button><button class="btn pri" id="dclose">Close</button></div>
+  <div class="rowm" style="margin-top:10px"><button class="btn" id="dcsv">Copy as spreadsheet (CSV)</button></div>`);
+  $("dcsv").onclick=()=>{
+    const q=v=>{v=String(v==null?"":v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+    const AH=allHabits(),rows=[["date","weight","sleep_hours","sleep_score","steps","rest_day","memorable_moment",...AH.map(x=>x.name)].map(q).join(",")];
+    Object.keys(S.days).sort().forEach(k=>{const e=S.days[k];
+      rows.push([k,e.w,e.s,e.sc,e.st,e.rest?1:"",e.m,...AH.map(x=>e.h&&e.h[x.id]?1:"")].map(q).join(","))});
+    const txt=rows.join("\n");
+    try{navigator.clipboard.writeText(txt).then(()=>toast("Copied — paste into Excel or Sheets"),()=>{$("dt").value=txt;$("dt").select();toast("Press Ctrl/Cmd+C to copy")})}
+    catch(e){$("dt").value=txt;$("dt").select();toast("Press Ctrl/Cmd+C to copy")}
+  };
   $("dcopy").onclick=()=>{$("dt").select();try{navigator.clipboard.writeText($("dt").value).then(()=>toast("Copied"),()=>toast("Press Ctrl/Cmd+C to copy"))}catch(e){toast("Press Ctrl/Cmd+C to copy")}};
   let armed=false;
   $("drest").onclick=()=>{
@@ -850,7 +903,7 @@ function obRender(){
     const sel=new Set(ob.picked);
     body=`<h1>Pick your habits</h1><p class="sub">Tap to choose. Every habit can be renamed later — make "10,000 steps" 12,000, say — and you can plan different habits each month while past months keep theirs.</p>
      <button class="btn" id="obv" style="margin-bottom:2px">✨ Quick start: pick 11 popular habits for me</button>
-     <p class="sub" style="font-size:12px;margin:4px 0 0">${STARTER_SET.map(id=>esc(obNameOf(id)[1])).join(", ")}. You can untick any of them.</p>`+
+     <p class="sub" style="font-size:calc(12px*var(--fs));margin:4px 0 0">${STARTER_SET.map(id=>esc(obNameOf(id)[1])).join(", ")}. You can untick any of them.</p>`+
      PRESETS.map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}${g==="Keep an eye on"?" <span style='text-transform:none;letter-spacing:0'>(shown in red)</span>":""}</h3><div class="pchips">`+l.map(([id,nm,em,red])=>`<button class="pc ${red?"red":""} ${sel.has(id)?"on":""}" data-p="${id}">${em} ${esc(nm)}</button>`).join("")+`</div></div>`).join("")+
      `<div class="pgroup"><h3>Your own</h3><div class="pchips">${ob.custom.map((c,i)=>`<button class="pc on ${c.red?"red":""}" data-cx="${i}">${esc((c.e?c.e+" ":"")+c.name)} ✕</button>`).join("")}</div>
       <div class="hrow" style="margin-top:8px"><input class="emo" id="cem" type="text" maxlength="4" placeholder="🙂" aria-label="Emoji"><input type="text" id="cnm" maxlength="30" placeholder="Add your own…" aria-label="Habit name"><button class="btn" id="cad">Add</button></div></div>`;
