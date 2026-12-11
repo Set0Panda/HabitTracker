@@ -326,7 +326,7 @@ function renderToday(){
   h+=`<div class="card" style="margin-top:14px"><div class="chead"><h2>Daily log</h2><button class="btn ${rest?"pri":""}" id="restbtn" aria-pressed="${rest}">😴 Rest day</button></div>
     ${fld.length?`<div class="log" style="grid-template-columns:repeat(${fld.length},1fr)">${fld.join("")}</div>`:""}
     ${O.f.m?`<div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>`:""}
-    <div class="chips"><span class="chip">+${dayXP(peek(k),k)} XP</span>${e.s?`<span class="chip">😴 ${esc(e.s)}h</span>`:""}${e.w?`<span class="chip">⚖️ ${esc(e.w)} ${O.unit}</span>`:""}<span class="chip lnk" id="planchip">📅 ${esc(mkLabel(mkOf(k)))} habits</span></div></div>`;
+    <div class="chips"><span class="chip">+${dayXP(peek(k),k)} XP</span>${e.s?`<span class="chip">😴 ${esc(e.s)}h</span>`:""}${e.w?`<span class="chip">⚖️ ${esc(e.w)} ${O.unit}</span>`:""}${e.st?`<span class="chip">👟 ${(+e.st).toLocaleString()} steps</span>`:""}<span class="chip lnk" id="planchip">📅 ${esc(mkLabel(mkOf(k)))} habits</span></div></div>`;
   $("vToday").innerHTML=h;
   $("vToday").querySelectorAll(".wd").forEach(b=>b.onclick=()=>{const[y,m,d]=b.dataset.go.split("-");sel=new Date(+y,+m-1,+d);renderToday()});
   if($("addfirst"))$("addfirst").onclick=()=>habitsModal(mkOf(k));
@@ -347,8 +347,8 @@ function renderToday(){
   });
   const f=(id,key)=>{
     const el=$(id);if(!el)return;let t;
-    el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{day(k)[key]=el.value;pushDay(k);renderHUD(false)},600)};
-    el.onchange=()=>{clearTimeout(t);day(k)[key]=el.value;pushDay(k);renderHUD(true);renderToday()};
+    el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{setField(k,key,el.value);pushDay(k);renderHUD(false)},600)};
+    el.onchange=()=>{clearTimeout(t);setField(k,key,el.value);pushDay(k);renderHUD(true);renderToday()};
   };
   f("fw","w");f("fs","s");f("fsc","sc");f("fm","m");
 }
@@ -543,7 +543,7 @@ function renderJournal(){
   t+="</tbody><tfoot><tr>"+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak">🔥${streak(hb.id)}</td>`).join("")+"</tr></tfoot>";
   $("tbl").innerHTML=t;
   $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{if(c.dataset.k>dkDate(new Date())){toast("That day hasn't happened yet");return}const perfect=toggle(c.dataset.k,c.dataset.h);c.classList.toggle("x");renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
-  $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{day(i.dataset.k)[i.dataset.f]=i.value;pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
+  $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
   $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
   drawSleep();renderQuests();
 }
@@ -615,6 +615,7 @@ function moreModal(){
    <button id="mp"><span>⚙️</span><div>Preferences<small>Units, sleep goal, what to track</small></div></button>
    ${!isStandalone()&&(deferredInstall||isIOS())?`<button id="mi"><span>📲</span><div>Install app<small>Add it to your home screen</small></div></button>`:""}
    <button id="ma"><span>☁️</span><div>${user?"Account & sync":"Sign in & sync"}<small>${user?esc(user.email):cloudConfigured?"Keep your journal on all your devices":"Sync isn't set up on this copy"}</small></div></button>
+   <button id="mw"><span>⌚</span><div>Watch sync<small>${isNativeApp()?"Steps, sleep and weight from Health Connect":"Samsung watch & Health Connect (Android app)"}</small></div></button>
    <button id="mt"><span>${th==="dark"?"🌙":th==="light"?"☀️":"🌗"}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
    <button id="mb"><span>💾</span><div>Backup<small>Copy or restore your data as text</small></div></button></div>
    <div class="rowm"><button class="btn pri" id="mc">Close</button></div>`);
@@ -624,6 +625,7 @@ function moreModal(){
   if($("mi"))$("mi").onclick=doInstall;
   $("ma").onclick=()=>accountModal("",user?null:"in");
   $("mb").onclick=()=>dataModal();
+  $("mw").onclick=()=>watchModal();
   $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();moreModal()};
 }
 function prefsModal(){
@@ -875,6 +877,147 @@ function finishOb(createAccount){
   if(createAccount)setTimeout(()=>accountModal("","up"),250); // after the history clean-up has settled
 }
 
+// ================= watch sync (Android app, through Health Connect) =================
+// Samsung watch -> Samsung Health -> Health Connect -> this app. Only works inside the Android app;
+// in a browser the menu entry just explains how to get it.
+const APK_URL="https://github.com/Set0Panda/HabitTracker/releases/download/android-latest/HabitTracker.apk";
+const HS_KEY=KEY+".watch";
+const isNativeApp=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
+let _health=null;
+const health=()=>_health||(_health=Capacitor.registerPlugin("Health"));
+// "10,000 steps" -> 10000, "12k steps" -> 12000 (so renaming the habit changes the goal)
+function stepsTarget(h){
+  const m=/(\d[\d,.]*)\s*(k)?\s*steps/i.exec(h.name||"");
+  if(!m)return h.id==="steps"?10000:0;
+  let n=parseFloat(m[1].replace(/,/g,""));if(m[2])n*=1000;
+  return n>=100?n:0;
+}
+// setting a field by hand means it is no longer "from the watch"
+function setField(k,f,v){const e=day(k);e[f]=v;if(e.hs)delete e.hs[f]}
+// Turn the sleep records Health Connect returns into hours per night (the night is dated by the morning you woke up).
+function sleepHoursByDay(samples){
+  const iv=[];
+  for(const s of samples||[]){
+    if(Array.isArray(s.stages)&&s.stages.length){
+      for(const g of s.stages)if(g.stage!=="awake"&&g.stage!=="inBed")iv.push([+new Date(g.startDate),+new Date(g.endDate)]);
+    }else if(s.sleepState!=="awake"&&s.sleepState!=="inBed")iv.push([+new Date(s.startDate),+new Date(s.endDate)]);
+  }
+  iv.sort((a,b)=>a[0]-b[0]);
+  const U=[];                                   // union of overlapping records, so nothing is counted twice
+  for(const [a,b] of iv){if(!(b>a))continue;const l=U[U.length-1];if(l&&a<=l.end)l.end=Math.max(l.end,b);else U.push({start:a,end:b})}
+  const blocks=[];                              // short wake-ups (< 90 min) stay inside the same night
+  for(const u of U){const l=blocks[blocks.length-1],len=u.end-u.start;
+    if(l&&u.start-l.end<90*60000){l.end=u.end;l.ms+=len}else blocks.push({end:u.end,ms:len})}
+  const best={};                                // the main sleep of each morning; naps are ignored
+  for(const b of blocks){if(b.ms<30*60000)continue;const k=dkDate(new Date(b.end));if(!best[k]||b.ms>best[k])best[k]=b.ms}
+  const out={};for(const k in best)out[k]=Math.round(best[k]/36e3)/100;
+  return out;
+}
+// Put watch data into the journal. Fills empty fields or ones the watch filled before; never overwrites what you typed.
+function mergeHealth(d){
+  const O=opts(),res={steps:0,sleep:0,weight:0,ticks:0},todayK=dkDate(new Date());
+  const keys=new Set([...Object.keys(d.steps||{}),...Object.keys(d.sleep||{}),...Object.keys(d.weight||{})]);
+  for(const k of keys){
+    if(k>todayK)continue;
+    const e=peek(k)||{h:{}};let changed=false;
+    const fill=(f,v)=>{
+      const empty=e[f]===""||e[f]==null,ours=e.hs&&e.hs[f];
+      if(!(empty||ours)||String(e[f])===String(v))return false;
+      const t=day(k);t[f]=String(v);t.hs=t.hs||{};t.hs[f]=1;changed=true;return true;
+    };
+    if(d.sleep&&d.sleep[k]>0&&fill("s",d.sleep[k]))res.sleep++;
+    if(d.weight&&d.weight[k]>0){const w=O.unit==="lb"?d.weight[k]*2.20462:d.weight[k];if(fill("w",w.toFixed(1)))res.weight++}
+    const n=d.steps&&d.steps[k];
+    if(n>0){
+      if(e.st!==n){day(k).st=n;changed=true;res.steps++}
+      for(const h of habitsForDay(k)){const t=stepsTarget(h);
+        if(t&&n>=t&&!(e.h&&e.h[h.id])){day(k).h[h.id]=1;changed=true;res.ticks++}}
+    }
+    if(changed)pushDay(k);
+  }
+  return res;
+}
+async function readHealth(days,types){
+  const H=health(),start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(days-1));
+  const end=new Date().toISOString(),out={steps:{},sleep:{},weight:{},errors:[]};
+  if(types.includes("steps"))try{
+    const r=await H.queryAggregated({dataType:"steps",startDate:start.toISOString(),endDate:end,bucket:"day",aggregation:"sum"});
+    for(const b of r.samples||[]){const k=dkDate(new Date(b.startDate));out.steps[k]=(out.steps[k]||0)+Math.round(b.value)}
+  }catch(e){out.errors.push("steps: "+(e&&e.message||e))}
+  if(types.includes("sleep"))try{
+    const s0=new Date(start);s0.setDate(s0.getDate()-1);
+    const r=await H.readSamples({dataType:"sleep",startDate:s0.toISOString(),endDate:end,limit:2000,ascending:true});
+    const hrs=sleepHoursByDay(r.samples);const from=dkDate(start);
+    for(const k in hrs)if(k>=from)out.sleep[k]=hrs[k];
+  }catch(e){out.errors.push("sleep: "+(e&&e.message||e))}
+  if(types.includes("weight"))try{
+    const r=await H.readSamples({dataType:"weight",startDate:start.toISOString(),endDate:end,limit:1000,ascending:true});
+    for(const s of r.samples||[])out.weight[dkDate(new Date(s.startDate))]=s.value; // ascending, so the last one of a day wins
+  }catch(e){out.errors.push("weight: "+(e&&e.message||e))}
+  return out;
+}
+async function watchSync(manual){
+  if(!isNativeApp()||watchSync.busy)return null;
+  watchSync.busy=true;
+  try{
+    const H=health(),av=await H.isAvailable();
+    if(!av.available)return{msg:`Health Connect isn't available on this phone${av.reason?" ("+av.reason+")":""}. On Android 13 or older, install “Health Connect” from the Play Store, then try again.`};
+    const want=["steps","sleep","weight"];
+    let st=await H.checkAuthorization({read:want,write:[]});
+    if(want.some(t=>!(st.readAuthorized||[]).includes(t))){
+      if(!manual)return null;
+      st=await H.requestAuthorization({read:want,write:[]});
+    }
+    const types=want.filter(t=>(st.readAuthorized||[]).includes(t));
+    if(!types.length)return{msg:"No access was granted. Tap Sync again and allow steps, sleep and weight, or open Health Connect settings below."};
+    const first=!localStorage.getItem(HS_KEY);
+    const data=await readHealth(first?30:7,types);
+    const r=mergeHealth(data);
+    try{localStorage.setItem(HS_KEY,String(Date.now()))}catch(e){}
+    renderHUD(true);
+    return{ok:true,...r,errors:data.errors,found:{steps:Object.keys(data.steps).length,sleep:Object.keys(data.sleep).length,weight:Object.keys(data.weight).length},skipped:want.filter(t=>!types.includes(t))};
+  }catch(e){return{msg:"Sync failed: "+(e&&e.message||e)}}
+  finally{watchSync.busy=false}
+}
+function watchSummary(r){
+  if(!r)return"";
+  if(r.msg)return`<p class="err" style="display:block">${esc(r.msg)}</p>`;
+  const bits=[];
+  if(r.steps)bits.push(`steps for ${r.steps} day${r.steps===1?"":"s"}`);
+  if(r.sleep)bits.push(`${r.sleep} night${r.sleep===1?"":"s"} of sleep`);
+  if(r.weight)bits.push(`${r.weight} weigh-in${r.weight===1?"":"s"}`);
+  if(r.ticks)bits.push(`${r.ticks} habit${r.ticks===1?"":"s"} ticked`);
+  let t=bits.length?`<p><b>Updated:</b> ${esc(bits.join(", "))}.</p>`:`<p><b>Up to date.</b> Found steps on ${r.found.steps} day${r.found.steps===1?"":"s"}, sleep on ${r.found.sleep}, weight on ${r.found.weight}; nothing new to add.</p>`;
+  if(r.skipped&&r.skipped.length)t+=`<p>Not allowed yet: ${esc(r.skipped.join(", "))}.</p>`;
+  if(r.errors&&r.errors.length)t+=`<p class="err" style="display:block">${esc(r.errors.join(" · "))}</p>`;
+  return t;
+}
+function watchModal(res){
+  if(!isNativeApp()){
+    openModal(`<h2>⌚ Watch sync</h2><p>Syncing steps, sleep and weight from a Samsung watch (or any app that writes to Health Connect) works in the <b>Android app</b>. Web pages can't read Health Connect.</p>
+     <p>Install the Android app on your phone, open <b>More → Watch sync</b> and allow access once.</p>
+     <div class="rowm sp"><a class="btn pri" href="${APK_URL}" rel="noopener" style="text-decoration:none;text-align:center">Download Android app</a><button class="btn" id="wclose">Close</button></div>
+     <p class="note">After downloading, open the file and allow “install unknown apps” for your browser if Android asks.</p>`);
+    $("wclose").onclick=closeModal;return;
+  }
+  const last=+localStorage.getItem(HS_KEY)||0;
+  openModal(`<h2>⌚ Watch sync</h2><p>Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app. Anything you type yourself is never overwritten. A “10,000 steps” habit ticks itself when you reach the number in its name.</p>
+   ${watchSummary(res)}
+   <p class="note">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
+   <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
+   <p class="note">If nothing shows up: open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then sync again.</p>
+   <div class="rowm"><button class="btn" id="wclose">Close</button></div>`);
+  $("wclose").onclick=closeModal;
+  $("wset").onclick=()=>{try{health().openHealthConnectSettings()}catch(e){}};
+  $("wsync").onclick=async()=>{$("wsync").disabled=true;$("wsync").textContent="Syncing…";const r=await watchSync(true);watchModal(r);if(r&&r.ok)render()};
+}
+function autoWatch(){
+  if(!isNativeApp()||!localStorage.getItem(HS_KEY))return;
+  if(Date.now()-(+localStorage.getItem(HS_KEY)||0)<15*60000)return;
+  watchSync(false).then(r=>{if(r&&r.ok&&(r.steps||r.sleep||r.weight||r.ticks)){toast("⌚ Synced from your watch");if(!busy()&&!modalOpen())render()}});
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoWatch()});
+
 // ================= wiring =================
 const VIEWS={today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","tYear"]};
 function setView(v){
@@ -920,3 +1063,4 @@ let savedView=null;try{savedView=localStorage.getItem(KEY+".view")}catch(e){}
 setView(VIEWS[savedView]?savedView:"today");
 checkBadges(false);
 initSync();
+setTimeout(autoWatch,1500);

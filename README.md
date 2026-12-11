@@ -53,3 +53,8 @@ You're storing people's weight and sleep. Keep Supabase email confirmation on, a
 ## How habits per month work
 - Each month can have its own habit list. A month without one inherits from the nearest earlier month, so a change applies "from this month onward".
 - Earlier months are never rewritten, and removing a habit never deletes ticks: they stay stored and show in the months that used the habit. Removed habits can be brought back, history included, from the planner ("Used before").
+
+## Android app with watch sync
+`android-app/` wraps this web app in a native Android shell (Capacitor) and adds **More → Watch sync**: steps, sleep and weight are read from Health Connect, which a Samsung watch fills through Samsung Health. Values you type are never overwritten, and a habit named like "10,000 steps" ticks itself when you reach that number.
+
+GitHub builds the APK for you (`.github/workflows/android.yml`). After a successful run, download **HabitTracker.apk** from the Releases page (tag `android-latest`), open it on the phone and allow "install unknown apps". The shell loads the hosted web app, so web updates reach it without a new APK. `android-app/debug.keystore` is a throwaway key that keeps updates installable over older builds.

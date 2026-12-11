@@ -1,0 +1,11 @@
+{
+  "appId": "com.set0panda.habittracker",
+  "appName": "Habit Tracker",
+  "webDir": "www",
+  "backgroundColor": "#14120e",
+  "server": {
+    "url": "https://set0panda.github.io/HabitTracker/",
+    "androidScheme": "https",
+    "allowNavigation": ["set0panda.github.io"]
+  }
+}
