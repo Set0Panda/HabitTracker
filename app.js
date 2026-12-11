@@ -844,7 +844,10 @@ async function capRender(){
     const api=CAP.provider==="hcaptcha"?window.hcaptcha:window.turnstile;
     const t=document.documentElement.dataset.theme,dark=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
     box.textContent="";
-    api.render(box,{sitekey:CAP.key,theme:dark?"dark":"light",callback:tok=>{capToken=tok},"expired-callback":()=>{capToken=""},"error-callback":()=>{capToken=""}});
+    const fail=why=>{capToken="";box.innerHTML=`<div class="note" style="margin:0 0 6px">${esc(why)}</div><button type="button" class="btn" id="capretry">Try the security check again</button>`;$("capretry").onclick=capRender};
+    api.render(box,{sitekey:CAP.key,theme:dark?"dark":"light",callback:tok=>{capToken=tok},"expired-callback":()=>{capToken=""},
+      "timeout-callback":()=>{capToken=""},
+      "error-callback":code=>{fail("The security check couldn't run"+(code?" (code "+code+")":"")+". If this keeps happening, tell the app's owner this code.");return true}});
   }catch(e){box.textContent="Couldn't load the security check. Check your connection and try again."}
 }
 const capNeeded=()=>CAP.key&&!capToken;
