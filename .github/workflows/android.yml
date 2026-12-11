@@ -40,6 +40,9 @@ jobs:
       - name: Create the Android project
         run: npx cap add android 2>&1 | tee -a ../build-log.txt
 
+      - name: Only ask for the health permissions we use (read steps, sleep, weight)
+        run: bash strip-permissions.sh 2>&1 | tee -a ../build-log.txt
+
       - name: Accept Android SDK licences
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
