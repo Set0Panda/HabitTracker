@@ -150,6 +150,8 @@ function habitsFor(mk){const k=planKeyFor(mk);return k?S.plans[k]:S.habits}
 function inheritedFor(mk){const k=planKeyFor(mk,true);return k?S.plans[k]:S.habits}
 const habitsForDay=k=>habitsFor(mkOf(k));
 // copy-on-write: edits go into this month's own plan, earlier months are never touched
+// habit colour label: red holds 0 none, 1 red, 2 yellow, 3 green (older versions only knew 0 and 1, so red habits stay red)
+const COLS=["","red","yellow","green"],colCls=x=>COLS[(x&&x.red|0)%4]||"",colName=x=>colCls(x)||"no colour";
 function planFor(mk){if(!S.plans[mk])S.plans[mk]=structuredClone(habitsFor(mk));return S.plans[mk]}
 function normalizePlan(mk){if(S.plans[mk]&&JSON.stringify(S.plans[mk])===JSON.stringify(inheritedFor(mk)))delete S.plans[mk]}
 // every habit that has ever existed (newest definition wins) so history is never lost
@@ -160,14 +162,14 @@ function allHabits(){
 }
 // compact form for syncing (plans + preferences travel inside the existing config row)
 function packCfg(){
-  const p={};for(const k in S.plans)p[k]=S.plans[k].map(h=>[h.id,h.name,h.red?1:0,h.e||""]);
+  const p={};for(const k in S.plans)p[k]=S.plans[k].map(h=>[h.id,h.name,h.red|0,h.e||""]);
   return{...S.mantras,_t:S._t,_o:S.opts||null,_p:p};
 }
 function unpackCfg(row){
   const m={...row.mantras},rt=m._t||0,o=m._o,p=m._p||{};
   delete m._t;delete m._o;delete m._p;
   S.habits=row.habits;S.mantras=m;S.opts=o||S.opts;
-  S.plans={};for(const k in p)S.plans[k]=p[k].map(a=>({id:a[0],name:a[1],red:a[2]?1:0,...(a[3]?{e:a[3]}:{})}));
+  S.plans={};for(const k in p)S.plans[k]=p[k].map(a=>({id:a[0],name:a[1],red:(a[2]|0)%4,...(a[3]?{e:a[3]}:{})}));
   S._t=rt;
 }
 
@@ -315,12 +317,12 @@ function renderToday(){
   if(isT&&total&&!doneCount(yk)&&!isRest(yk)&&habitsForDay(yk).length&&Object.keys(S.days).some(x=>x<yk&&doneCount(x)>0))
     h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="fillyd">📝 Yesterday is empty — fill it in</button></div>`;
   if(!done&&total&&k<=todayK&&hs.some(x=>peek(yk)&&peek(yk).h&&peek(yk).h[x.id]))h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="sameyd">↻ Same as yesterday</button></div>`;
-  h+=`<div class="habits">`+hs.map((x,i)=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""} ${e.h&&e.h[x.id]?"done":""}" ${i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}${(()=>{const t=stepsTarget(x);return t&&e.st>0?` · 👟 ${kfmt(e.st)}/${kfmt(t)}`:""})()}</small></span></button>`}).join("")+`</div>`;
+  h+=`<div class="habits">`+hs.map((x,i)=>{const st=streak(x.id);return `<button class="hb ${colCls(x)} ${e.h&&e.h[x.id]?"done":""}" ${i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${e.h&&e.h[x.id]?"true":"false"}"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}${(()=>{const t=stepsTarget(x);return t&&e.st>0?` · 👟 ${kfmt(e.st)}/${kfmt(t)}`:""})()}</small></span></button>`}).join("")+`</div>`;
   if(!total)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(k)))}. <button class="btn pri" id="addfirst">Plan habits</button></div>`;
   const fld=[];
-  if(O.f.w)fld.push(`<div><label for="fw">Weight (${O.unit})</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>`);
-  if(O.f.s)fld.push(`<div><label for="fs">Sleep (hours)</label><input id="fs" type="number" step="0.25" inputmode="decimal" placeholder="${esc(lastVal("s",k))}" value="${esc(e.s)}"></div>`);
-  if(O.f.sc)fld.push(`<div><label for="fsc">Sleep score${e.hs&&e.hs.sc===2?" (Samsung)":e.hs&&e.hs.sc?" (est.)":""}</label><input id="fsc" type="number" inputmode="numeric" value="${esc(e.sc)}"></div>`);
+  if(O.f.w)fld.push(`<div><label for="fw">⚖️ Weight (${O.unit})</label><input id="fw" type="number" step="0.1" inputmode="decimal" placeholder="${esc(lastVal("w",k))}" value="${esc(e.w)}"></div>`);
+  if(O.f.s)fld.push(`<div><label for="fs">😴 Sleep (hours)</label><input id="fs" type="number" step="0.25" inputmode="decimal" placeholder="${esc(lastVal("s",k))}" value="${esc(e.s)}"></div>`);
+  if(O.f.sc)fld.push(`<div><label for="fsc">💤 Sleep score${e.hs&&e.hs.sc===2?" (Samsung)":e.hs&&e.hs.sc?" (est.)":""}</label><input id="fsc" type="number" inputmode="numeric" value="${esc(e.sc)}"></div>`);
   h+=`<div class="card" style="margin-top:14px"><div class="chead"><h2>Daily log</h2><button class="btn ${rest?"pri":""}" id="restbtn" aria-pressed="${rest}">😴 Rest day</button></div>
     ${fld.length?`<div class="log" style="grid-template-columns:repeat(${fld.length},1fr)">${fld.join("")}</div>`:""}
     ${O.f.m?`<div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>`:""}
@@ -414,7 +416,7 @@ function renderHome(){
   if(!total)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(todayK)))}. <button class="btn pri" id="hplan">Plan habits</button></div>`;
   else if(todo.length){
     h+=`<div class="chead" style="margin:4px 2px 8px"><h2>Next up</h2><button class="btn" id="hall">All habits ›</button></div><div class="habits">`+
-      todo.slice(0,6).map(x=>{const st=streak(x.id);return `<button class="hb ${x.red?"red":""}" data-id="${esc(x.id)}" aria-pressed="false"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`+
+      todo.slice(0,6).map(x=>{const st=streak(x.id);return `<button class="hb ${colCls(x)}" data-id="${esc(x.id)}" aria-pressed="false"><span class="chk">✕</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${st?"🔥 "+st+" day"+(st>1?"s":""):"No streak yet"}</small></span></button>`}).join("")+`</div>`+
       (todo.length>6?`<p class="note" style="text-align:center">+${todo.length-6} more on Today</p>`:"");
   }else h+=`<div class="card" style="text-align:center"><b>${rest&&!done?"Rest day. Nothing to do 😴":"All "+total+" habits done 🎉"}</b></div>`;
   h+=`<div class="hq"><button class="btn pri" id="hlog">📝 Open today's log</button><button class="btn" id="hmonth">📖 This month</button></div>`;
@@ -491,7 +493,7 @@ function renderYear(){
     const rows=AH.map(x=>{
       let n=0,dn=0;for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){const k=dkDate(d);if(k>todayK)break;
         if(habitsForDay(k).some(q=>q.id===x.id)){dn++;const e=peek(k);if(e&&e.h&&e.h[x.id])n++}}
-      return dn?`<div class="bar ${x.red?"red":""}"><span class="hand bn">${esc((x.e?x.e+" ":"")+x.name)}</span><div class="t"><i style="width:${Math.round(n/dn*100)}%"></i></div><em>${Math.round(n/dn*100)}%</em></div>`:"";
+      return dn?`<div class="bar ${colCls(x)}"><span class="hand bn">${esc((x.e?x.e+" ":"")+x.name)}</span><div class="t"><i style="width:${Math.round(n/dn*100)}%"></i></div><em>${Math.round(n/dn*100)}%</em></div>`:"";
     }).join("");
     if(rows)h+=`<div class="card"><h2>By habit</h2><div class="bars">${rows}</div><p class="note">Each habit is measured only over the months it was on your plan.</p></div>`;
   }
@@ -651,14 +653,14 @@ function renderJournal(){
   document.querySelector(".page.right .sleep").style.display=O.f.s?"":"none";
   // steps come from the watch, so their column only appears in months that have some
   let hasSt=false;for(let d=1;d<=n&&!hasSt;d++){const e=peek(dk(y,m,d));if(e&&e.st>0)hasSt=true}
-  let t='<thead><tr><th class="dcol"></th>'+(O.f.w?`<th><div>Weight (${O.unit})</div></th>`:"");
-  for(const hb of hs)t+=`<th class="${hb.red?"red":""}"><div>${esc((hb.e?hb.e+" ":"")+hb.name)}</div></th>`;
-  t+=(O.f.s?`<th><div>Sleep (h)</div></th>`:"")+(O.f.sc?`<th class="red"><div>Sleep score</div></th>`:"")+(hasSt?`<th><div>👟 Steps</div></th>`:"")+`</tr><tr class="line"><th class="dcol"></th>${O.f.w?"<th></th>":""}${hs.map(()=>"<th></th>").join("")}${O.f.s?"<th></th>":""}${O.f.sc?"<th></th>":""}${hasSt?"<th></th>":""}</tr></thead><tbody>`;
+  let t='<thead><tr><th class="dcol"></th>'+(O.f.w?`<th><div>⚖️ Weight (${O.unit})</div></th>`:"");
+  for(const hb of hs)t+=`<th class="${colCls(hb)}"><div>${esc((hb.e?hb.e+" ":"")+hb.name)}</div></th>`;
+  t+=(O.f.s?`<th><div>😴 Sleep (h)</div></th>`:"")+(O.f.sc?`<th class="red"><div>💤 Sleep score</div></th>`:"")+(hasSt?`<th><div>👟 Steps</div></th>`:"")+`</tr><tr class="line"><th class="dcol"></th>${O.f.w?"<th></th>":""}${hs.map(()=>"<th></th>").join("")}${O.f.s?"<th></th>":""}${O.f.sc?"<th></th>":""}${hasSt?"<th></th>":""}</tr></thead><tbody>`;
   const goalSt=stepGoal();
   for(let d=1;d<=n;d++){
     const k=dk(y,m,d),e=peek(k)||{h:{}},hl=(isNow&&d===td?"rowhl ":"")+(e.rest?"restrow":"");
     t+=`<tr class="${hl}"><td class="dcol ${isNow&&d===td?"tdy":""}" data-go="${d}" title="Open this day">${d}</td>`+(O.f.w?`<td class="num"><input type="number" step="0.1" data-k="${k}" data-f="w" value="${esc(e.w)}" aria-label="Weight, day ${d}"></td>`:"");
-    for(const hb of hs)t+=`<td class="${hb.red?"red":""} ${e.h&&e.h[hb.id]?"x":""}" data-k="${k}" data-h="${esc(hb.id)}"></td>`;
+    for(const hb of hs)t+=`<td class="${colCls(hb)} ${e.h&&e.h[hb.id]?"x":""}" data-k="${k}" data-h="${esc(hb.id)}"></td>`;
     t+=(O.f.s?`<td class="num sep"><input type="number" step="0.25" data-k="${k}" data-f="s" value="${esc(e.s)}" aria-label="Sleep hours, day ${d}"></td>`:"")+
        (O.f.sc?`<td class="num"><input type="number" data-k="${k}" data-f="sc" value="${esc(e.sc)}" aria-label="Sleep score, day ${d}"></td>`:"")+
        (hasSt?`<td class="stc ${e.st>=goalSt?"hit":""}" title="Steps from your watch">${e.st>0?(+e.st).toLocaleString():""}</td>`:"")+"</tr>";
@@ -872,22 +874,22 @@ function habitsModal(mk,confirmId){
   const inL=new Set(L.map(x=>x.id)),gone=allHabits().filter(x=>!inL.has(x.id));
   let h=`<h2>Plan your habits</h2>
    <div class="ynav" style="margin:6px 0 4px"><button class="ibtn" id="pm" aria-label="Previous month">‹</button><b>${esc(mkLabel(mk))}</b><button class="ibtn" id="nm" aria-label="Next month">›</button></div>
-   <p>${esc(inheritTxt)} Changes apply from <b>${esc(mkLabel(mk))}</b> onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked.</p>`;
+   <p>${esc(inheritTxt)} Changes apply from <b>${esc(mkLabel(mk))}</b> onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked. Tap a habit's dot to label it <b>green</b>, <b>yellow</b> or <b>red</b>.</p>`;
   L.forEach((x,i)=>{
-    h+=`<div class="hrow"><button class="dot ${x.red?"red":""}" data-c="${i}" aria-label="Toggle colour"></button>
+    h+=`<div class="hrow"><button class="dot ${colCls(x)}" data-c="${i}" aria-label="Colour for ${esc(x.name)}: ${colName(x)}. Tap to change"></button>
     <button type="button" class="emo ${x.e?"":"none"}" data-e="${i}" aria-label="Emoji for ${esc(x.name)}: ${x.e?esc(x.e):"none"}. Tap to choose">${x.e?esc(x.e):"🙂"}</button>
     <input type="text" data-n="${i}" value="${esc(x.name)}" maxlength="30" aria-label="Habit name">
     <button class="btn" data-u="${i}" aria-label="Move up" ${i?"":"disabled"}>↑</button><button class="btn" data-d="${i}" aria-label="Move down" ${i<L.length-1?"":"disabled"}>↓</button>
     <button class="btn ${confirmId===x.id?"danger":""}" data-x="${i}" aria-label="Remove from this month">${confirmId===x.id?"Sure?":"✕"}</button></div>`});
   if(!L.length)h+=`<p>No habits in this month yet.</p>`;
-  if(gone.length)h+=`<p style="margin-top:12px"><b>Used before</b> — tap to bring one back with its history:</p><div class="pchips">${gone.map(x=>`<button class="pc ${x.red?"red":""}" data-b="${esc(x.id)}">+ ${esc((x.e?x.e+" ":"")+x.name)}</button>`).join("")}</div>`;
+  if(gone.length)h+=`<p style="margin-top:12px"><b>Used before</b> — tap to bring one back with its history:</p><div class="pchips">${gone.map(x=>`<button class="pc ${colCls(x)}" data-b="${esc(x.id)}">+ ${esc((x.e?x.e+" ":"")+x.name)}</button>`).join("")}</div>`;
   h+=`<div class="rowm sp"><button class="btn" id="hadd">+ New habit</button>${own?`<button class="btn" id="hreset">Reset to previous plan</button>`:"<span></span>"}</div>
    <div class="rowm"><button class="btn pri" id="hdone">Done</button></div>`;
   openModal(h);
   const m=$("modal"),redo=c=>{normalizePlan(mk);pushConfig();habitsModal(mk,c)};
   $("pm").onclick=()=>habitsModal(mkShift(mk,-1));
   $("nm").onclick=()=>habitsModal(mkShift(mk,1));
-  m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const x=planFor(mk)[+b.dataset.c];x.red=x.red?0:1;redo()});
+  m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const x=planFor(mk)[+b.dataset.c];x.red=x.red?x.red-1:3;redo()});
   m.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const x=planFor(mk)[+b.dataset.e];
     pickEmoji(b,x.e||"",v=>{if(v)x.e=v;else delete x.e;normalizePlan(mk);pushConfig();b.textContent=v||"🙂";b.classList.toggle("none",!v);b.setAttribute("aria-label",`Emoji for ${x.name}: ${v||"none"}. Tap to choose`)})});
   m.querySelectorAll("[data-n]").forEach(i=>i.onchange=()=>{const v=i.value.trim(),x=planFor(mk)[+i.dataset.n];if(v){x.name=v;normalizePlan(mk);pushConfig()}else{i.value=x.name;toast("A habit needs a name")}});
@@ -1187,7 +1189,7 @@ function obRender(){
      <button class="btn" id="obv" style="margin-bottom:2px">✨ Quick start: pick 11 popular habits for me</button>
      <p class="sub" style="font-size:calc(12px*var(--fs));margin:4px 0 0">${STARTER_SET.map(id=>esc(obNameOf(id)[1])).join(", ")}. You can untick any of them.</p>`+
      PRESETS.map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}${g==="Keep an eye on"?" <span style='text-transform:none;letter-spacing:0'>(shown in red)</span>":""}</h3><div class="pchips">`+l.map(([id,nm,em,red])=>`<button class="pc ${red?"red":""} ${sel.has(id)?"on":""}" data-p="${id}">${em} ${esc(nm)}</button>`).join("")+`</div></div>`).join("")+
-     `<div class="pgroup"><h3>Your own</h3><div class="pchips">${ob.custom.map((c,i)=>`<button class="pc on ${c.red?"red":""}" data-cx="${i}">${esc((c.e?c.e+" ":"")+c.name)} ✕</button>`).join("")}</div>
+     `<div class="pgroup"><h3>Your own</h3><div class="pchips">${ob.custom.map((c,i)=>`<button class="pc on ${colCls(c)}" data-cx="${i}">${esc((c.e?c.e+" ":"")+c.name)} ✕</button>`).join("")}</div>
       <div class="hrow" style="margin-top:8px"><button type="button" class="emo ${ob.cem?"":"none"}" id="cem" aria-label="Emoji for your new habit: ${ob.cem||"none"}. Tap to choose">${ob.cem||"🙂"}</button><input type="text" id="cnm" maxlength="30" placeholder="Add your own…" aria-label="Habit name"><button class="btn" id="cad">Add</button></div></div>`;
     foot=`<button class="btn" id="obb">Back</button><button class="btn pri" id="obn" ${ob.picked.length+ob.custom.length?"":"disabled"}>${ob.picked.length+ob.custom.length?`Next · ${ob.picked.length+ob.custom.length} chosen`:"Pick at least one"}</button>`;
   }else if(s===2){
