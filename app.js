@@ -635,14 +635,25 @@ function weekCard(mon,todayK){
 
 // ================= month (journal spread) =================
 // shrink the month name until it fits between the arrows (long months, big text or a wide font would otherwise be cut off)
-function fitMTitle(){const t=$("mtitle");if(!t||!t.offsetParent)return;t.style.fontSize="";t.style.letterSpacing="";if(t.scrollWidth<=t.clientWidth+1)return;t.style.letterSpacing="0";let fs=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>t.clientWidth+1&&fs>10){fs-=.5;t.style.fontSize=fs+"px"}}
+// The month name sits in its own span, so we can measure the text itself. A ResizeObserver re-fits it whenever that
+// width changes, which also catches a phone font that arrives after the first paint (Android loads some lazily).
+function fitMTitle(){
+  const t=$("mtitle"),s=t&&t.firstElementChild;if(!s||!t.offsetParent)return;
+  t.style.fontSize="";t.style.letterSpacing="";
+  const avail=t.clientWidth-2,base=parseFloat(getComputedStyle(t).fontSize);
+  if(s.getBoundingClientRect().width<=avail)return;
+  t.style.letterSpacing="0";const w=s.getBoundingClientRect().width;if(w<=avail)return;
+  t.style.fontSize=Math.max(10,Math.floor(base*avail/w*10)/10)+"px";
+}
+const titleRO=window.ResizeObserver?new ResizeObserver(()=>{if(view==="month")requestAnimationFrame(fitMTitle)}):null;
+function setMTitle(txt){const t=$("mtitle");t.innerHTML=`<span class="mt">${esc(txt)}</span>`;if(titleRO){titleRO.disconnect();titleRO.observe(t);titleRO.observe(t.firstElementChild)}fitMTitle()}
 addEventListener("resize",()=>{if(view==="month")fitMTitle()});
-if(document.fonts)document.fonts.ready.then(()=>{if(view==="month")fitMTitle()});   // a web font can arrive after the first fit
+if(document.fonts){document.fonts.ready.then(()=>{if(view==="month")fitMTitle()});document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",()=>{if(view==="month")fitMTitle()})}
 function renderJournal(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),O=opts();
   const now=new Date(),isNow=now.getFullYear()===y&&now.getMonth()===m,td=now.getDate();
   const mk=`${y}-${pad(m+1)}`,hs=habitsFor(mk);
-  $("mtitle").textContent=MONTHS[m]+" "+y;fitMTitle();
+  setMTitle(MONTHS[m]+" "+y);
   $("mantra").textContent=mantraFor(mk);
   let h="";
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d)),t=isNow&&d===td?"tdy":"";
