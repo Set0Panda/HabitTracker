@@ -640,9 +640,9 @@ function weekCard(mon,todayK){
 function fitMTitle(){
   const t=$("mtitle"),s=t&&t.firstElementChild;if(!s||!t.offsetParent)return;
   t.style.fontSize="";t.style.letterSpacing="";
-  const avail=t.clientWidth-2,base=parseFloat(getComputedStyle(t).fontSize);
-  if(s.getBoundingClientRect().width<=avail)return;
-  t.style.letterSpacing="0";const w=s.getBoundingClientRect().width;if(w<=avail)return;
+  const W=()=>s.getBoundingClientRect().width,box=t.getBoundingClientRect().width,avail=box-6*box/Math.max(1,t.clientWidth),base=parseFloat(getComputedStyle(t).fontSize);   // both sides measured the same way, so zoom can't skew it
+  if(W()<=avail)return;
+  t.style.letterSpacing="0";const w=W();if(w<=avail)return;
   t.style.fontSize=Math.max(10,Math.floor(base*avail/w*10)/10)+"px";
 }
 const titleRO=window.ResizeObserver?new ResizeObserver(()=>{if(view==="month")requestAnimationFrame(fitMTitle)}):null;
@@ -755,6 +755,20 @@ function renderQuests(){
    (rests?`<br>😴 Rest days: ${rests}`:"")+
    (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(stn?`<br>👟 Avg steps: ${Math.round(stp/stn).toLocaleString()}`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"")+
    `<br><b>Quests</b> ${pc>=80?"✅":"⬜"} 80% completion · ${perfect>=7?"✅":"⬜"} 7 perfect days · ${logged>=20?"✅":"⬜"} log 20 days`;
+  setFace(last?pc:null,perfect,logged,last);
+}
+// the face beside the monthly quote reacts to how the month is going, and picks a different one of its mood each day
+const FACES=[[0,["🌱","🐣","🚀","🎬"],"Fresh start. Every tick counts from here."],[1,["😴","🫠","🥱","🐢"],"Slow going so far. One habit today turns it round."],
+ [30,["😐","🙃","🤔","💪"],"Getting there. Keep stacking days."],[55,["🙂","😊","👍","🌤️"],"Solid month so far."],[75,["😄","😎","🤩","💫"],"Great month. Keep it rolling."],
+ [90,["🔥","🏆","👑","🚀"],"On fire. This is a standout month."]];
+function setFace(pc,perfect,logged,last){
+  const f=document.querySelector(".mantra .face");if(!f)return;
+  let tier,txt;
+  if(pc==null){f.textContent="🗓️";f.title="This month hasn't started yet";f.setAttribute("aria-label",f.title);return}
+  if(!logged)tier=FACES[0];else tier=[...FACES].reverse().find(t=>t[0]>0&&pc>=t[0])||FACES[1];
+  const pick=tier[1][(new Date().getDate()+cur.getMonth())%tier[1].length];
+  f.textContent=pick;txt=`${tier[2]} (${pc}% so far${perfect?`, ${perfect} perfect day${perfect>1?"s":""}`:""})`;
+  f.title=txt;f.setAttribute("aria-label",txt);f.setAttribute("role","img");
 }
 
 // ================= sheets =================
@@ -1614,6 +1628,7 @@ $("sync").onclick=async()=>{
 $("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
 $("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
 $("planm").onclick=()=>habitsModal(`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`);
+document.querySelector(".mantra .face").onclick=e=>{const t=e.currentTarget.title;if(t)toast(t)};
 $("mantra").onblur=()=>{
   const mk=`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`,v=$("mantra").textContent.trim();
   if(v===mantraFor(mk))return; // unchanged: keep following the built-in line
