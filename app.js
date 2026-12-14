@@ -621,16 +621,19 @@ function chartSVG(kind,s){
   for(let j=0;j<nl;j++){const i=Math.round(j*(s.days-1)/(nl-1)),d=new Date(s.from);d.setDate(d.getDate()+i);
     g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${j===0?"start":j===nl-1?"end":"middle"}">${j===nl-1?"Today":shortDate(d)}</text>`}
   const unit=kind==="sleep"?"h":kind==="steps"?" steps":" "+O.unit;
-  const showAvg=s.pts.length>=5,av=movAvg(s.pts),avPath=av.map((p,j)=>(j?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
-  const tip=p=>esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+(kind==="steps"?Math.round(p.v).toLocaleString():p.v)+unit);
+  // today's steps are still counting, so today is drawn faded and left out of the average line
+  const tK=dkDate(new Date()),live=p=>kind==="steps"&&p.k===tK,ap=s.pts.filter(p=>!live(p));
+  const path=a=>a.map((p,j)=>(j&&p.i-a[j-1].i<=7?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");   // a gap of more than a week breaks the line rather than drawing straight across it
+  const showAvg=ap.length>=5,avPath=path(movAvg(ap));
+  const tip=p=>esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+(kind==="steps"?Math.round(p.v).toLocaleString():p.v)+unit+(live(p)?" so far today":"")+(kind!=="steps"&&peek(p.k)&&peek(p.k).hs&&peek(p.k).hs[kind==="sleep"?"s":"w"]?" · from watch":kind!=="steps"?" · typed":""));
   if(kind==="sleep"||kind==="steps"){
     const cw=pw/s.days,bw=Math.max(2,Math.min(16,cw*.72));
     g+=`<line class="tgt" x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}"/>`;
-    for(const p of s.pts)g+=`<rect class="${p.v>=goal?"bg":p.v>=(kind==="steps"?goal*.7:goal-1)?"bn":"br"}" x="${(X(p.i)-bw/2).toFixed(1)}" y="${Y(Math.min(p.v,hi)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,Y(lo)-Y(Math.min(p.v,hi))).toFixed(1)}" rx="${Math.min(3,bw/3).toFixed(1)}"/>`;
+    for(const p of s.pts)g+=`<rect class="${live(p)?"bt":p.v>=goal?"bg":p.v>=(kind==="steps"?goal*.7:goal-1)?"bn":"br"}" x="${(X(p.i)-bw/2).toFixed(1)}" y="${Y(Math.min(p.v,hi)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,Y(lo)-Y(Math.min(p.v,hi))).toFixed(1)}" rx="${Math.min(3,bw/3).toFixed(1)}"/>`;
     if(showAvg)g+=`<path class="avg" d="${avPath}"/>`;
     for(const p of s.pts)g+=`<rect class="hit" data-t="${tip(p)}" x="${(X(p.i)-Math.max(cw,10)/2).toFixed(1)}" y="${T}" width="${Math.max(cw,10).toFixed(1)}" height="${ph}"/>`;
   }else{
-    if(s.pts.length>1)g+=`<path class="ln" d="${s.pts.map((p,j)=>(j?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ")}"/>`;
+    if(s.pts.length>1)g+=`<path class="ln" d="${path(s.pts)}"/>`;
     if(showAvg)g+=`<path class="avg" d="${avPath}"/>`;
     for(const p of s.pts)g+=`<circle class="pt" cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${s.pts.length>60?2:3.2}"/><circle class="hit" data-t="${tip(p)}" cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="10"/>`;
   }
@@ -667,11 +670,11 @@ function trendsHTML(){
   }
   let th="";
   if(st.pts.length){   // steps only appear once the watch has synced some (they can't be typed in)
-    const v=st.pts.map(p=>p.v),g=stepGoal(),hit=v.filter(x=>x>=g).length;
+    const tK=dkDate(new Date()),done=st.pts.filter(p=>p.k!==tK),v=(done.length?done:st.pts).map(p=>p.v),g=stepGoal(),hit=v.filter(x=>x>=g).length;   // today is still counting, so it isn't in the stats
     th=`<div class="tsec"><h3 class="th">👟 Steps</h3>
       <div class="read" id="rd-t">Tap a bar to see its value</div><div class="tchart">${chartSVG("steps",st)}</div>
       <div class="tstats"><div><b>${Math.round(avg(v)).toLocaleString()}</b><span>daily average</span></div><div><b>${Math.round(hit/v.length*100)}%</b><span>days ≥ ${g.toLocaleString()}</span></div><div><b>${Math.max(...v).toLocaleString()}</b><span>best day</span></div><div><b>${Math.round(v.reduce((a,b)=>a+b,0)).toLocaleString()}</b><span>total</span></div></div>
-      <div class="key"><i class="k-bg"></i>${g.toLocaleString()}+ <i class="k-bn"></i>70%+ <i class="k-br"></i>under 70% <i class="k-av"></i>7-day average</div></div>`;
+      <div class="key"><i class="k-bg"></i>${g.toLocaleString()}+ <i class="k-bn"></i>70%+ <i class="k-br"></i>under 70% <i class="k-bt"></i>today so far <i class="k-av"></i>7-day average</div></div>`;
   }
   return `<div class="card"><h2>Trends</h2>${chips}<div class="tgrid">${wh}${sh}${th}</div></div>`;
 }
