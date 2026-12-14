@@ -163,9 +163,14 @@ const wkDays=x=>x&&x.f&&Array.isArray(x.f.d)&&x.f.d.length&&x.f.d.length<7?x.f.d
 const valOf=(e,x)=>{const v=e&&e.h&&e.h[x.id];return v===true?1:(+v>0?+v:0)};
 const hitOf=(e,x)=>valOf(e,x)>=tgtOf(x);
 const wdOf=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).getDay()};
-const dueOn=(x,k)=>{const w=wkDays(x);return !w||w.includes(wdOf(k))};
+// paused habits: S.pz[id] = [[from, to]] (to "" = until resumed). A paused day is like a day the habit isn't due:
+// never a miss, never breaks a streak, and left out of percentages.
+const dateOfK=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const pauseOf=(x,k)=>{const r=S.pz&&x&&S.pz[x.id];return Array.isArray(r)?r.find(([a,b])=>k>=a&&(!b||k<=b))||null:null};
+const dueOn=(x,k)=>{if(pauseOf(x,k))return false;const w=wkDays(x);return !w||w.includes(wdOf(k))};
 const monOf=k=>{const[y,m,d]=k.split("-").map(Number);const t=new Date(y,m-1,d);t.setDate(d-((t.getDay()+6)%7));return t};
 function weekHits(x,k){const m=monOf(k);let n=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);if(hitOf(peek(dkDate(d)),x))n++}return n}
+function weekPaused(x,k){const m=monOf(k);for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);if(pauseOf(x,dkDate(d)))return true}return false}
 // What a day is judged on: daily habits, weekday habits that are due that day, and weekly-target habits only on the
 // days you did them (a bonus, never a miss: they're judged by the week instead).
 const countedFor=k=>{const e=peek(k);return habitsForDay(k).filter(x=>dueOn(x,k)&&(!isWk(x)||hitOf(e,x)))};
@@ -185,11 +190,11 @@ function allHabits(){
 // compact form for syncing (plans + preferences travel inside the existing config row)
 function packCfg(){
   const p={};for(const k in S.plans)p[k]=S.plans[k].map(h=>{const a=[h.id,h.name,h.red|0,h.e||""];if(h.f||h.n>1)a.push(h.f||0,h.n>1?h.n:0,h.u||"");return a});
-  return{...S.mantras,_t:S._t,_o:S.opts||null,_p:p};
+  return{...S.mantras,_t:S._t,_o:S.opts||null,_p:p,_z:S.pz||{}};
 }
 function unpackCfg(row){
   const m={...row.mantras},rt=m._t||0,o=m._o,p=m._p||{};
-  delete m._t;delete m._o;delete m._p;
+  delete m._t;delete m._o;delete m._p;S.pz=isObj(m._z)?m._z:{};delete m._z;
   S.habits=row.habits;S.mantras=m;S.opts=o||S.opts;
   S.plans={};for(const k in p)S.plans[k]=p[k].map(a=>({id:a[0],name:a[1],red:(a[2]|0)%4,...(a[3]?{e:a[3]}:{}),...(isObj(a[4])?{f:a[4]}:{}),...(a[5]>1?{n:a[5]}:{}),...(a[6]?{u:a[6]}:{})}));
   S._t=rt;
@@ -253,7 +258,7 @@ function streak(id){
   const x=typeof id==="object"?id:habitById(id);
   if(isWk(x)){
     const m=monOf(dkDate(new Date()));let n=weekHits(x,dkDate(m))>=x.f.w?1:0;
-    for(let i=0;i<520;i++){m.setDate(m.getDate()-7);if(weekHits(x,dkDate(m))>=x.f.w)n++;else break}
+    for(let i=0;i<520;i++){m.setDate(m.getDate()-7);if(weekHits(x,dkDate(m))>=x.f.w)n++;else if(weekPaused(x,dkDate(m))){}else break}   // a paused week is skipped
     return n;
   }
   const d=new Date();
@@ -301,7 +306,9 @@ function toggle(k,id,step){
 function hbSub(x,k,e){
   const bits=[];
   if(isNum(x))bits.push(`${valOf(e,x)}/${tgtOf(x)}${x.u?" "+esc(x.u):""}`);
-  if(isWk(x)){const w=weekHits(x,k);bits.push(w>=x.f.w?`✓ week done (${w}/${x.f.w})`:`${w}/${x.f.w} this week`)}
+  const pz=pauseOf(x,k);
+  if(pz)bits.push("⏸ Paused"+(pz[1]?" until "+shortDate(dateOfK(pz[1])):""));
+  else if(isWk(x)){const w=weekHits(x,k);bits.push(w>=x.f.w?`✓ week done (${w}/${x.f.w})`:`${w}/${x.f.w} this week`)}
   else if(!dueOn(x,k))bits.push("Not due today · "+schedText(x));
   bits.push(streakTxt(x));
   return bits.join(" · ");
@@ -462,6 +469,9 @@ function renderHome(){
   let h=`<div class="head"><div class="txt"><h1>${esc(greet)}</h1><p>${esc(now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))}</p><p><b>${esc(msg)}</b></p></div>
    <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"😴":done+"/"+total}</div></div></div>`;
   h+=`<div class="qline">${esc(lineFor(todayK))}</div>`;
+  // in the first week of a month: last month's recap, until it's been opened or dismissed
+  const pmk=mkShift(mkOf(todayK),-1);
+  if(now.getDate()<=7&&localStorage.getItem(KEY+".recap")!==pmk&&monthStats(pmk))h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:24px">🏁</span><div style="flex:1"><b>Your ${esc(mkLabel(pmk))} recap is ready</b><br><small style="color:var(--muted)">How last month went, in one card</small></div><button class="btn pri" id="hrecap">See it</button><button class="btn" id="hrecapx" aria-label="Dismiss recap">✕</button></div>`;
   const rc=remCfg();
   if(total&&rc.on&&pastRemTime(rc)&&!loggedToday())h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:22px">🔔</span><div><b>Daily check-in</b><br><small style="color:var(--muted)">You haven't logged today yet. Tick what you've done below.</small></div></div>`;
   const yd=new Date(now);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
@@ -495,6 +505,7 @@ function renderHome(){
   if($("hlog"))$("hlog").onclick=()=>{sel=new Date();setView("today")};
   if($("hmonth"))$("hmonth").onclick=()=>{cur=new Date();cur.setDate(1);setView("month")};
   if($("hfill"))$("hfill").onclick=()=>{sel=yd;setView("today")};
+  if($("hrecap")){$("hrecap").onclick=()=>recapModal(pmk);$("hrecapx").onclick=()=>{try{localStorage.setItem(KEY+".recap",pmk)}catch(e){}renderHome()}}
   $("vHome").querySelectorAll(".hb").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id,x=hs.find(q=>q.id===id)||{id},nm=x.name||"Habit",r=b.getBoundingClientRect();
     const perfect=toggle(todayK,id);renderHUD(true);renderHome();
@@ -556,7 +567,7 @@ function renderYear(){
       // (finished weeks count in full; this week only counts what you've done so far, so it can't drag the number down)
       let n=0,dn=0;for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){const k=dkDate(d);if(k>todayK)break;
         const px=habitsForDay(k).find(q=>q.id===x.id);if(!px)continue;
-        if(isWk(px)){if((d.getDay()+6)%7===6||k===todayK){const w=weekHits(px,k);n+=Math.min(w,px.f.w);dn+=k===todayK?Math.min(w,px.f.w):px.f.w}}
+        if(isWk(px)){if(((d.getDay()+6)%7===6||k===todayK)&&!weekPaused(px,k)){const w=weekHits(px,k);n+=Math.min(w,px.f.w);dn+=k===todayK?Math.min(w,px.f.w):px.f.w}}
         else if(dueOn(px,k)){dn++;if(hitOf(peek(k),px))n++}}
       return dn?`<div class="bar ${colCls(x)}"><span class="hand bn">${esc((x.e?x.e+" ":"")+x.name)}</span><div class="t"><i style="width:${Math.round(n/dn*100)}%"></i></div><em>${Math.round(n/dn*100)}%</em></div>`:"";
     }).join("");
@@ -772,7 +783,7 @@ function renderJournal(){
     c.classList.toggle("x",hitOf(peek(k),x));renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
   $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
-  { const n=new Date();$("mnow").hidden=(n.getFullYear()===y&&n.getMonth()===m); }
+  { const n=new Date();$("mnow").hidden=(n.getFullYear()===y&&n.getMonth()===m);$("mrecap").hidden=!(y<n.getFullYear()||(y===n.getFullYear()&&m<n.getMonth()))||!monthStats(`${y}-${pad(m+1)}`); }
   drawSleep();renderQuests();alignSleep();
   // on a phone the table is its own scroll pane: start it at today, once per visit, so you don't begin at the 1st
   if(jScrolled!==mk){
@@ -1048,7 +1059,7 @@ function cleanupModal(mk,confirmId){
   if($("rmall"))$("rmall").onclick=()=>{if(confirmId!=="*"){cleanupModal(mk,"*");return}gone(new Set(old.map(([x])=>x.id)));toast(`${old.length} old habits removed`);cleanupModal(mk)};
   $("cback").onclick=()=>habitsModal(mk);
 }
-const optText=x=>schedText(x)+(isNum(x)?` · ${tgtOf(x)}${x.u?" "+x.u:""} a day`:"");
+const optText=x=>schedText(x)+(isNum(x)?` · ${tgtOf(x)}${x.u?" "+x.u:""} a day`:"")+(pauseOf(x,dkDate(new Date()))?" · ⏸ paused":"");
 // How often (every day / some weekdays / N times a week) and how much (tick, or count up to a number) for one habit.
 function habitOptsModal(mk,i){
   const x=habitsFor(mk)[i];if(!x){habitsModal(mk);return}
@@ -1067,8 +1078,25 @@ function habitOptsModal(mk,i){
    <div id="o_n" ${isNum(x)?"":"hidden"}><div class="numrow"><label>Target <input id="ntgt" class="fld" type="number" inputmode="numeric" min="2" max="999" value="${isNum(x)?tgtOf(x):8}"></label>
      <label>Unit <input id="nunit" class="fld" type="text" maxlength="12" placeholder="glasses" value="${esc(x.u||"")}"></label></div>
      <p class="note">Each tap on the habit adds one; the − button beside it takes one off. It's done once you reach the target.</p></div>
+   <h3 style="margin:16px 0 6px">Take a break</h3>
+   <div id="o_p"></div>
    <div class="rowm sp"><button class="btn" id="oback">‹ Back</button><button class="btn pri" id="odone">Save</button></div>`);
   const m=$("modal");let md=mode,pick=[...days],w=per,cnt=isNum(x);
+  // pausing applies straight away (no Save needed) and isn't tied to a month's plan
+  const drawPause=()=>{
+    const t=dkDate(new Date()),pz=pauseOf(x,t),el=$("o_p");if(!el)return;
+    if(pz){
+      el.innerHTML=`<p style="margin:0 0 8px">⏸ <b>Paused</b>${pz[1]?" until "+esc(shortDate(dateOfK(pz[1]))):" until you resume it"}. Paused days don't count as misses or break its streak.</p>
+        <div class="rowm"><button class="btn pri" id="presume">Resume now</button></div>`;
+      $("presume").onclick=()=>{resumeHabit(x.id);drawPause();toast(`${x.name} resumed`)};
+    }else{
+      el.innerHTML=`<p class="note" style="margin:0 0 8px">Away, ill or injured? Pause it: paused days don't count as misses, don't break its streak, and are left out of percentages.</p>
+        <div class="segs" style="display:grid;grid-template-columns:1fr 1fr">${[[3,"3 days"],[7,"1 week"],[14,"2 weeks"],[0,"Until I resume"]].map(([n,l])=>`<button class="btn" data-pz="${n}">${l}</button>`).join("")}</div>`;
+      el.querySelectorAll("[data-pz]").forEach(b=>b.onclick=()=>{const n=+b.dataset.pz;pauseHabit(x.id,n);drawPause();
+        toast(`${x.name} paused${n?" for "+b.textContent:""}`)});
+    }
+  };
+  drawPause();
   const show=()=>{m.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===md||(b.dataset.mode==="n"&&cnt)||(b.dataset.mode==="t"&&!cnt);b.classList.toggle("pri",on);b.setAttribute("aria-pressed",on)});
     $("o_d").hidden=md!=="d";$("o_w").hidden=md!=="w";$("o_n").hidden=!cnt;$("wnum").textContent=w};
   m.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{const v=b.dataset.mode;if(v==="t")cnt=false;else if(v==="n")cnt=true;else md=v;show()});
@@ -1086,6 +1114,103 @@ function habitOptsModal(mk,i){
     if(cnt&&!wasNum)for(const k in S.days){const e=S.days[k];if(e&&e.h&&(e.h[p.id]===1||e.h[p.id]===true)){e.h[p.id]=n;pushDay(k)}}
     normalizePlan(mk);pushConfig();render();habitsModal(mk);toast(`${p.name}: ${optText(p)}`);
   };
+}
+// pause from today for n days (0 = until resumed); resume ends the pause yesterday (or removes one that started today)
+function pauseHabit(id,n){
+  const t=new Date(),from=dkDate(t),end=new Date(t);end.setDate(t.getDate()+n-1);
+  S.pz=S.pz||{};const r=(S.pz[id]||[]).filter(([a,b])=>!(b===""||!b||b>=from));   // a new pause replaces any current or upcoming one
+  r.push([from,n?dkDate(end):""]);S.pz[id]=r;pushConfig();render();
+}
+function resumeHabit(id){
+  const from=dkDate(new Date()),y=new Date();y.setDate(y.getDate()-1);const yk=dkDate(y);
+  if(!S.pz||!S.pz[id])return;
+  S.pz[id]=S.pz[id].map(([a,b])=>(a<=from&&(!b||b>=from))?(a>=from?null:[a,yk]):[a,b]).filter(Boolean);
+  if(!S.pz[id].length)delete S.pz[id];
+  pushConfig();render();
+}
+// ================= month recap =================
+// A look back at one month: completion (vs the month before), perfect days, XP, best habit, longest streak,
+// the habit that needs work, sleep, steps and weight. Shown on Home in the first week of a month, and on past months.
+function monthStats(mk){
+  const[y,m]=mk.split("-").map(Number),n=new Date(y,m,0).getDate(),todayK=dkDate(new Date()),per={};
+  let done=0,poss=0,perf=0,logged=0,xp=0;const sl=[],st=[],ws=[];
+  for(let d=1;d<=n;d++){
+    const k=`${mk}-${pad(d)}`;if(k>todayK)break;const e=peek(k);
+    if(e&&(Object.keys(e.h||{}).length||e.s||e.w||e.m))logged++;
+    xp+=dayXP(e,k);
+    const cs=countedFor(k),c=e?cs.filter(h=>hitOf(e,h)).length:0;
+    if(!(isRest(k)&&!c)){poss+=cs.length;done+=c}
+    if(isPerfect(k))perf++;
+    if(e&&+e.s>0)sl.push(+e.s);if(e&&+e.st>0)st.push(+e.st);if(e&&+e.w>0)ws.push(+e.w);
+    for(const x of habitsForDay(k)){
+      if(isWk(x))continue;
+      const p=per[x.id]=per[x.id]||{x,n:0,dn:0,run:0,best:0};
+      if(hitOf(e,x)){p.run++;p.best=Math.max(p.best,p.run);if(dueOn(x,k)){p.dn++;p.n++}}
+      else if(dueOn(x,k)){p.dn++;if(!(e&&e.rest))p.run=0}
+    }
+  }
+  if(!poss&&!sl.length&&!st.length&&!ws.length)return null;
+  const ranked=Object.values(per).filter(p=>p.dn>=5).map(p=>({...p,pct:p.n/p.dn})).sort((a,b)=>b.pct-a.pct||b.n-a.n);
+  const top=Object.values(per).sort((a,b)=>b.best-a.best)[0];
+  const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+  return{mk,pct:poss?Math.round(done/poss*100):null,perf,logged,xp,
+    best:ranked[0]||null,worst:ranked.length>1&&ranked[ranked.length-1].pct<.6?ranked[ranked.length-1]:null,
+    streak:top&&top.best>=2?top:null,sleep:avg(sl),steps:avg(st),w0:ws[0],w1:ws[ws.length-1],wn:ws.length};
+}
+function recapRows(s,p){
+  const O=opts(),nm=x=>(x.e?x.e+" ":"")+x.name,rows=[];
+  const d=s.pct!=null&&p&&p.pct!=null?s.pct-p.pct:null;
+  if(s.pct!=null)rows.push(["Completion",s.pct+"%",d==null?"":(d>=0?"▲ ":"▼ ")+Math.abs(d)+" pts vs "+MON[+p.mk.slice(5)-1]]);
+  rows.push(["Perfect days",String(s.perf),s.logged+" days logged"]);
+  rows.push(["XP earned",s.xp.toLocaleString(),""]);
+  if(s.best)rows.push(["Best habit",nm(s.best.x),Math.round(s.best.pct*100)+"% of due days"]);
+  if(s.streak)rows.push(["Longest streak",nm(s.streak.x),"🔥 "+s.streak.best+" days in a row"]);
+  if(s.worst)rows.push(["Needs work",nm(s.worst.x),Math.round(s.worst.pct*100)+"% of due days"]);
+  if(s.sleep!=null)rows.push(["Average sleep",s.sleep.toFixed(1)+"h",""]);
+  if(s.steps!=null)rows.push(["Average steps",Math.round(s.steps).toLocaleString(),"a day"]);
+  if(s.wn>=2){const c=s.w1-s.w0;rows.push(["Weight",(c>0?"+":"")+c.toFixed(1)+" "+O.unit,s.w0.toFixed(1)+" → "+s.w1.toFixed(1)])}
+  return rows;
+}
+function recapModal(mk){
+  const s=monthStats(mk);if(!s){toast("Nothing logged that month");return}
+  const p=monthStats(mkShift(mk,-1)),rows=recapRows(s,p),title=mkLabel(mk);
+  try{localStorage.setItem(KEY+".recap",mk)}catch(e){}
+  openModal(`<h2>🏁 ${esc(title)}</h2>
+   <div class="recap">${rows.map(([l,v,sub])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>
+   <p class="note">${esc(recapLine(s))}</p>
+   <div class="rowm sp"><button class="btn" id="rimg">🖼 Save as image</button><button class="btn pri" id="rclose">Close</button></div>
+   <div id="rout"></div>`);
+  $("rclose").onclick=closeModal;
+  $("rimg").onclick=async()=>{
+    const im=await recapImage(title,rows,recapLine(s)),blob=im.blob,f=new File([blob],`habit-recap-${mk}.png`,{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:title+" recap"});return}}catch(e){if(e&&e.name==="AbortError")return}
+    // no share sheet here (desktop, or inside the Android app): show the picture with a download link; on a phone, press and hold it to save
+    const url=im.url;
+    $("rout").innerHTML=`<img src="${url}" alt="${esc(title)} recap" style="width:100%;border-radius:12px;margin-top:10px"><p class="note">Press and hold the picture to save it, <a href="${url}" download="habit-recap-${mk}.png">download it</a>, or take a screenshot.</p>`;
+  };
+}
+function recapLine(s){
+  if(s.pct==null)return"Every bit you logged counts.";
+  return s.pct>=90?"Outstanding month. Keep that rhythm going.":s.pct>=70?"Strong month. A couple of habits away from great.":s.pct>=50?"Solid base. Pick one habit to lift next month.":"Every month is a fresh page. Start small and build.";
+}
+function recapImage(title,rows,line){
+  const c=document.createElement("canvas"),W=1080,H=Math.max(1080,420+rows.length*150);c.width=W;c.height=H;
+  const g=c.getContext("2d"),dark=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);
+  const bg=dark?"#1d1b18":"#f4ecdf",ink=dark?"#f3ede4":"#2b2620",mut=dark?"#b5ab9c":"#6d6457",acc="#e67e22";
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.fillStyle=acc;g.fillRect(0,0,W,14);
+  g.fillStyle=mut;g.font="600 34px system-ui,sans-serif";g.fillText("HABIT TRACKER · MONTH RECAP",72,110);
+  g.fillStyle=ink;g.font="800 76px system-ui,sans-serif";g.fillText(title,72,200);
+  let y=300;
+  for(const [l,v,sub] of rows){
+    g.fillStyle=mut;g.font="500 34px system-ui,sans-serif";g.fillText(l,72,y);
+    g.fillStyle=ink;g.font="700 52px system-ui,sans-serif";const lim=sub?20:28,vv=v.length>lim?v.slice(0,lim-1)+"…":v;g.fillText(vv,72,y+60);
+    if(sub){g.fillStyle=mut;g.font="400 32px system-ui,sans-serif";g.textAlign="right";g.fillText(sub,W-72,y+56);g.textAlign="left"}
+    g.strokeStyle=dark?"#3a352f":"#ddd1bf";g.lineWidth=2;g.beginPath();g.moveTo(72,y+95);g.lineTo(W-72,y+95);g.stroke();
+    y+=150;
+  }
+  g.fillStyle=mut;g.font="italic 34px system-ui,sans-serif";g.fillText(line,72,H-60);
+  return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL("image/png")}),"image/png"));   // data: URL for the preview (the page only allows data: images)
 }
 // ================= emoji picker =================
 // A web page can't open the phone's emoji keyboard, so the emoji boxes open this grid instead of a text keyboard.
@@ -2041,6 +2166,7 @@ $("mantra").onblur=()=>{
 $("mtitle").title="Back to this month";$("mtitle").style.cursor="pointer";
 $("mtitle").onclick=()=>{cur=new Date();cur.setDate(1);render()};
 $("mnow").onclick=()=>{cur=new Date();cur.setDate(1);render()};
+$("mrecap").onclick=()=>recapModal(`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl)toast("A new version is ready","Reload",()=>location.reload(),12000)});
