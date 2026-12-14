@@ -13,5 +13,7 @@ done
 for t in STEPS SLEEP WEIGHT; do
   lines="$lines    <uses-permission android:name=\"android.permission.health.WRITE_$t\" tools:node=\"remove\" />\n"
 done
+# read data older than 30 days (the "full history" import); Health Connect asks the user for this separately
+lines="$lines    <uses-permission android:name=\"android.permission.health.READ_HEALTH_DATA_HISTORY\" />\n"
 sed -i "s#</manifest>#${lines}</manifest>#" "$M"
 echo "Stripped extra health permissions"; grep -c 'tools:node="remove"' "$M"

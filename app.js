@@ -1537,7 +1537,7 @@ const SH_KEY=KEY+".shs";
 const shOn=()=>localStorage.getItem(SH_KEY)==="1";
 // { "2026-12-11": 84, ... }: the score of each morning's main sleep (naps and unscored sessions are ignored)
 async function readSamsungScores(days){
-  const r=await shealth().readSleep({days:Math.min(60,days+1)}),main={};
+  const r=await shealth().readSleep({days:Math.min(3650,days+1)}),main={};
   for(const s of r.sessions||[]){
     if(!(s.minutes>=30))continue;
     if(!main[s.day]||s.minutes>main[s.day].minutes)main[s.day]=s;
@@ -1546,9 +1546,9 @@ async function readSamsungScores(days){
   for(const k in main)if(main[k].score>0)out[k]=Math.round(main[k].score);
   return out;
 }
-async function readHealth(days,types){
-  const H=health(),start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(days-1));
-  const end=new Date().toISOString(),out={steps:{},sleep:{},weight:{},score:{},scoreReal:{},errors:[]};
+async function readHealth(days,types,until,noSamsung){   // until: read the days ending then (default now)
+  const H=health(),endD=until?new Date(until):new Date(),start=new Date(endD);start.setHours(0,0,0,0);start.setDate(start.getDate()-(days-1));
+  const end=endD.toISOString(),out={steps:{},sleep:{},weight:{},score:{},scoreReal:{},errors:[]};
   if(types.includes("steps"))try{
     const r=await H.queryAggregated({dataType:"steps",startDate:start.toISOString(),endDate:end,bucket:"day",aggregation:"sum"});
     for(const b of r.samples||[]){const k=dkDate(new Date(b.startDate));out.steps[k]=(out.steps[k]||0)+Math.round(b.value)}
@@ -1560,7 +1560,7 @@ async function readHealth(days,types){
     for(const k in hrs)if(k>=from)out.sleep[k]=hrs[k];
     for(const k in sc)if(k>=from)out.score[k]=sc[k];
   }catch(e){out.errors.push("sleep: "+(e&&e.message||e))}
-  if(shOn())try{                                  // Samsung's real score replaces the estimate for the same night
+  if(shOn()&&!noSamsung)try{                                  // Samsung's real score replaces the estimate for the same night
     const real=await readSamsungScores(days),from=dkDate(start);
     for(const k in real)if(k>=from){out.score[k]=real[k];out.scoreReal[k]=1}
   }catch(e){out.errors.push("Samsung sleep score: "+(e&&e.message||e))}
@@ -1569,6 +1569,44 @@ async function readHealth(days,types){
     for(const s of r.samples||[])out.weight[dkDate(new Date(s.startDate))]=s.value; // ascending, so the last one of a day wins
   }catch(e){out.errors.push("weight: "+(e&&e.message||e))}
   return out;
+}
+// ---- full history import ----
+// Health Connect only lets apps read the 30 days before access was first granted, unless the user also allows
+// "access past data" (READ_HEALTH_DATA_HISTORY). With that, read backwards in 60-day chunks until 8 empty months
+// in a row (or 2020, the database's earliest date). Only empty boxes are filled: nothing you typed is changed.
+async function importHistory(onProgress){
+  if(!isNativeApp())return{msg:"Importing history needs the Android app."};
+  if(watchSync.busy)return{msg:"A sync is already running. Try again in a moment."};
+  watchSync.busy=true;
+  try{
+    const H=health(),want=["steps","sleep","weight"];
+    const st=await H.requestAuthorization({read:want,write:[],requestHistoryAccess:true});
+    const types=want.filter(t=>(st.readAuthorized||[]).includes(t));
+    if(!types.length)return{msg:"No access was granted. Allow steps, sleep and weight, then try again."};
+    if(st.historyAccessAvailable===false)return{msg:"Health Connect on this phone is too old to share data older than 30 days. Update Health Connect (Play Store → Health Connect, or a system update), then try again."};
+    if(st.historyAccessAuthorized===false)return{msg:"Access to past data wasn't allowed. Tap Import again and allow it, or switch it on in Health Connect settings → App permissions → Habit Tracker."};
+    if(st.historyAccessAuthorized!==true)return{msg:"This version of the Android app can't ask for past data yet. Install the latest app from the download page, then try again."};
+    const floor=new Date(2020,0,1),tot={steps:0,sleep:0,weight:0,score:0,ticks:0},errs=new Set();
+    let until=new Date(),empty=0,oldest=null,chunks=0;
+    while(until>floor&&empty<4&&chunks<40){
+      const start=new Date(until);start.setDate(start.getDate()-60);
+      const days=Math.max(1,Math.round((until-Math.max(start,floor))/864e5));
+      const d=await readHealth(days,types,until,true);
+      d.errors.forEach(e=>errs.add(e));
+      const found=Object.keys(d.steps).length+Object.keys(d.sleep).length+Object.keys(d.weight).length;
+      if(found){empty=0;const ks=[...Object.keys(d.steps),...Object.keys(d.sleep),...Object.keys(d.weight)].sort();if(!oldest||ks[0]<oldest)oldest=ks[0]}else empty++;
+      const r=mergeHealth(d);for(const k in tot)tot[k]+=r[k]||0;
+      chunks++;until=start;onProgress&&onProgress(start,tot);
+      await new Promise(res=>setTimeout(res,50));       // let the screen update between chunks
+    }
+    if(shOn())try{                                      // Samsung's real scores, for as far back as there is sleep data
+      const span=oldest?Math.ceil((Date.now()-new Date(oldest))/864e5)+2:60,real=await readSamsungScores(span);
+      const r=mergeHealth({steps:{},sleep:{},weight:{},score:real,scoreReal:Object.fromEntries(Object.keys(real).map(k=>[k,1]))});tot.scoreReal=(tot.scoreReal||0)+(r.scoreReal||0);
+    }catch(e){errs.add("Samsung sleep score: "+(e&&e.message||e))}
+    renderHUD(true);
+    return{ok:true,history:true,...tot,oldest,errors:[...errs]};
+  }catch(e){return{msg:"Import failed: "+(e&&e.message||e)}}
+  finally{watchSync.busy=false}
 }
 async function watchSync(manual,forceSpan){
   if(!isNativeApp()||watchSync.busy)return null;
@@ -1607,6 +1645,7 @@ function watchSummary(r){
   if(r.score)bits.push(`${r.score} sleep score${r.score===1?"":"s"} (estimated)`);
   if(r.weight)bits.push(`${r.weight} weigh-in${r.weight===1?"":"s"}`);
   if(r.ticks)bits.push(`${r.ticks} habit${r.ticks===1?"":"s"} ticked`);
+  if(r.history)return(bits.length?`<p><b>History imported</b>${r.oldest?" (data found back to "+esc(new Date(r.oldest+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))+")":""}: ${esc(bits.join(", "))}.</p>`:`<p><b>Nothing older to add.</b> Either the days were already filled or Health Connect has no older data from Samsung Health.</p>`)+(r.errors&&r.errors.length?`<p class="err" style="display:block">${esc(r.errors.join(" · "))}</p>`:"");
   let t=bits.length?`<p><b>Updated:</b> ${esc(bits.join(", "))}.</p>`:`<p><b>Up to date.</b> Found steps on ${r.found.steps} day${r.found.steps===1?"":"s"}, sleep on ${r.found.sleep}, weight on ${r.found.weight}; nothing new to add.</p>`;
   if(r.skipped&&r.skipped.length)t+=`<p>Not allowed yet: ${esc(r.skipped.join(", "))}.</p>`;
   if(r.errors&&r.errors.length)t+=`<p class="err" style="display:block">${esc(r.errors.join(" · "))}</p>`;
@@ -1637,6 +1676,9 @@ function watchModal(res){
    <p class="note">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
    <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
    <p class="note">If nothing shows up: open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then sync again.</p>
+   <h3 style="margin:14px 0 4px">Older data</h3>
+   <p class="note" style="margin-top:0">Normal syncs only reach back about a month. Import everything your watch has (back to 2020) into empty days. Android will ask you to allow access to past data. Nothing you typed is changed.</p>
+   <div class="rowm"><button class="btn" id="whist">⏳ Import full history</button></div>
    <div class="rowm"><button class="btn" id="wclose">Close</button></div>`);
   $("wclose").onclick=closeModal;
   $("wset").onclick=()=>{try{health().openHealthConnectSettings()}catch(e){}};
@@ -1657,6 +1699,9 @@ function watchModal(res){
     }
   };
   $("wsync").onclick=async()=>{$("wsync").disabled=true;$("wsync").textContent="Syncing…";const r=await watchSync(true);watchModal(r);if(r&&r.ok)render()};
+  $("whist").onclick=async()=>{const b=$("whist");b.disabled=true;b.textContent="Starting…";
+    const r=await importHistory((d,t)=>{b.textContent=`Reading… back to ${d.toLocaleDateString(undefined,{month:"short",year:"numeric"})} (${t.steps+t.sleep+t.weight} filled)`});
+    watchModal(r);if(r&&r.ok)render()};
 }
 function autoWatch(){
   if(!isNativeApp()||!localStorage.getItem(HS_KEY))return;

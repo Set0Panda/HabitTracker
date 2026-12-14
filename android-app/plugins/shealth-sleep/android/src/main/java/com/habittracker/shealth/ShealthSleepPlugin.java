@@ -102,7 +102,7 @@ public class ShealthSleepPlugin extends Plugin {
     public void readSleep(final PluginCall call) {
         int days = 14;
         Integer d = call.getInt("days");
-        if (d != null && d > 0) days = Math.min(d, 60);
+        if (d != null && d > 0) days = Math.min(d, 3650);   // full history import asks for years
         LocalDateTime from = LocalDate.now().minusDays(days).atStartOfDay();
         LocalDateTime to = LocalDateTime.now().plusDays(1);
         readPage(call, from, to, null, new JSArray(), 0);
@@ -134,7 +134,7 @@ public class ShealthSleepPlugin extends Plugin {
                             out.put(o);
                         }
                         String next = resp.getPageToken();
-                        if (next != null && !next.isEmpty() && page < 10 && !list.isEmpty()) {
+                        if (next != null && !next.isEmpty() && page < 60 && !list.isEmpty()) {
                             readPage(call, from, to, next, out, page + 1);
                         } else {
                             JSObject r = new JSObject();
