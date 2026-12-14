@@ -675,7 +675,7 @@ function chartSVG(kind,s){
   // date labels: as many as fit (about one per 90px), first and last always shown
   const wk=s.days<=8,nl=Math.max(2,Math.min(s.days,Math.floor(pw/(wk?40:90))+1));
   for(let j=0;j<nl;j++){const i=Math.round(j*(s.days-1)/(nl-1)),d=new Date(s.from);d.setDate(d.getDate()+i);
-    g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${j===0?"start":j===nl-1?"end":"middle"}">${j===nl-1?"Today":wk?d.toLocaleDateString(LOC,{weekday:"short"}):shortDate(d)}</text>`}
+    g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${bar&&wk?"middle":j===0?"start":j===nl-1?"end":"middle"}">${j===nl-1?"Today":wk?d.toLocaleDateString(LOC,{weekday:"short"}):shortDate(d)}</text>`}
   const unit=kind==="sleep"?"h":kind==="steps"?" steps":" "+O.unit;
   // today's steps are still counting, so today is drawn faded and left out of the average line
   const tK=dkDate(new Date()),live=p=>kind==="steps"&&p.k===tK,ap=s.pts.filter(p=>!live(p));
