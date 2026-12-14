@@ -4,7 +4,6 @@
 // Your own words (habit names, notes, the month's mantra) are never translated.
 // Strings with {0} {1} … are patterns: "{0} days ago" also matches "3 days ago".
 const LANGS={en:"English",bg:"Български",cs:"Čeština",da:"Dansk",de:"Deutsch",el:"Ελληνικά",es:"Español",et:"Eesti",fi:"Suomi",fr:"Français",ga:"Gaeilge",hr:"Hrvatski",hu:"Magyar",it:"Italiano",ka:"ქართული",lt:"Lietuvių",lv:"Latviešu",mt:"Malti",nl:"Nederlands",pl:"Polski",pt:"Português",ro:"Română",ru:"Русский",sk:"Slovenčina",sl:"Slovenščina",sv:"Svenska",uk:"Українська"};
-for(const k in LANGS)if(!"en es fr de pt uk ru ka it nl pl cs sk sl hr sv da fi et lv lt".split(" ").includes(k))delete LANGS[k];   // languages still being written stay hidden
 const LANG_KEY="habitjournal.v3.lang";
 function langPref(){try{return localStorage.getItem(LANG_KEY)||"auto"}catch(e){return "auto"}}
 function deviceLang(){

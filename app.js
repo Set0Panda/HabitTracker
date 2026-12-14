@@ -1676,7 +1676,7 @@ function health(){
 const bridgeInfo=()=>{try{const C=window.Capacitor||{};return "bridge: "+Object.keys(C).slice(0,12).join(",")+(C.Plugins?" | plugins: "+Object.keys(C.Plugins).join(","):"")}catch(e){return ""}};
 // "10,000 steps" -> 10000, "12k steps" -> 12000, "Walk 15K+ Steps" -> 15000 (so renaming the habit changes the goal)
 function stepsTarget(h){
-  const m=/(\d[\d,.\u00a0\u202f ]*)\s*(k)?\s*\+?\s*(?:daily\s+)?(?:steps|pasos|pas|schritte|passos)\b/i.exec(h.name||"");   // in any of the app's languages
+  const m=/(\d[\d,.\u00a0\u202f ]*)\s*(k)?\s*\+?\s*(?:daily\s+|de\s+)?(?:steps?|pasos|pas|passos|passi|pass|pași|paşi|schritte|stappen|steg|skridt|krok\p{L}*|korak\p{L}*|koraci|крок\p{L}*|шаг\p{L}*|крачк\p{L}*|ნაბიჯ\p{L}*|askel\p{L}*|samm\p{L}*|soļ\p{L}*|žingsn\p{L}*|βήμα\p{L}*|lépés\p{L}*|céim\p{L}*)(?!\p{L})/iu.exec(h.name||"");   // "steps" in any of the app's languages
   if(!m)return h.id==="steps"?10000:0;
   let n=parseFloat(m[1].replace(/[\s\u00a0\u202f]/g,"").replace(/[.,](?=\d{3}(\D|$))/g,"").replace(",","."));if(m[2])n*=1000;   // 10,000 · 10.000 · 10 000 · 12.5k
   return n>=100?n:0;
