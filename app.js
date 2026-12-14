@@ -1792,7 +1792,7 @@ function watchModal(res){
   if(nd.last&&!res)res={msg:`The app closed while it was running “${nd.last.calls.join(", ")}”. That step is skipped from now on, so the rest keeps working. Send a screenshot of this to get it fixed.`};
   if(crashed&&!res)res={msg:"The app closed while reading Samsung Health, so reading it directly has been switched off. Watch data still comes from Health Connect. The details below help fix it."};
   const last=+localStorage.getItem(HS_KEY)||0;
-  openModal(`<h2>⌚ Watch sync</h2><p>Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app. Anything you type yourself is never overwritten, and a habit with a step count in its name (like “15K steps”) ticks itself when you reach it.</p>
+  openModal(`<h2>⌚ Watch sync</h2><p>${shOn()?"Reads <b>steps, sleep and weight</b> straight from Samsung Health, with Health Connect filling in anything Samsung doesn't share.":"Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app."} Anything you type yourself is never overwritten, and a habit with a step count in its name (like “15K steps”) ticks itself when you reach it.</p>
    ${watchSummary(res)}
    ${crashed?`<p class="note" id="shcr" style="user-select:text;word-break:break-word">Looking for the error…</p><div class="rowm"><button class="btn" id="nretry">Try those steps again</button></div>`:""}
    <p class="note" style="margin-bottom:6px">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
@@ -1800,7 +1800,7 @@ function watchModal(res){
    <details class="note"><summary>Nothing showing up?</summary><p style="margin:6px 0 0">Open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then tap Sync now.</p></details>
    <h3 style="margin:16px 0 4px">Background sync</h3>
    <div class="optrow"><span>Sync in the background (about hourly)</span><button class="tg ${bgOn()?"on":""}" id="bgtg" role="switch" aria-checked="${bgOn()}" aria-label="Sync watch data in the background"></button></div>
-   <p class="note" id="bgst" style="margin-top:2px">${bgOn()?"Checking…":"Keeps steps, sleep and weight up to date while the app is closed, so your computer shows them too. Needs you to be signed in."}</p>
+   <p class="note" id="bgst" style="margin-top:2px">${bgOn()?"Checking…":"Keeps steps, sleep and weight up to date while the app is closed, so your computer shows them too. Needs you to be signed in."}${shOn()?" In the background it reads Health Connect; Samsung Health's own numbers replace them next time you open the app.":""}</p>
    <h3 style="margin:16px 0 4px">Samsung Health (recommended)</h3>
    <p class="note" style="margin-top:0">Reads straight from Samsung Health: the same <b>steps, sleep and weight</b> the Samsung Health app shows, your <b>whole history</b>, and Samsung's <b>real sleep score</b>. Without it, numbers come from Health Connect, which only has data from when you connected it and can differ from Samsung's, and the sleep score is an estimate.</p>
    <div class="optrow"><span>Read straight from Samsung Health</span><button class="tg ${shOn()?"on":""}" id="shtg" role="switch" aria-checked="${shOn()}" aria-label="Read steps, sleep and weight straight from Samsung Health"></button></div>
@@ -1822,7 +1822,7 @@ function watchModal(res){
   if(crashed&&$("nretry"))$("nretry").onclick=()=>{nativeRetry();try{localStorage.removeItem(SHC_KEY)}catch(e){}closeModal();toast("Skipped steps will run again")};
   if(crashed)shealth().lastCrash().then(c=>{const el=$("shcr");if(el)el.textContent=c&&c.crash?"Error: "+c.crash:"No error was recorded (this happens if you closed the app yourself during a sync)."}).catch(()=>{const el=$("shcr");if(el)el.textContent=""});
   $("wset").onclick=()=>{try{health().openHealthConnectSettings()}catch(e){}};
-  if(bgOn())bgs().status().then(st=>{const el=$("bgst");if(el)el.textContent=bgStatusLine(st)||"Background sync is on."}).catch(()=>{});
+  if(bgOn())bgs().status().then(st=>{const el=$("bgst");if(el)el.textContent=(bgStatusLine(st)||"Background sync is on.")+(shOn()?" In the background it reads Health Connect; Samsung Health's own numbers replace them next time you open the app.":"")}).catch(()=>{});
   $("bgtg").onclick=async()=>{const b=$("bgtg");b.disabled=true;
     if(bgOn()){await bgDisable();watchModal({msgOk:"Background sync is off. Watch data still syncs when you open the app."});return}
     $("bgst").textContent="Starting… allow access to data in the background if Health Connect asks.";
@@ -1847,7 +1847,8 @@ function watchModal(res){
   if(shOn())samsungKinds().then(k=>{const el=$("shst");if(!el)return;
     if(!k){el.textContent="Reading Samsung's sleep score. Install the latest Android app to read steps and weight from Samsung Health too.";return}
     const names={steps:"steps",sleep:"sleep",weight:"weight"},on=Object.keys(names).filter(n=>k[n]),off=Object.keys(names).filter(n=>!k[n]);
-    el.innerHTML=off.length?`Reading ${on.length?on.join(", "):"nothing yet"} from Samsung Health. <button class="chip lnk" id="shall">Allow ${off.join(" and ")} too</button>`:"Reading steps, sleep and weight from Samsung Health.";
+    const list=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a.join("");
+    el.innerHTML=off.length?`Reading ${on.length?list(on):"nothing yet"} from Samsung Health. <button class="chip lnk" id="shall">Allow ${list(off)} too</button>`:"Reading steps, sleep and weight from Samsung Health.";
     const b=$("shall");if(b)b.onclick=async()=>{b.disabled=true;const r=await askSamsungAll();const x=r&&(r.steps||r.weight||r.sleep)?await watchSync(true,30):null;watchModal(x||res);if(x&&x.ok)render()};
   });
   $("wsync").onclick=async()=>{$("wsync").disabled=true;$("wsync").textContent="Syncing…";const r=await watchSync(true);watchModal(r);if(r&&r.ok)render()};
