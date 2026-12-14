@@ -198,6 +198,7 @@ function unpackCfg(row){
   S.habits=row.habits;S.mantras=m;S.opts=o||S.opts;
   S.plans={};for(const k in p)S.plans[k]=p[k].map(a=>({id:a[0],name:a[1],red:(a[2]|0)%4,...(a[3]?{e:a[3]}:{}),...(isObj(a[4])?{f:a[4]}:{}),...(a[5]>1?{n:a[5]}:{}),...(a[6]?{u:a[6]}:{})}));
   S._t=rt;
+  applyUi();
 }
 
 // ================= theme =================
@@ -218,7 +219,18 @@ const FONTS={
 const SIZES=[["Small",.9],["Normal",1],["Large",1.15],["Extra large",1.3]];
 const UI_DEFAULT='system-ui,-apple-system,"Segoe UI",sans-serif';
 function look(){try{return{f:"hand",all:0,s:1,...JSON.parse(localStorage.getItem(KEY+".look")||"{}")}}catch(e){return{f:"hand",all:0,s:1}}}
-function saveLook(L){try{localStorage.setItem(KEY+".look",JSON.stringify(L))}catch(e){}applyLook()}
+function saveLook(L,quiet){try{localStorage.setItem(KEY+".look",JSON.stringify(L))}catch(e){}applyLook();if(!quiet)setUi("lk",L)}
+// look, theme and reminder time travel with your account (S.opts.ui) so phone and computer match.
+// Reminders stay on or off per device, since each device has its own notification permission.
+function setUi(k,v){S.opts=S.opts||{};S.opts.ui={...(S.opts.ui||{}),[k]:v};pushConfig()}
+function applyUi(){
+  const u=S.opts&&S.opts.ui;if(!u)return;
+  try{
+    if(u.lk&&JSON.stringify(u.lk)!==JSON.stringify(look()))saveLook(u.lk,true);
+    if(u.th&&u.th!==(localStorage.getItem(KEY+".theme")||"auto")){localStorage.setItem(KEY+".theme",u.th);applyTheme()}
+    if(u.rt&&typeof remCfg==="function"){const r=remCfg();if(r.t!==u.rt){r.t=u.rt;localStorage.setItem(KEY+".rem",JSON.stringify(r));if(r.on)scheduleReminders()}}
+  }catch(e){}
+}
 function applyLook(){
   const L=look(),r=document.documentElement.style,f=(FONTS[L.f]||FONTS.hand)[1];
   r.setProperty("--hand",f);r.setProperty("--ui",L.all?f:UI_DEFAULT);r.setProperty("--fs",String(L.s||1));
@@ -943,7 +955,7 @@ function moreModal(){
   $("mw").onclick=()=>watchModal();
   $("ml").onclick=()=>lookModal();
   $("mr").onclick=()=>reminderModal();
-  $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();moreModal()};
+  $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();setUi("th",n);moreModal()};
 }
 function lookModal(){
   const L=look();
@@ -971,7 +983,7 @@ function prefsModal(){
    <p style="margin-top:14px"><b>Track</b></p>${row("w","Weight")}${row("s","Sleep hours")}${row("sc","Sleep score")}${row("m","Memorable moment")}
    <p>Turning something off only hides it. Everything you've logged is kept.</p>
    <div class="rowm"><button class="btn pri" id="pdone">Done</button></div>`);
-  const save=()=>{S.opts=O;pushConfigOnly();prefsModal()};
+  const save=()=>{S.opts={...O,ui:(S.opts&&S.opts.ui)||undefined};pushConfigOnly();prefsModal()};
   $("modal").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{
     const nu=b.dataset.u;if(nu===O.unit)return;
     const n=Object.values(S.days).filter(e=>e&&e.w!==""&&e.w!=null&&isFinite(+e.w)).length;
@@ -982,7 +994,7 @@ function prefsModal(){
      <div class="rowm"><button class="btn" id="ucn">Cancel</button></div>`);
     const f=nu==="lb"?2.20462:1/2.20462,fin=conv=>{
       if(conv)for(const k in S.days){const e=S.days[k];if(e&&e.w!==""&&e.w!=null&&isFinite(+e.w)){e.w=(+e.w*f).toFixed(1);pushDay(k)}}
-      O.unit=nu;S.opts=O;pushConfigOnly();prefsModal();toast(conv?"Weights converted":"Unit changed")};
+      O.unit=nu;S.opts={...O,ui:(S.opts&&S.opts.ui)||undefined};pushConfigOnly();prefsModal();toast(conv?"Weights converted":"Unit changed")};
     $("ucv").onclick=()=>fin(true);$("ukp").onclick=()=>fin(false);$("ucn").onclick=()=>prefsModal();
   });
   $("modal").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{O.f[b.dataset.f]=O.f[b.dataset.f]?0:1;save()});
@@ -1555,7 +1567,7 @@ function finishOb(createAccount){
   // keep the order the person chose
   hs.sort((a,b)=>ob.picked.indexOf(a.id)-ob.picked.indexOf(b.id));
   for(const c of ob.custom)hs.push({id:c.id,name:c.name,red:0,...(c.e?{e:c.e}:{})});
-  S.habits=hs;S.plans={};S.opts=ob.opts;
+  S.habits=hs;S.plans={};S.opts={...ob.opts,ui:(S.opts&&S.opts.ui)||undefined};
   try{localStorage.setItem(KEY+".ob","1")}catch(e){}
   pushConfig();
   hideOb();setView("home");
@@ -2104,7 +2116,7 @@ function reminderModal(msg){
     reminderModal(x.on?(nat?"On. You'll be reminded at "+x.t+" each day you haven't logged yet.":"On. You'll see a reminder on Today after "+x.t+"."):"Off.");
     render();
   };
-  $("rtime").onchange=()=>{const x=remCfg();if(/^\d\d:\d\d$/.test($("rtime").value)){x.t=$("rtime").value;saveRem(x);scheduleReminders();toast("Reminder time set to "+x.t);render()}};
+  $("rtime").onchange=()=>{const x=remCfg();if(/^\d\d:\d\d$/.test($("rtime").value)){x.t=$("rtime").value;saveRem(x);setUi("rt",x.t);scheduleReminders();toast("Reminder time set to "+x.t);render()}};
   if(nat&&$("rtest"))$("rtest").onclick=async()=>{
     try{
       const N=notif();let p=await N.checkPermissions();
