@@ -1444,6 +1444,34 @@ function finishOb(createAccount){
 const APK_URL="https://github.com/Set0Panda/HabitTracker/releases/download/android-latest/HabitTracker.apk";
 const HS_KEY=KEY+".watch";
 const isNativeApp=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
+// ---- native crash guard (Android app) ----
+// Every call into the phone's native code is noted before it starts and cleared when it answers. If the app closes
+// mid-call (a crash in native code), the note is still there at the next start: that call is then skipped from now on,
+// so the app keeps working, and Watch sync says which call it was (and shows the crash text, if one was recorded).
+const NC_KEY=KEY+".ncall",ND_KEY=KEY+".ndead",NL_KEY=KEY+".nlast";
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+(function nativeDeathCheck(){
+  const inflight=jget(NC_KEY,[]);if(!inflight.length)return;
+  const dead=new Set(jget(ND_KEY,[]));inflight.forEach(l=>dead.add(l));
+  jset(ND_KEY,[...dead]);jset(NL_KEY,{calls:inflight,at:Date.now()});try{localStorage.removeItem(NC_KEY)}catch(e){}
+})();
+function guardPlugin(name,p){
+  return new Proxy(p,{get:(t,m)=>{
+    if(m==="then")return undefined;
+    const f=t[m];if(typeof f!=="function")return f;
+    return (...a)=>{
+      const lab=name+"."+String(m);
+      if(jget(ND_KEY,[]).includes(lab))return Promise.reject(new Error("skipped: "+lab+" closed the app last time"));
+      const fl=jget(NC_KEY,[]);fl.push(lab);jset(NC_KEY,fl);
+      const done=()=>{const x=jget(NC_KEY,[]),i=x.indexOf(lab);if(i>=0){x.splice(i,1);jset(NC_KEY,x)}};
+      let r;try{r=f.apply(t,a)}catch(e){done();throw e}
+      return Promise.resolve(r).finally(done);
+    };
+  }});
+}
+const nativeDeaths=()=>({dead:jget(ND_KEY,[]),last:jget(NL_KEY,null)});
+function nativeRetry(){try{localStorage.removeItem(ND_KEY);localStorage.removeItem(NL_KEY)}catch(e){}}
 let _health=null;
 // When the Android shell opens a hosted website it gives the page only a small native bridge (no registerPlugin),
 // so try the ways of reaching the plugin from most to least complete.
@@ -1451,10 +1479,10 @@ function health(){
   if(_health)return _health;
   const C=window.Capacitor;
   if(!C)throw new Error("native bridge not found");
-  if(C.Plugins&&C.Plugins.Health)return _health=C.Plugins.Health;
+  if(C.Plugins&&C.Plugins.Health)return _health=guardPlugin("Health",C.Plugins.Health);
   if(typeof C.nativePromise==="function")
-    return _health=new Proxy({},{get:(_,m)=>opts=>C.nativePromise("Health",String(m),opts||{})});
-  if(typeof C.registerPlugin==="function")return _health=C.registerPlugin("Health");
+    return _health=guardPlugin("Health",new Proxy({},{get:(_,m)=>opts=>C.nativePromise("Health",String(m),opts||{})}));
+  if(typeof C.registerPlugin==="function")return _health=guardPlugin("Health",C.registerPlugin("Health"));
   throw new Error("native bridge has no way to call plugins");
 }
 const bridgeInfo=()=>{try{const C=window.Capacitor||{};return "bridge: "+Object.keys(C).slice(0,12).join(",")+(C.Plugins?" | plugins: "+Object.keys(C.Plugins).join(","):"")}catch(e){return ""}};
@@ -1549,9 +1577,9 @@ let _sh=null;
 function shealth(){
   if(_sh)return _sh;
   const C=window.Capacitor;if(!C)throw new Error("native bridge not found");
-  if(C.Plugins&&C.Plugins.ShealthSleep)return _sh=C.Plugins.ShealthSleep;
-  if(typeof C.nativePromise==="function")return _sh=new Proxy({},{get:(_,m)=>o=>C.nativePromise("ShealthSleep",String(m),o||{})});
-  if(typeof C.registerPlugin==="function")return _sh=C.registerPlugin("ShealthSleep");
+  if(C.Plugins&&C.Plugins.ShealthSleep)return _sh=guardPlugin("ShealthSleep",C.Plugins.ShealthSleep);
+  if(typeof C.nativePromise==="function")return _sh=guardPlugin("ShealthSleep",new Proxy({},{get:(_,m)=>o=>C.nativePromise("ShealthSleep",String(m),o||{})}));
+  if(typeof C.registerPlugin==="function")return _sh=guardPlugin("ShealthSleep",C.registerPlugin("ShealthSleep"));
   throw new Error("native bridge has no way to call plugins");
 }
 const SH_KEY=KEY+".shs";
@@ -1760,12 +1788,13 @@ function watchModal(res){
     $("wclose").onclick=closeModal;return;
   }
   shCrashCheck();
-  const crashed=!!localStorage.getItem(SHC_KEY);
+  const nd=nativeDeaths(),crashed=!!localStorage.getItem(SHC_KEY)||!!nd.last;
+  if(nd.last&&!res)res={msg:`The app closed while it was running “${nd.last.calls.join(", ")}”. That step is skipped from now on, so the rest keeps working. Send a screenshot of this to get it fixed.`};
   if(crashed&&!res)res={msg:"The app closed while reading Samsung Health, so reading it directly has been switched off. Watch data still comes from Health Connect. The details below help fix it."};
   const last=+localStorage.getItem(HS_KEY)||0;
   openModal(`<h2>⌚ Watch sync</h2><p>Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app. Anything you type yourself is never overwritten, and a habit with a step count in its name (like “15K steps”) ticks itself when you reach it.</p>
    ${watchSummary(res)}
-   ${crashed?`<p class="note" id="shcr" style="user-select:text;word-break:break-word">Looking for the error…</p>`:""}
+   ${crashed?`<p class="note" id="shcr" style="user-select:text;word-break:break-word">Looking for the error…</p><div class="rowm"><button class="btn" id="nretry">Try those steps again</button></div>`:""}
    <p class="note" style="margin-bottom:6px">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
    <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
    <details class="note"><summary>Nothing showing up?</summary><p style="margin:6px 0 0">Open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then tap Sync now.</p></details>
@@ -1790,6 +1819,7 @@ function watchModal(res){
    <div class="rowm"><button class="btn" id="whist">⏳ Import full history</button></div>
    <div class="rowm"><button class="btn" id="wclose">Close</button></div>`);
   $("wclose").onclick=closeModal;
+  if(crashed&&$("nretry"))$("nretry").onclick=()=>{nativeRetry();try{localStorage.removeItem(SHC_KEY)}catch(e){}closeModal();toast("Skipped steps will run again")};
   if(crashed)shealth().lastCrash().then(c=>{const el=$("shcr");if(el)el.textContent=c&&c.crash?"Error: "+c.crash:"No error was recorded (this happens if you closed the app yourself during a sync)."}).catch(()=>{const el=$("shcr");if(el)el.textContent=""});
   $("wset").onclick=()=>{try{health().openHealthConnectSettings()}catch(e){}};
   if(bgOn())bgs().status().then(st=>{const el=$("bgst");if(el)el.textContent=bgStatusLine(st)||"Background sync is on."}).catch(()=>{});
@@ -1832,9 +1862,9 @@ let _bg=null;
 function bgs(){
   if(_bg)return _bg;
   const C=window.Capacitor;if(!C)throw new Error("native bridge not found");
-  if(C.Plugins&&C.Plugins.BgSync)return _bg=C.Plugins.BgSync;
-  if(typeof C.nativePromise==="function")return _bg=new Proxy({},{get:(_,m)=>o=>C.nativePromise("BgSync",String(m),o||{})});
-  if(typeof C.registerPlugin==="function")return _bg=C.registerPlugin("BgSync");
+  if(C.Plugins&&C.Plugins.BgSync)return _bg=guardPlugin("BgSync",C.Plugins.BgSync);
+  if(typeof C.nativePromise==="function")return _bg=guardPlugin("BgSync",new Proxy({},{get:(_,m)=>o=>C.nativePromise("BgSync",String(m),o||{})}));
+  if(typeof C.registerPlugin==="function")return _bg=guardPlugin("BgSync",C.registerPlugin("BgSync"));
   throw new Error("native bridge has no way to call plugins");
 }
 const BG_KEY=KEY+".bg";   // "1" while background sync is on for this phone
