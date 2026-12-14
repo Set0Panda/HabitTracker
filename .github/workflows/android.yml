@@ -67,6 +67,8 @@ jobs:
               implementation files('libs/samsung-health-data-api-1.1.0.aar')
               implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
               implementation 'com.google.code.gson:gson:2.13.2'
+              // Samsung's SDK passes its permission and data objects with Kotlin's @Parcelize, which needs this at runtime
+              implementation 'org.jetbrains.kotlin:kotlin-parcelize-runtime:2.1.0'
           }
           EOF
           # Samsung's SDK needs Android 10 (API 29) or newer
@@ -136,6 +138,8 @@ jobs:
           VER=$("$BT/aapt2" dump badging HabitTracker.apk | grep -m1 -o "versionCode='[0-9]*'" | grep -o "[0-9]*")
           echo "certificate $CERT, versionCode $VER"
           test "$CERT" = "068eeea6a0e0e14d61f266aa3805fc4c1e2cd135d0c3bf7a4deaf2ac6faa6371"
+          # Samsung's SDK crashes the app without the Kotlin parcelize runtime, so make sure it was packed in
+          if [ "$SHEALTH" = "1" ]; then n=$(unzip -p HabitTracker.apk "classes*.dex" | grep -c -a "kotlinx/parcelize/TypeParceler" || true); echo "parcelize classes found: $n"; test "$n" -gt 0; fi
           printf 'Install on an Android phone: download **HabitTracker.apk**, open it, and allow "install unknown apps" if Android asks.\nThis page always holds the newest build. Each build installs over the previous one and keeps your data.\n\nBuild %s · signing key SHA-256 %s\n' "$VER" "$CERT" > release-notes.md
 
       - uses: actions/upload-artifact@v4
