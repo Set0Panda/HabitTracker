@@ -1412,9 +1412,9 @@ function health(){
   throw new Error("native bridge has no way to call plugins");
 }
 const bridgeInfo=()=>{try{const C=window.Capacitor||{};return "bridge: "+Object.keys(C).slice(0,12).join(",")+(C.Plugins?" | plugins: "+Object.keys(C.Plugins).join(","):"")}catch(e){return ""}};
-// "10,000 steps" -> 10000, "12k steps" -> 12000 (so renaming the habit changes the goal)
+// "10,000 steps" -> 10000, "12k steps" -> 12000, "Walk 15K+ Steps" -> 15000 (so renaming the habit changes the goal)
 function stepsTarget(h){
-  const m=/(\d[\d,.]*)\s*(k)?\s*steps/i.exec(h.name||"");
+  const m=/(\d[\d,.]*)\s*(k)?\s*\+?\s*(?:daily\s+)?steps/i.exec(h.name||"");
   if(!m)return h.id==="steps"?10000:0;
   let n=parseFloat(m[1].replace(/,/g,""));if(m[2])n*=1000;
   return n>=100?n:0;
@@ -1557,10 +1557,12 @@ async function watchSync(manual,forceSpan){
     if(!types.length)return{msg:"No access was granted. Tap Sync again and allow steps, sleep and weight, or open Health Connect settings below."};
     // first sync reads a month; later ones read back to the last sync (at least a week), so days away leave no gaps
     const lastT=+localStorage.getItem(HS_KEY)||0;
-    const span=forceSpan||(lastT?Math.min(30,Math.max(7,Math.ceil((Date.now()-lastT)/864e5)+2)):30);
+    // a one-off full month re-read after the steps-name fix, so days the old parser missed ("15K+ Steps") get ticked
+    const refix=!localStorage.getItem(KEY+".stepsfix2");
+    const span=forceSpan||(refix||!lastT?30:Math.min(30,Math.max(7,Math.ceil((Date.now()-lastT)/864e5)+2)));
     const data=await readHealth(span,types);
     const r=mergeHealth(data);
-    try{localStorage.setItem(HS_KEY,String(Date.now()))}catch(e){}
+    try{localStorage.setItem(HS_KEY,String(Date.now()));localStorage.setItem(KEY+".stepsfix2","1")}catch(e){}
     renderHUD(true);
     return{ok:true,...r,errors:data.errors,found:{steps:Object.keys(data.steps).length,sleep:Object.keys(data.sleep).length,weight:Object.keys(data.weight).length},skipped:want.filter(t=>!types.includes(t))};
   }catch(e){return{msg:"Sync failed: "+(e&&e.message||e)+" ("+bridgeInfo()+")"}}
@@ -1629,7 +1631,7 @@ function watchModal(res){
 }
 function autoWatch(){
   if(!isNativeApp()||!localStorage.getItem(HS_KEY))return;
-  if(Date.now()-(+localStorage.getItem(HS_KEY)||0)<15*60000)return;
+  if(Date.now()-(+localStorage.getItem(HS_KEY)||0)<15*60000&&localStorage.getItem(KEY+".stepsfix2"))return;
   watchSync(false).then(r=>{if(r&&r.ok&&(r.steps||r.sleep||r.weight||r.ticks)){toast("⌚ Synced from your watch");if(!busy()&&!modalOpen())render()}});
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoWatch()});
