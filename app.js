@@ -704,9 +704,10 @@ function weekCard(mon,todayK){
   const n=Math.max(0,Math.min(7,dd+1));
   if(!n)return "";
   const cur=wkStats(mon,n,todayK),prevStart=new Date(mon);prevStart.setDate(mon.getDate()-7);
-  const prev=wkStats(prevStart,n,todayK),isCur=dd>=0&&dd<7;
+  const isCur=dd>=0&&dd<7,nc=isCur?n-1:n;   // today is still in progress, so the comparison only uses finished days
+  const prev=nc?wkStats(prevStart,nc,todayK):{pct:null},curC=nc?wkStats(mon,nc,todayK):{pct:null};
   if(cur.pct==null&&cur.sl==null&&cur.sp==null)return "";
-  const diff=cur.pct!=null&&prev.pct!=null&&prev.done>0?cur.pct-prev.pct:null;   // no comparison against a week where nothing was ticked (new user / didn't use the app)
+  const diff=curC.pct!=null&&prev.pct!=null&&prev.done>0?curC.pct-prev.pct:null;   // no comparison against a week where nothing was ticked (new user / didn't use the app)
   const dchip=diff==null?"":`<span class="chip" style="color:${diff>=0?"var(--good-t)":"var(--red-t)"}">${diff>=0?"▲":"▼"} ${Math.abs(diff)} pts vs last week</span>`;
   const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   return `<div class="card" style="margin-top:14px"><div class="chead"><h2>${isCur?"This week":"Week of "+shortDate(mon)}</h2>${dchip}</div>
@@ -1675,11 +1676,18 @@ function watchModal(res){
     $("wclose").onclick=closeModal;return;
   }
   const last=+localStorage.getItem(HS_KEY)||0;
-  openModal(`<h2>⌚ Watch sync</h2><p>Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app. Anything you type yourself is never overwritten. A “10,000 steps” habit ticks itself when you reach the number in its name.</p>
+  openModal(`<h2>⌚ Watch sync</h2><p>Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app. Anything you type yourself is never overwritten, and a habit with a step count in its name (like “15K steps”) ticks itself when you reach it.</p>
    ${watchSummary(res)}
-   <p class="note"><b>Sleep score:</b> Health Connect doesn't carry Samsung's score, so by default this is an <b>estimate</b> from your sleep stages: hours vs your goal, deep + REM share, and how unbroken the night was. Anything you type yourself replaces it. For Samsung's real score, switch on the option below.</p>
+   <p class="note" style="margin-bottom:6px">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
+   <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
+   <details class="note"><summary>Nothing showing up?</summary><p style="margin:6px 0 0">Open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then tap Sync now.</p></details>
+   <h3 style="margin:16px 0 4px">Background sync</h3>
+   <div class="optrow"><span>Sync in the background (about hourly)</span><button class="tg ${bgOn()?"on":""}" id="bgtg" role="switch" aria-checked="${bgOn()}" aria-label="Sync watch data in the background"></button></div>
+   <p class="note" id="bgst" style="margin-top:2px">${bgOn()?"Checking…":"Keeps steps, sleep and weight up to date while the app is closed, so your computer shows them too. Needs you to be signed in."}</p>
+   <h3 style="margin:16px 0 4px">Sleep score</h3>
+   <p class="note" style="margin-top:0">Health Connect doesn't carry Samsung's score, so by default this is an <b>estimate</b> from your sleep stages: hours vs your goal, deep + REM share, and how unbroken the night was. Anything you type yourself replaces it.</p>
    <div class="optrow"><span>Use Samsung's real sleep score</span><button class="tg ${shOn()?"on":""}" id="shtg" role="switch" aria-checked="${shOn()}" aria-label="Use Samsung Health's sleep score"></button></div>
-   <details class="note" ${shOn()?"":"open"}><summary>How to switch on Samsung's score (one time)</summary>
+   <details class="note"><summary>How to switch on Samsung's score (one time)</summary>
     <ol style="margin:6px 0 0;padding-left:20px">
      <li>Open <b>Samsung Health</b>, tap <b>⋮</b> (or ☰), then <b>Settings → About Samsung Health</b>.</li>
      <li>Tap the <b>version number about 10 times</b>. A “Developer mode (Samsung Health Data SDK)” button appears.</li>
@@ -1688,13 +1696,7 @@ function watchModal(res){
     </ol>
     <p style="margin:6px 0 0">Samsung only lets approved apps read this without developer mode, so it can stop working after a Samsung Health update. The estimate fills in when it does.</p>
    </details>
-   <h3 style="margin:14px 0 4px">Background sync</h3>
-   <div class="optrow"><span>Sync in the background (about hourly)</span><button class="tg ${bgOn()?"on":""}" id="bgtg" role="switch" aria-checked="${bgOn()}" aria-label="Sync watch data in the background"></button></div>
-   <p class="note" id="bgst" style="margin-top:2px">${bgOn()?"Checking…":"Keeps steps, sleep and weight up to date while the app is closed, so your computer shows them too. Needs you to be signed in."}</p>
-   <p class="note">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
-   <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
-   <p class="note">If nothing shows up: open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then sync again.</p>
-   <h3 style="margin:14px 0 4px">Older data</h3>
+   <h3 style="margin:16px 0 4px">Older data</h3>
    <p class="note" style="margin-top:0">Normal syncs only reach back about a month. Import everything your watch has (back to 2020) into empty days. Android will ask you to allow access to past data. Nothing you typed is changed.</p>
    <div class="rowm"><button class="btn" id="whist">⏳ Import full history</button></div>
    <div class="rowm"><button class="btn" id="wclose">Close</button></div>`);
