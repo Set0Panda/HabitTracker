@@ -355,7 +355,7 @@ function hbHTML(x,k,e,i){
   const hit=hitOf(e,x),v=valOf(e,x),t=tgtOf(x),num=isNum(x),off=!hit&&(!dueOn(x,k)||(isWk(x)&&weekHits(x,k)>=x.f.w));
   const st=(()=>{const s=stepsTarget(x);return s&&e.st>0?` · 👟 ${kfmt(e.st)}/${kfmt(s)}`:""})();
   const lab=num?` aria-label="${esc(x.name)}: ${v} of ${t}${x.u?" "+esc(x.u):""}${hit?", done":""}. Tap to add one"`:"";
-  const b=`<button class="hb ${colCls(x)} ${hit?"done":""} ${off?"off":""}" ${i!=null&&i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${hit}"${lab}><span class="chk${num&&!hit?" cnt":""}">${num&&!hit?(v||"+"):"✕"}</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${hbSub(x,k,e)}${st}</small></span>${num&&v&&!hit?`<i class="pbar" style="width:${Math.round(v/t*100)}%"></i>`:""}</button>`;
+  const b=`<button class="hb ${colCls(x)} ${hit?"done":""} ${off?"off":""}" ${i!=null&&i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${hit}"${lab}><span class="chk${num&&!hit?" cnt":""}">${num&&!hit?(v||"+"):"✓"}</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${hbSub(x,k,e)}${st}</small></span>${num&&v&&!hit?`<i class="pbar" style="width:${Math.round(v/t*100)}%"></i>`:""}</button>`;
   return num?`<div class="hbx">${b}<button class="hbm" data-m="${esc(x.id)}" aria-label="One less: ${esc(x.name)}"${v?"":" disabled"}>−</button></div>`:b;
 }
 function renderToday(){
