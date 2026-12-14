@@ -1071,9 +1071,11 @@ function habitOptsModal(mk,i){
     if(md==="d"&&!pick.length){toast("Pick at least one day");return}
     const n=Math.round(+$("ntgt").value);
     if(cnt&&!(n>=2&&n<=999)){toast("The target should be between 2 and 999");return}
-    const p=planFor(mk)[i];
+    const p=planFor(mk)[i],wasNum=isNum(p);
     if(md==="d"&&pick.length<7)p.f={d:pick.sort((a,b)=>a-b)};else if(md==="w")p.f={w};else delete p.f;
     if(cnt){p.n=n;const u=$("nunit").value.trim().slice(0,12);if(u)p.u=u;else delete p.u}else{delete p.n;delete p.u}
+    // turning a tick habit into a number one: days already ticked stay done (a plain tick becomes the full target)
+    if(cnt&&!wasNum)for(const k in S.days){const e=S.days[k];if(e&&e.h&&(e.h[p.id]===1||e.h[p.id]===true)){e.h[p.id]=n;pushDay(k)}}
     normalizePlan(mk);pushConfig();render();habitsModal(mk);toast(`${p.name}: ${optText(p)}`);
   };
 }

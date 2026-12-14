@@ -296,7 +296,7 @@ td.x::after{content:"✕";font-weight:700;display:block;height:calc(var(--row) -
 .toast.act{pointer-events:auto}
 .toast button{margin-left:12px;border:0;background:var(--accent2);color:#23211d;border-radius:8px;padding:5px 11px;font-weight:600;font-size:calc(13px*var(--fs))}
 .tdyrow{display:flex;justify-content:flex-end;margin-bottom:8px}
-.tdyrow .btn{padding:6px 12px;font-size:calc(13px*var(--fs))}
+.tdyrow .btn{padding:6px 12px;min-height:36px;font-size:calc(13px*var(--fs))}
 .ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:0}
 .ov.show{display:flex}
 .modal{background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:88vh;overflow:auto;animation:up .25s cubic-bezier(.2,.9,.3,1)}
@@ -322,6 +322,7 @@ td.x::after{content:"✕";font-weight:700;display:block;height:calc(var(--row) -
 .hb .pbar{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);border-radius:0 3px 3px 16px;pointer-events:none}
 .hbx{position:relative;display:grid}
 .hbx>.hb{padding-right:48px}
+@media (max-width:560px){.habits>.hbx{grid-column:1/-1}}   /* number habits get a full-width card on phones: room for the name, count and − */
 .hbm{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:calc(18px*var(--fs));line-height:1;z-index:2}
 .hbm:disabled{opacity:.35;cursor:default}
 .hb.off{opacity:.55}
