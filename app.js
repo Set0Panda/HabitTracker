@@ -1020,7 +1020,8 @@ function setLang(v,fromSync){
 function langModal(){
   const p=langPref(),row=(k,label,sub)=>`<button data-lg="${k}" aria-pressed="${p===k}"${p===k?' class="on"':""}><span>${p===k?"✓":""}</span><div>${label}${sub?`<small data-nt>${esc(sub)}</small>`:""}</div></button>`;
   openModal(`<h2>Language</h2><p class="note" style="margin-top:0">Auto follows your phone or computer's language.</p>
-   <div class="menu">${row("auto","Auto",LANGS[deviceLang()])}${Object.entries(LANGS).map(([k,n])=>row(k,`<i data-nt style="font-style:normal">${esc(n)}</i>`)).join("")}</div>
+   <div class="menu">${row("auto","Auto",LANGS[deviceLang()])}</div>
+   <div class="menu lgrid">${Object.entries(LANGS).sort((a,b)=>a[1].localeCompare(b[1],"en")).map(([k,n])=>row(k,`<i data-nt lang="${k}" style="font-style:normal">${esc(n)}</i>`)).join("")}</div>
    <div class="rowm"><button class="btn pri" id="lgdone">Done</button></div>`);
   $("modal").querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{if(b.dataset.lg===p){closeModal();return}setLang(b.dataset.lg)});
   $("lgdone").onclick=closeModal;

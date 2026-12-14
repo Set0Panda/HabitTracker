@@ -318,6 +318,10 @@ td.x::after{content:"✕";font-weight:700;display:block;height:calc(var(--row) -
 .menu button span{font-size:calc(20px*var(--fs));width:26px;text-align:center}
 .menu button.on{border-color:var(--ink)}
 .menu small{display:block;color:var(--muted);font-size:calc(12px*var(--fs))}
+.menu.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.menu.lgrid button{padding:10px 8px;gap:6px;min-height:44px}
+.menu.lgrid button span{width:16px;font-size:calc(15px*var(--fs))}
+.menu.lgrid button div{min-width:0;overflow-wrap:anywhere}
 .hrow{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 /* number habits: count in the circle, progress bar along the bottom, − button beside the card */
 .hb .chk.cnt{color:var(--ink);font-size:calc(13px*var(--fs))}
@@ -333,7 +337,7 @@ td .cv{display:block;font-size:calc(10px*var(--fs));color:var(--muted);text-alig
 /* planner: how often / how much */
 .hopt{display:inline-flex;align-items:center;margin:-4px 0 12px 64px;border:0;background:none;color:var(--muted);font-size:calc(12px*var(--fs));padding:6px 8px;border-radius:10px;min-height:32px}
 .hopt:hover{background:var(--line)}
-.segs{display:flex;gap:6px;flex-wrap:wrap}.segs .btn{flex:1 1 0;min-width:0;white-space:nowrap}
+.segs{display:flex;gap:6px;flex-wrap:wrap}.segs .btn{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere;hyphens:auto;line-height:1.2;padding-left:6px;padding-right:6px}
 .wdpick{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.wdpick .btn{padding:9px 0;min-width:0}
 .stepper{display:flex;align-items:center;gap:12px;margin-top:10px}.stepper b{font-size:calc(22px*var(--fs));min-width:24px;text-align:center}.stepper .btn{width:44px;height:40px}
 .numrow{display:flex;gap:10px;margin-top:8px}.numrow label{flex:1;display:flex;flex-direction:column;font-size:calc(12px*var(--fs));color:var(--muted)}
