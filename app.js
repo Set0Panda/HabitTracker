@@ -110,7 +110,8 @@ let linkErr=false;
 async function initSync(){
   status();
   if(!cloudConfigured){maybeOnboard();return}
-  try{const hp=new URLSearchParams(location.hash.slice(1));
+  let recov=false;   // the "forgot password" email link: read it before the client swallows the address
+  try{const hp=new URLSearchParams(location.hash.slice(1));recov=hp.get("type")==="recovery";
     if(hp.get("error_description")||hp.get("error_code")){linkErr=true;history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
   sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   const {data}=await sb.auth.getSession();
@@ -123,6 +124,9 @@ async function initSync(){
   });
   subscribe();status();
   if(user){setObDone();pull()}else maybeOnboard();
+  // the recovery event can fire before the listener above is attached, so also check the link itself
+  if(recov&&user&&!(document.getElementById("np1")))setTimeout(()=>{if(!document.getElementById("np1"))passwordModal()},500);
+  else if(recov&&!user&&!linkErr)setTimeout(()=>accountModal("That reset link didn't sign you in. It may have been used already: tap “Forgot password” for a fresh one.","in"),500);
   // an expired or already-used email link used to land on a blank page with the error only in the address bar
   if(linkErr)setTimeout(()=>accountModal("That email link is invalid or has expired. Sign in below, or tap “Forgot password” for a fresh one.",user?null:"in"),500);
 }
@@ -1246,6 +1250,12 @@ async function capRender(){
   }catch(e){box.textContent="Couldn't load the security check. Check your connection and try again."}
 }
 const capNeeded=()=>CAP.key&&!capToken;
+// plain words for the errors people actually hit when asking for a reset email
+const resetErr=e=>{const m=String(e&&e.message||e);
+  if(/rate limit|too many|429|security purposes/i.test(m))return"Too many reset emails were asked for. Wait a few minutes (up to an hour) and try again, then use the newest email.";
+  if(/captcha/i.test(m))return CAP.key?"The security check expired. Tick it again, then tap Forgot password.":capErr(m);
+  if(/not authorized|not allowed|smtp|sending/i.test(m))return"The reset email couldn't be sent ("+m+"). The app owner needs to check the email settings in Supabase.";
+  return m};
 const capErr=m=>/captcha/i.test(m||"")&&!CAP.key?"Sign-in protection (CAPTCHA) is switched on for this app, but this copy hasn't been set up for it yet. The owner needs to add the site key to config.js.":m;
 
 function accountModal(msg,mode){
@@ -1294,8 +1304,10 @@ function accountModal(msg,mode){
   $("apt").onclick=()=>{const p=$("apw"),s=p.type==="password";p.type=s?"text":"password";$("apt").textContent=s?"🙈 Hide password":"👁 Show password"};
   if($("afg"))$("afg").onclick=async()=>{const email=$("aem").value.trim();if(!email){$("aerr").textContent="Type your email first.";return}
     if(capNeeded()){$("aerr").textContent="Please complete the security check first.";return}
+    $("afg").disabled=true;$("aerr").textContent="Sending…";
     const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname,captchaToken:capToken||undefined});
-    $("aerr").textContent=r.error?capErr(r.error.message):"If that email has an account, a reset link is on its way.";
+    $("afg").disabled=false;
+    $("aerr").textContent=r.error?resetErr(r.error):"If that email has an account, a reset link is on its way. Check your spam folder too, and open the newest email (older links stop working).";
     capRender(); // a token works only once, so get a fresh check
   };
   capRender();
