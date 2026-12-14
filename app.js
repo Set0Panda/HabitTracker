@@ -991,7 +991,7 @@ function habitsModal(mk,confirmId){
     <button class="btn ${confirmId===x.id?"danger":""}" data-x="${i}" aria-label="Remove from this month">${confirmId===x.id?"Sure?":"✕"}</button></div>
     <button class="hopt" data-o="${i}" aria-label="How often and how much for ${esc(x.name)}: ${esc(optText(x))}. Tap to change">📅 ${esc(optText(x))} ›</button>`});
   if(!L.length)h+=`<p>No habits in this month yet.</p>`;
-  if(gone.length)h+=`<p style="margin-top:12px"><b>Used before</b> — tap to bring one back with its history:</p><div class="pchips">${gone.map(x=>`<button class="pc ${colCls(x)}" data-b="${esc(x.id)}">+ ${esc((x.e?x.e+" ":"")+x.name)}</button>`).join("")}</div>`;
+  if(gone.length)h+=`<p style="margin-top:12px"><b>Used before</b> — tap to bring one back with its history:</p><div class="pchips">${gone.map(x=>`<button class="pc ${colCls(x)}" data-b="${esc(x.id)}">+ ${esc((x.e?x.e+" ":"")+x.name)}</button>`).join("")}</div><button class="hopt" id="hclean" style="margin:6px 0 0">🧹 Remove old habits for good…</button>`;
   h+=`<div class="rowm sp"><button class="btn" id="hadd">+ New habit</button>${own?`<button class="btn" id="hreset">Reset to previous plan</button>`:"<span></span>"}</div>
    <div class="rowm"><button class="btn pri" id="hdone">Done</button></div>`;
   openModal(h);
@@ -1010,8 +1010,35 @@ function habitsModal(mk,confirmId){
   $("hadd").onclick=()=>{if(planFor(mk).length>=MAX_HABITS){toast("That's the maximum: "+MAX_HABITS+" habits in a month");return}planFor(mk).push({id:"h"+Date.now().toString(36),name:"New habit",red:0});pushConfig();habitsModal(mk);
     const ins=$("modal").querySelectorAll("[data-n]");const l=ins[ins.length-1];l.focus();l.select()};
   m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>habitOptsModal(mk,+b.dataset.o));
+  if($("hclean"))$("hclean").onclick=()=>cleanupModal(mk);
   if($("hreset"))$("hreset").onclick=()=>{delete S.plans[mk];pushConfig();habitsModal(mk)};
   $("hdone").onclick=closeModal;
+}
+// Old habits (not on this month's plan) can be removed for good: out of the starting list and every month's plan,
+// and their ticks deleted, so they stop showing under "Used before", in Year and in exports.
+function cleanupModal(mk,confirmId){
+  const inL=new Set(habitsFor(mk).map(x=>x.id));
+  const old=allHabits().filter(x=>!inL.has(x.id)).map(x=>{let n=0;for(const k in S.days)if(valOf(S.days[k],x)>0)n++;return[x,n]});
+  let h=`<h2>Remove old habits</h2>
+   <p>These aren't on your ${esc(mkLabel(mk))} plan. Removing one takes it out of every month's plan and deletes its ticks, so it disappears from the app, Year and exports. Your current habits aren't affected. This can't be undone, so download a backup first (More → Your data) if you might want them later.</p>`;
+  if(!old.length)h+=`<p><b>No old habits left.</b></p>`;
+  for(const[x,n]of old)h+=`<div class="hrow"><span class="dot ${colCls(x)}" style="pointer-events:none"></span><span style="flex:1;min-width:0">${x.e?esc(x.e)+" ":""}${esc(x.name)}<br><small style="color:var(--muted)">${n?`ticked on ${n} day${n>1?"s":""}`:"never ticked"}</small></span>
+    <button class="btn ${confirmId===x.id?"danger":""}" data-rm="${esc(x.id)}" aria-label="Remove ${esc(x.name)} for good">${confirmId===x.id?(n?`Delete ${n} tick${n>1?"s":""}?`:"Sure?"):"Remove"}</button></div>`;
+  h+=`<div class="rowm sp">${old.length>1?`<button class="btn" id="rmall">${confirmId==="*"?"Sure? Remove all "+old.length:"Remove all"}</button>`:"<span></span>"}<button class="btn pri" id="cback">‹ Back</button></div>`;
+  openModal(h);
+  const gone=ids=>{
+    S.habits=S.habits.filter(x=>!ids.has(x.id));
+    for(const k in S.plans){S.plans[k]=S.plans[k].filter(x=>!ids.has(x.id))}
+    for(const k in S.days){const e=S.days[k];if(e&&e.h&&Object.keys(e.h).some(i=>ids.has(i))){for(const i of ids)delete e.h[i];pushDay(k)}}
+    Object.keys(S.plans).sort().forEach(k=>normalizePlan(k));
+    if(ids.has(yHabit))yHabit="all";
+    pushConfig();render();renderHUD(false);
+  };
+  $("modal").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const id=b.dataset.rm;
+    if(confirmId!==id){cleanupModal(mk,id);return}
+    const nm=(old.find(([x])=>x.id===id)||[{}])[0].name;gone(new Set([id]));toast(`${nm} removed`);cleanupModal(mk)});
+  if($("rmall"))$("rmall").onclick=()=>{if(confirmId!=="*"){cleanupModal(mk,"*");return}gone(new Set(old.map(([x])=>x.id)));toast(`${old.length} old habits removed`);cleanupModal(mk)};
+  $("cback").onclick=()=>habitsModal(mk);
 }
 const optText=x=>schedText(x)+(isNum(x)?` · ${tgtOf(x)}${x.u?" "+x.u:""} a day`:"");
 // How often (every day / some weekdays / N times a week) and how much (tick, or count up to a number) for one habit.
