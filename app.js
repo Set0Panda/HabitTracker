@@ -911,7 +911,7 @@ window.addEventListener("popstate",()=>{
   if(typeof ob!=="undefined"&&obOpen())return;
   const s=history.state||{};
   if(s.root){
-    if(exitArmed&&Date.now()-exitArmed<2500){exitArmed=0;history.back();return}   // second press: really leave
+    if(exitArmed&&Date.now()-exitArmed<2500){exitArmed=0;const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.exitApp();else history.back();return}   // second press: really leave
     exitArmed=Date.now();try{history.pushState({home:1},"")}catch(e){}
     toast("Press Back again to exit");return;
   }
@@ -2200,8 +2200,13 @@ $("hhome").onclick=()=>setView("home");
   const s=history.state||{};
   if(!(s.root||s.home||s.v))try{history.replaceState({root:1},"");history.pushState({home:1},"")}catch(e){}
 }
+applyUi();                                 // settings synced from your other device win over this device's older copy
 setView("home");                          // the app always opens on Home
 initSync();
 setTimeout(autoWatch,1500);
 // redraw the trend charts at their new size when the window is resized (debounced)
 let trendT=0;addEventListener("resize",()=>{clearTimeout(trendT);trendT=setTimeout(()=>{if(view==="year"){fitHeat();if($("vYear").querySelector(".tchart"))bindTrends()}},150)});
+// Android: the phone's Back button goes back a page (closes a sheet, returns to Home) instead of closing the app.
+// Needs the App plugin in the APK (build 1015+); older APKs keep Android's default of closing the app.
+try{const A=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.App;
+  if(A)A.addListener("backButton",e=>{if(e&&e.canGoBack===false&&!modalOpen()&&view==="home")A.exitApp();else history.back()})}catch(e){}
