@@ -9,6 +9,7 @@
     "@capacitor/core": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
     "capacitor-shealth-sleep": "file:./plugins/shealth-sleep",
+    "capacitor-bg-sync": "file:./plugins/bg-sync",
     "@capgo/capacitor-health": "^9.0.1"
   }
 }

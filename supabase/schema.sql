@@ -79,3 +79,96 @@ as $$
 $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- ============ Background watch sync (Android app) ============
+-- The phone's hourly background job can't use your sign-in (that would fight the app over the session), so it gets a
+-- separate device key instead. Only a hash of the key is stored. The key can do exactly one thing: call bg_sync below,
+-- which fills watch data (steps, sleep, weight, steps-habit ticks) into the last week of YOUR journal, following the same
+-- rules as the app: it never overwrites anything you typed. Turning background sync off, signing out or deleting the
+-- account removes the key.
+create table if not exists public.bg_keys (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  key_hash   text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.bg_keys enable row level security;   -- no policies: only the functions below can touch it
+
+create or replace function public.bg_key_create()
+returns text language plpgsql security definer set search_path = public as $$
+declare k text;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  k := replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-','');   -- 64 hex characters
+  insert into bg_keys(user_id, key_hash) values (auth.uid(), encode(sha256(convert_to(k,'UTF8')),'hex'))
+  on conflict (user_id) do update set key_hash = excluded.key_hash, created_at = now();
+  return k;
+end $$;
+
+create or replace function public.bg_key_revoke()
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  delete from bg_keys where user_id = auth.uid();
+end $$;
+
+create or replace function public.bg_sync(p_key text, p_days jsonb)
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid; k text; v jsonb; cur jsonb; nd jsonb; hs jsonb; t record; f text; dd date; ch boolean; n int := 0;
+  oldv numeric; newv numeric;
+begin
+  if p_key is null or p_key !~ '^[0-9a-f]{64}$' then raise exception 'bad key'; end if;
+  select b.user_id into uid from bg_keys b where b.key_hash = encode(sha256(convert_to(p_key,'UTF8')),'hex');
+  if uid is null then raise exception 'unknown key'; end if;
+  if jsonb_typeof(p_days) is distinct from 'object' or (select count(*) from jsonb_object_keys(p_days)) > 8 then
+    raise exception 'bad input';
+  end if;
+  for k, v in select * from jsonb_each(p_days) loop
+    if k !~ '^\d{4}-\d{2}-\d{2}$' or jsonb_typeof(v) is distinct from 'object' then continue; end if;
+    dd := k::date;
+    if dd < current_date - 8 or dd > current_date + 1 then continue; end if;
+    select j.data into cur from journal_days j where j.user_id = uid and j.day = dd for update;
+    nd := coalesce(cur, '{"w":"","h":{},"s":"","sc":"","m":""}'::jsonb);
+    if jsonb_typeof(nd->'h') is distinct from 'object' then nd := jsonb_set(nd, '{h}', '{}'::jsonb); end if;
+    hs := case when jsonb_typeof(nd->'hs') = 'object' then nd->'hs' else '{}'::jsonb end;
+    ch := false;
+    -- steps belong to the watch alone
+    if coalesce(v->>'st','') ~ '^\d{1,6}$' and (v->>'st')::int > 0 and coalesce(nd->>'st','') <> (v->>'st') then
+      nd := jsonb_set(nd, '{st}', to_jsonb((v->>'st')::int)); ch := true;
+    end if;
+    -- sleep hours, weight, estimated sleep score: only into empty boxes, or ones the watch filled before
+    -- (a Samsung score, marked 2, is never replaced by an estimate)
+    foreach f in array array['s','w','sc'] loop
+      if coalesce(v->>f,'') ~ '^\d{1,3}(\.\d{1,2})?$'
+         and (coalesce(nd->>f,'') = '' or coalesce(hs->>f,'') = '1')
+         and coalesce(nd->>f,'') <> (v->>f) then
+        nd := jsonb_set(nd, array[f], to_jsonb(v->>f)); hs := jsonb_set(hs, array[f], '1'::jsonb); ch := true;
+      end if;
+    end loop;
+    -- steps habits reached: tick them (never lowers a value that's already there)
+    if jsonb_typeof(v->'h') = 'object' then
+      for t in select * from jsonb_each(v->'h') loop
+        if t.key !~ '^[A-Za-z0-9_-]{1,40}$' or jsonb_typeof(t.value) <> 'number' then continue; end if;
+        newv := (t.value)::text::numeric;
+        if newv < 1 or newv > 9999 then continue; end if;
+        oldv := case jsonb_typeof(nd->'h'->t.key) when 'number' then (nd->'h'->>t.key)::numeric
+                  when 'boolean' then case when (nd->'h'->>t.key) = 'true' then 1 else 0 end else 0 end;
+        if oldv < newv then nd := jsonb_set(nd, array['h',t.key], t.value, true); ch := true; end if;
+      end loop;
+    end if;
+    if ch then
+      nd := jsonb_set(nd, '{hs}', hs);
+      nd := jsonb_set(nd, '{_t}', to_jsonb((extract(epoch from clock_timestamp())*1000)::bigint));
+      insert into journal_days(user_id, day, data, updated_at) values (uid, dd, nd, now())
+      on conflict (user_id, day) do update set data = excluded.data, updated_at = now();
+      n := n + 1;
+    end if;
+  end loop;
+  return n;
+end $$;
+
+revoke all on function public.bg_key_create() from public, anon;
+revoke all on function public.bg_key_revoke() from public, anon;
+revoke all on function public.bg_sync(text, jsonb) from public;
+grant execute on function public.bg_key_create() to authenticated;
+grant execute on function public.bg_key_revoke() to authenticated;
+grant execute on function public.bg_sync(text, jsonb) to anon, authenticated;

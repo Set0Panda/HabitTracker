@@ -123,7 +123,7 @@ async function initSync(){
     if(ev==="PASSWORD_RECOVERY")setTimeout(()=>passwordModal(),400);
   });
   subscribe();status();
-  if(user){setObDone();pull()}else maybeOnboard();
+  if(user){setObDone();pull();bgRefresh()}else{maybeOnboard();if(isNativeApp()&&bgOn())bgDisable()}
   // the recovery event can fire before the listener above is attached, so also check the link itself
   if(recov&&user&&!(document.getElementById("np1")))setTimeout(()=>{if(!document.getElementById("np1"))passwordModal()},500);
   else if(recov&&!user&&!linkErr)setTimeout(()=>accountModal("That reset link didn't sign you in. It may have been used already: tap “Forgot password” for a fresh one.","in"),500);
@@ -1177,6 +1177,7 @@ function dataModal(msg){
 let reloadPage=()=>location.reload();
 // Erase everything this device holds (journal, settings, reminders) and start fresh. Signs out of this device only.
 async function eraseDevice(){
+  try{if(isNativeApp())await bgDisable()}catch(e){}
   try{if(user&&sb)await sb.auth.signOut({scope:"local"})}catch(e){}
   try{localStorage.removeItem(REM_KEY);if(typeof scheduleReminders==="function")await scheduleReminders()}catch(e){}
   try{Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -1272,7 +1273,7 @@ function accountModal(msg,mode){
     $("aclose").onclick=closeModal;
     $("anow").onclick=async()=>{await pull();toast("Synced")};
     $("achg").onclick=()=>passwordModal();
-    $("aout").onclick=async()=>{await flush();await sb.auth.signOut();S=freshState();cache();dirty=[];saveDirty();user=null;closeModal();status();toast("Signed out")};
+    $("aout").onclick=async()=>{await flush();if(isNativeApp())await bgDisable();await sb.auth.signOut();S=freshState();cache();dirty=[];saveDirty();user=null;closeModal();status();toast("Signed out")};
     $("adel").onclick=()=>deleteModal();
     return;
   }
@@ -1649,6 +1650,8 @@ async function watchSync(manual,forceSpan){
 }
 function watchSummary(r){
   if(!r)return"";
+  if(r.bg)return`<p><b>Background sync is on.</b> Your phone sends new watch data about once an hour, even with the app closed. Android picks the exact times, and it may wait longer when the battery is low.</p>`;
+  if(r.msgOk)return`<p>${esc(r.msgOk)}</p>`;
   if(r.msg)return`<p class="err" style="display:block">${esc(r.msg)}</p>`;
   const bits=[];
   if(r.steps)bits.push(`steps for ${r.steps} day${r.steps===1?"":"s"}`);
@@ -1685,6 +1688,9 @@ function watchModal(res){
     </ol>
     <p style="margin:6px 0 0">Samsung only lets approved apps read this without developer mode, so it can stop working after a Samsung Health update. The estimate fills in when it does.</p>
    </details>
+   <h3 style="margin:14px 0 4px">Background sync</h3>
+   <div class="optrow"><span>Sync in the background (about hourly)</span><button class="tg ${bgOn()?"on":""}" id="bgtg" role="switch" aria-checked="${bgOn()}" aria-label="Sync watch data in the background"></button></div>
+   <p class="note" id="bgst" style="margin-top:2px">${bgOn()?"Checking…":"Keeps steps, sleep and weight up to date while the app is closed, so your computer shows them too. Needs you to be signed in."}</p>
    <p class="note">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
    <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
    <p class="note">If nothing shows up: open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then sync again.</p>
@@ -1694,6 +1700,11 @@ function watchModal(res){
    <div class="rowm"><button class="btn" id="wclose">Close</button></div>`);
   $("wclose").onclick=closeModal;
   $("wset").onclick=()=>{try{health().openHealthConnectSettings()}catch(e){}};
+  if(bgOn())bgs().status().then(st=>{const el=$("bgst");if(el)el.textContent=bgStatusLine(st)||"Background sync is on."}).catch(()=>{});
+  $("bgtg").onclick=async()=>{const b=$("bgtg");b.disabled=true;
+    if(bgOn()){await bgDisable();watchModal({msgOk:"Background sync is off. Watch data still syncs when you open the app."});return}
+    $("bgst").textContent="Starting… allow access to data in the background if Health Connect asks.";
+    const r=await bgEnable();watchModal(r)};
   $("shtg").onclick=async()=>{
     if(shOn()){try{localStorage.setItem(SH_KEY,"0")}catch(e){}return watchModal(res)}
     $("shtg").disabled=true;
@@ -1714,6 +1725,57 @@ function watchModal(res){
   $("whist").onclick=async()=>{const b=$("whist");b.disabled=true;b.textContent="Starting…";
     const r=await importHistory((d,t)=>{b.textContent=`Reading… back to ${d.toLocaleDateString(undefined,{month:"short",year:"numeric"})} (${t.steps+t.sleep+t.weight} filled)`});
     watchModal(r);if(r&&r.ok)render()};
+}
+// ---- background watch sync (Android app) ----
+// An hourly Android job reads Health Connect while the app is closed and sends the last three days to the bg_sync
+// database function with a device key (see supabase/schema.sql). The app's own sign-in is never shared with it.
+let _bg=null;
+function bgs(){
+  if(_bg)return _bg;
+  const C=window.Capacitor;if(!C)throw new Error("native bridge not found");
+  if(C.Plugins&&C.Plugins.BgSync)return _bg=C.Plugins.BgSync;
+  if(typeof C.nativePromise==="function")return _bg=new Proxy({},{get:(_,m)=>o=>C.nativePromise("BgSync",String(m),o||{})});
+  if(typeof C.registerPlugin==="function")return _bg=C.registerPlugin("BgSync");
+  throw new Error("native bridge has no way to call plugins");
+}
+const BG_KEY=KEY+".bg";   // "1" while background sync is on for this phone
+const bgOn=()=>localStorage.getItem(BG_KEY)==="1";
+function bgSettings(){
+  const k=dkDate(new Date()),O=opts();
+  const ticks=habitsForDay(k).map(h=>({id:h.id,val:tgtOf(h),target:stepsTarget(h)})).filter(t=>t.target>0);
+  return{url:CFG.SUPABASE_URL,anonKey:CFG.SUPABASE_ANON_KEY,unit:O.unit,goal:+O.goal||7,ticks};
+}
+const bgUnsupported=m=>/not implemented|UNIMPLEMENTED|not available|no way|not found/i.test(String(m||""));
+async function bgEnable(){
+  if(!sb||!user)return{msg:"Sign in first (More → Sign in & sync). Background sync saves to your account so your computer stays up to date too."};
+  let st;
+  try{st=await bgs().requestAccess()}
+  catch(e){return{msg:bgUnsupported(e&&e.message||e)?"This version of the Android app doesn't include background sync. Install the latest app from the download page, then try again.":"Couldn't ask Health Connect: "+(e&&e.message||e)}}
+  if(!st.bgAvailable)return{msg:"Health Connect on this phone can't share data in the background yet. Update Health Connect (or Android), then try again."};
+  if(!st.bgGranted)return{msg:"Background access wasn't allowed. Switch it on again and allow “Access data in the background”, or turn it on in Health Connect settings → App permissions → Habit Tracker."};
+  const r=await sb.rpc("bg_key_create");
+  if(r.error)return{msg:/bg_key_create|function|schema cache/i.test(r.error.message)?"The database isn't set up for background sync yet. Run supabase/schema.sql again in the Supabase SQL Editor, then switch this on.":"Couldn't create the device key: "+r.error.message};
+  try{await bgs().configure({enabled:true,key:r.data,...bgSettings()});await bgs().runNow()}
+  catch(e){try{await sb.rpc("bg_key_revoke")}catch(_){}return{msg:"Couldn't start background sync: "+(e&&e.message||e)}}
+  try{localStorage.setItem(BG_KEY,"1")}catch(e){}
+  return{ok:true,bg:true};
+}
+async function bgDisable(){
+  try{localStorage.removeItem(BG_KEY)}catch(e){}
+  try{await bgs().configure({enabled:false})}catch(e){}
+  try{if(sb&&user)await sb.rpc("bg_key_revoke")}catch(e){}
+}
+// keep the phone's copy of the settings current (steps habits, units, sleep goal) whenever the app opens
+async function bgRefresh(){
+  if(!isNativeApp()||!bgOn())return;
+  if(!user){bgDisable();return}
+  try{await bgs().configure({enabled:true,...bgSettings()})}catch(e){}
+}
+function bgStatusLine(st){
+  if(!st||!st.enabled)return"";
+  if(!st.lastRun)return"Waiting for its first run (Android decides the exact time; usually within the hour).";
+  const when=new Date(st.lastRun).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"});
+  return`${st.lastOk?"Last background sync":"Last background try"}: ${when} · ${st.lastResult||""}`;
 }
 function autoWatch(){
   if(!isNativeApp()||!localStorage.getItem(HS_KEY))return;
