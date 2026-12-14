@@ -316,6 +316,7 @@ td.x::after{content:"✕";font-weight:700;display:block;height:calc(var(--row) -
 .menu{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .menu button{display:flex;align-items:center;gap:12px;text-align:left;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:calc(15px*var(--fs))}
 .menu button span{font-size:calc(20px*var(--fs));width:26px;text-align:center}
+.menu button.on{border-color:var(--ink)}
 .menu small{display:block;color:var(--muted);font-size:calc(12px*var(--fs))}
 .hrow{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 /* number habits: count in the circle, progress bar along the bottom, − button beside the card */
@@ -415,6 +416,7 @@ button.chip.lnk{min-height:36px;padding-top:8px;padding-bottom:8px}
 
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

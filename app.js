@@ -12,7 +12,8 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
 const dk=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
 const dkDate=d=>dk(d.getFullYear(),d.getMonth(),d.getDate());
-const MONTHS=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+const cap1=s=>s?s[0].toLocaleUpperCase(LOC)+s.slice(1):s;
+const MONTHS=[...Array(12)].map((_,i)=>cap1(new Date(2026,i,1).toLocaleDateString(LOC,{month:"long"})));
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 // one set of line icons for the app's own buttons (habit emoji are the user's own and stay)
 const ICONS={
@@ -39,7 +40,8 @@ const ICONS={
   pause:'<path d="M9.5 6.5v11M14.5 6.5v11"/>',
   back:'<path d="M15 5.5 8.5 12l6.5 6.5"/>',
   spark:'<path d="M12 4.5 13.6 10.4 19.5 12 13.6 13.6 12 19.5 10.4 13.6 4.5 12 10.4 10.4z"/>',
-  moon:'<path d="M18.8 14.2A7.2 7.2 0 0 1 9.8 5.2a7.2 7.2 0 1 0 9 9z"/>'
+  moon:'<path d="M18.8 14.2A7.2 7.2 0 0 1 9.8 5.2a7.2 7.2 0 1 0 9 9z"/>',
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/>'
 };
 const ic=(n,cls="")=>`<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
 document.querySelectorAll("[data-ic]").forEach(el=>el.insertAdjacentHTML("afterbegin",ic(el.dataset.ic)));
@@ -176,7 +178,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!busy()&&!m
 const DEF_OPTS={unit:"kg",goal:7,f:{w:1,s:1,sc:1,m:1}};
 function opts(){const o=S.opts||{};return{unit:o.unit||"kg",goal:o.goal||7,f:{...DEF_OPTS.f,...(o.f||{})}}}
 const mkOf=k=>k.slice(0,7);
-const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MON=[...Array(12)].map((_,i)=>cap1(new Date(2026,i,1).toLocaleDateString(LOC,{month:"short"}).replace(".","")));
 const mkLabel=mk=>{const[y,m]=mk.split("-");return MON[+m-1]+" "+y};
 const mkShift=(mk,n)=>{const[y,m]=mk.split("-").map(Number);const d=new Date(y,m-1+n,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
 // A month uses its own plan if it has one, otherwise the nearest earlier plan, otherwise the starting habits.
@@ -205,7 +207,7 @@ function weekPaused(x,k){const m=monOf(k);for(let i=0;i<7;i++){const d=new Date(
 // What a day is judged on: daily habits, weekday habits that are due that day, and weekly-target habits only on the
 // days you did them (a bonus, never a miss: they're judged by the week instead).
 const countedFor=k=>{const e=peek(k);return habitsForDay(k).filter(x=>dueOn(x,k)&&(!isWk(x)||hitOf(e,x)))};
-const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const WD=[...Array(7)].map((_,i)=>cap1(new Date(2026,0,4+i).toLocaleDateString(LOC,{weekday:"short"}).replace(".","")));   // Sunday first (4 Jan 2026 is a Sunday)
 function schedText(x){const w=wkDays(x);return isWk(x)?`${x.f.w}× a week`:w?[1,2,3,4,5,6,0].filter(i=>w.includes(i)).map(i=>WD[i]).join(" "):"Every day"}
 // copy-on-write: edits go into this month's own plan, earlier months are never touched
 // habit colour label: red holds 0 none, 1 red, 2 yellow, 3 green (older versions only knew 0 and 1, so red habits stay red)
@@ -258,6 +260,7 @@ function applyUi(){
   const u=S.opts&&S.opts.ui;if(!u)return;
   try{
     if(u.lk&&JSON.stringify(u.lk)!==JSON.stringify(look()))saveLook(u.lk,true);
+    if(u.lg&&u.lg!==langPref()&&setLang(u.lg,true))return;   // another device picked a different language: switch to it
     if(u.th&&u.th!==(localStorage.getItem(KEY+".theme")||"auto")){localStorage.setItem(KEY+".theme",u.th);applyTheme()}
     if(u.rt&&typeof remCfg==="function"){const r=remCfg();if(r.t!==u.rt){r.t=u.rt;localStorage.setItem(KEY+".rem",JSON.stringify(r));if(r.on)scheduleReminders()}}
   }catch(e){}
@@ -285,13 +288,13 @@ function renderHUD(celebrate){
   const xp=totalXP(),l=lvlFor(xp),a=xpAt(l),b=xpAt(l+1);
   $("lvl").textContent="Lv "+l;
   $("xpfill").style.width=((xp-a)/(b-a)*100)+"%";
-  $("xptxt").textContent=`${(b-xp).toLocaleString()} XP to Lv ${l+1}`;
-  $("xpwrap").setAttribute("aria-label",`Level ${l}. ${xp.toLocaleString()} XP in total, ${(b-xp).toLocaleString()} to level ${l+1}. Tap for details`);
+  $("xptxt").textContent=`${(b-xp).toLocaleString(LOC)} XP to Lv ${l+1}`;
+  $("xpwrap").setAttribute("aria-label",`Level ${l}. ${xp.toLocaleString(LOC)} XP in total, ${(b-xp).toLocaleString(LOC)} to level ${l+1}. Tap for details`);
   $("xpwrap").dataset.xp=xp;
   if(celebrate&&lastLevel!==null&&l>lastLevel){toast(`🎉 Level up! You're Lv ${l}`);burst(innerWidth/2,90)}
   lastLevel=l;
 }
-$("xpwrap").onclick=()=>toast(`${(+$("xpwrap").dataset.xp).toLocaleString()} XP in total · +10 per habit, +25 for a perfect day, small bonuses for logging`);
+$("xpwrap").onclick=()=>toast(`${(+$("xpwrap").dataset.xp).toLocaleString(LOC)} XP in total · +10 per habit, +25 for a perfect day, small bonuses for logging`);
 $("xpwrap").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("xpwrap").click()}};
 // streak: unticked rest days neither add to nor break a streak
 // days a habit isn't due (Mon/Wed/Fri habits on a Tuesday) are skipped the same way.
@@ -371,8 +374,8 @@ const LINES=[
   "Biscuits optional, consistency mandatory.","Play for the long season, not the single match.","Doing your best beats being the best.",
 ];
 const dayNum=k=>{const[y,m,d]=k.split("-").map(Number);return Math.floor(Date.UTC(y,m-1,d)/864e5)};
-const lineFor=k=>LINES[((dayNum(k)%LINES.length)+LINES.length)%LINES.length];
-const mantraFor=mk=>S.mantras[mk]||LINES[(((+mk.slice(0,4))*12+(+mk.slice(5,7))-1)*7)%LINES.length];
+const lineFor=k=>tr(LINES[((dayNum(k)%LINES.length)+LINES.length)%LINES.length]);
+const mantraFor=mk=>S.mantras[mk]||tr(LINES[(((+mk.slice(0,4))*12+(+mk.slice(5,7))-1)*7)%LINES.length]);
 
 // ================= today =================
 function mini(p){
@@ -399,16 +402,16 @@ function renderToday(){
   for(let i=0;i<7;i++){
     const d=new Date(mon);d.setDate(mon.getDate()+i);const dkk=dkDate(d);
     const ind=isRest(dkk)&&!doneCount(dkk)?`<span class="mini rs">${ic("moon")}</span>`:mini(pctOf(dkk));
-    wk+=`<button class="wd ${dkk===k?"sel":""} ${dkk===todayK?"tdy":""} ${dkk>todayK?"future":""}" data-go="${dkk}" aria-label="${d.toDateString()}"><span>${d.toLocaleDateString(undefined,{weekday:"narrow"})}</span><b>${d.getDate()}</b>${ind}</button>`;
+    wk+=`<button class="wd ${dkk===k?"sel":""} ${dkk===todayK?"tdy":""} ${dkk>todayK?"future":""}" data-go="${dkk}" aria-label="${esc(d.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}"><span>${d.toLocaleDateString(LOC,{weekday:"narrow"})}</span><b>${d.getDate()}</b>${ind}</button>`;
   }
   const hr=now.getHours(),greet=hr<5?"Still up?":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
   const diff=Math.round((new Date(todayK)-new Date(k))/864e5);
-  const sub=isT?sel.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}):
-    `${sel.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})} · ${diff>0?diff+" day"+(diff>1?"s":"")+" ago":"in "+(-diff)+" day"+(diff<-1?"s":"")}`;
+  const sub=isT?sel.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"}):
+    `${sel.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"})} · ${diff>0?diff+" day"+(diff>1?"s":"")+" ago":"in "+(-diff)+" day"+(diff<-1?"s":"")}`;
   const msg=!hs.length?"Add some habits to begin":!total?"Nothing due today":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
   const R=32,C=2*Math.PI*R;
   let h=(isT?"":`<div class="tdyrow"><button class="btn" id="gotoday">↩ Back to today</button></div>`)+`<div class="week">${wk}</div>`;
-  h+=`<div class="head"><div class="txt"><h1>${isT?esc(greet):esc(sel.toLocaleDateString(undefined,{weekday:"long"}))}</h1><p>${esc(sub)}</p><p><b>${esc(msg)}</b></p></div>
+  h+=`<div class="head"><div class="txt"><h1>${isT?esc(greet):esc(sel.toLocaleDateString(LOC,{weekday:"long"}))}</h1><p>${esc(sub)}</p><p><b>${esc(msg)}</b></p></div>
    <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"Rest":done+"/"+total}</div></div></div>`;
   h+=`<div class="qline">${esc(lineFor(k))}</div>`;
   { // check-in banner: reminder is on, its time has passed, and nothing is logged today yet
@@ -430,7 +433,7 @@ function renderToday(){
   h+=`<div class="card" style="margin-top:14px"><div class="chead"><h2>Daily log</h2><button class="btn ${rest?"pri":""}" id="restbtn" aria-pressed="${rest}">😴 Rest day</button></div>
     ${fld.length?`<div class="log" style="grid-template-columns:repeat(${fld.length},1fr)">${fld.join("")}</div>`:""}
     ${O.f.m?`<div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>`:""}
-    <div class="chips"><span class="chip">+${dayXP(peek(k),k)} XP</span>${e.s?`<span class="chip">😴 ${esc(e.s)}h</span>`:""}${e.w?`<span class="chip">⚖️ ${esc(e.w)} ${O.unit}</span>`:""}${e.st?`<span class="chip">👟 ${(+e.st).toLocaleString()} steps</span>`:""}<span class="chip lnk" id="planchip">${ic("cal")}${esc(mkLabel(mkOf(k)))} habits</span></div></div>`;
+    <div class="chips"><span class="chip">+${dayXP(peek(k),k)} XP</span>${e.s?`<span class="chip">😴 ${esc(e.s)}h</span>`:""}${e.w?`<span class="chip">⚖️ ${esc(e.w)} ${O.unit}</span>`:""}${e.st?`<span class="chip">👟 ${(+e.st).toLocaleString(LOC)} steps</span>`:""}<span class="chip lnk" id="planchip">${ic("cal")}${esc(mkLabel(mkOf(k)))} habits</span></div></div>`;
   h+=weekCard(mon,todayK);
   $("vToday").innerHTML=h;
   $("vToday").querySelectorAll(".wd").forEach(b=>b.onclick=()=>{const[y,m,d]=b.dataset.go.split("-");sel=new Date(+y,+m-1,+d);renderToday()});
@@ -509,7 +512,7 @@ function renderHome(){
   const hr=now.getHours(),greet=hr<5?"Still up?":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
   const msg=!hs.length?"Plan some habits to begin":!total?"Nothing due today":done===total?"Perfect day!":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
   const R=32,C=2*Math.PI*R;
-  let h=`<div class="head"><div class="txt"><h1>${esc(greet)}</h1><p>${esc(now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))}</p><p><b>${esc(msg)}</b></p></div>
+  let h=`<div class="head"><div class="txt"><h1>${esc(greet)}</h1><p>${esc(now.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"}))}</p><p><b>${esc(msg)}</b></p></div>
    <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"Rest":done+"/"+total}</div></div></div>`;
   h+=`<div class="qline">${esc(lineFor(todayK))}</div>`;
   // in the first week of a month: last month's recap, until it's been opened or dismissed
@@ -536,7 +539,7 @@ function renderHome(){
   const tiles=[],lw=O.f.w?latestVal("w"):null,ls=O.f.s?latestVal("s"):null,lst=latestVal("st");
   if(lw){const d=weightDelta(lw[0],lw[1]);tiles.push(`<div><b>${lw[1]} ${O.unit}</b><span>weight · ${d==null?agoText(lw[0]):(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(1)+" in a week"}</span></div>`)}
   if(ls){const sc=peek(ls[0]).sc;tiles.push(`<div><b>${ls[1]}h</b><span>sleep · ${ls[0]===todayK?"last night":agoText(ls[0])}${sc?" · score "+esc(sc):""}</span></div>`)}
-  if(lst){tiles.push(`<div><b>${Math.round(lst[1]).toLocaleString()}</b><span>steps · ${lst[0]===todayK?"today":agoText(lst[0])} · goal ${kfmt(stepGoal())}</span></div>`)}
+  if(lst){tiles.push(`<div><b>${Math.round(lst[1]).toLocaleString(LOC)}</b><span>steps · ${lst[0]===todayK?"today":agoText(lst[0])} · goal ${kfmt(stepGoal())}</span></div>`)}
   if(tiles.length)h+=`<div class="card"><div class="chead"><h2>Latest</h2></div><div class="tstats" style="grid-template-columns:repeat(${tiles.length},1fr)">${tiles.join("")}</div></div>`;
   const mon=new Date(now);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
   h+=weekCard(mon,todayK);
@@ -572,11 +575,11 @@ function renderYear(){
   let cells="",months="",weeks=0,todayWeek=-1;
   for(const d=new Date(start);d<=dec31||((d.getDay()+6)%7)!==0;d.setDate(d.getDate()+1)){
     const wd=(d.getDay()+6)%7;
-    if(wd===0){weeks++;months+=`<div>${d.getFullYear()===yr&&d.getDate()<=7?d.toLocaleDateString(undefined,{month:"short"}):""}</div>`}
+    if(wd===0){weeks++;months+=`<div>${d.getFullYear()===yr&&d.getDate()<=7?d.toLocaleDateString(LOC,{month:"short"}):""}</div>`}
     if(d.getFullYear()!==yr){cells+=`<span></span>`;continue}
     const k=dkDate(d);if(k===todayK)todayWeek=weeks-1;
     const rs=isRest(k)&&!isOn(k);
-    cells+=`<button class="cell l${level(k)} ${rs?"rest":""} ${k>todayK?"fut":""} ${k===todayK?"tdy":""}" data-k="${k}" aria-label="${d.toDateString()}${isOn(k)?", done":rs?", rest day":""}"></button>`;
+    cells+=`<button class="cell l${level(k)} ${rs?"rest":""} ${k>todayK?"fut":""} ${k===todayK?"tdy":""}" data-k="${k}" aria-label="${esc(d.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}${isOn(k)?", done":rs?", rest day":""}"></button>`;
   }
   let ticks=0,active=0,best=0,run=0,perfect=0,elapsed=0;
   for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){
@@ -594,7 +597,7 @@ function renderYear(){
   const nowY=new Date().getFullYear();let h=`<div class="ynav"><button class="ibtn" id="yp" aria-label="Previous year">‹</button><b>${yr}</b><button class="ibtn" id="yn" aria-label="Next year">›</button></div>${yr!==nowY?`<div style="text-align:center;margin:-4px 0 10px"><button class="planbtn" id="ynow">↩ Back to ${nowY}</button></div>`:""}
    <select class="sel-habit" id="ysel" aria-label="Habit"><option value="all">All habits</option>${AH.map(x=>`<option value="${esc(x.id)}" ${x.id===yHabit?"selected":""}>${esc((x.e?x.e+" ":"")+x.name)}</option>`).join("")}</select>
    <div class="card"><div class="heat" id="heat"><div class="mrow">${months}</div><div class="grid">${cells}</div></div>
-   <div class="legend"><span class="cell rest"></span> rest day &nbsp; Less <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> More</div></div>
+   <div class="legend"><span class="cell rest"></span> <span>rest day</span> &nbsp; <span>Less</span> <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> <span>More</span></div></div>
    ${trendsHTML()}
    <div class="card"><h2>${yHabit==="all"?"The year so far":"Habit stats"}</h2><div class="stats">
     <div class="stat"><b>${ticks}</b><span>✕ marked</span></div>
@@ -651,7 +654,7 @@ function seriesOf(field){
   return{pts,days,from,clipped};
 }
 const movAvg=pts=>pts.map(p=>{const w=pts.filter(q=>q.i<=p.i&&q.i>p.i-7);return{i:p.i,v:w.reduce((a,q)=>a+q.v,0)/w.length}});
-const shortDate=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+const shortDate=d=>d.toLocaleDateString(LOC,{day:"numeric",month:"short"});
 // Daily steps goal: the number in a "10,000 steps"-style habit, else 10,000.
 const stepGoal=()=>{let g=0;for(const h of allHabits()){const t=stepsTarget(h);if(t>g)g=t}return g||10000};
 const kfmt=n=>n>=1000?(Math.round(n/100)/10)+"k":String(Math.round(n));
@@ -672,13 +675,13 @@ function chartSVG(kind,s){
   // date labels: as many as fit (about one per 90px), first and last always shown
   const wk=s.days<=8,nl=Math.max(2,Math.min(s.days,Math.floor(pw/(wk?40:90))+1));
   for(let j=0;j<nl;j++){const i=Math.round(j*(s.days-1)/(nl-1)),d=new Date(s.from);d.setDate(d.getDate()+i);
-    g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${j===0?"start":j===nl-1?"end":"middle"}">${j===nl-1?"Today":wk?d.toLocaleDateString(undefined,{weekday:"short"}):shortDate(d)}</text>`}
+    g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${j===0?"start":j===nl-1?"end":"middle"}">${j===nl-1?"Today":wk?d.toLocaleDateString(LOC,{weekday:"short"}):shortDate(d)}</text>`}
   const unit=kind==="sleep"?"h":kind==="steps"?" steps":" "+O.unit;
   // today's steps are still counting, so today is drawn faded and left out of the average line
   const tK=dkDate(new Date()),live=p=>kind==="steps"&&p.k===tK,ap=s.pts.filter(p=>!live(p));
   const path=a=>a.map((p,j)=>(j&&p.i-a[j-1].i<=7?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");   // a gap of more than a week breaks the line rather than drawing straight across it
   const showAvg=ap.length>=5&&s.days>8,avPath=path(movAvg(ap));
-  const tip=p=>esc(p.d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+(kind==="steps"?Math.round(p.v).toLocaleString():p.v)+unit+(live(p)?" so far today":"")+(kind!=="steps"&&peek(p.k)&&peek(p.k).hs&&peek(p.k).hs[kind==="sleep"?"s":"w"]?" · from watch":kind!=="steps"?" · typed":""));
+  const tip=p=>esc(p.d.toLocaleDateString(LOC,{weekday:"short",day:"numeric",month:"short"})+" · "+(kind==="steps"?Math.round(p.v).toLocaleString(LOC):p.v)+unit+(live(p)?" so far today":"")+(kind!=="steps"&&peek(p.k)&&peek(p.k).hs&&peek(p.k).hs[kind==="sleep"?"s":"w"]?" · from watch":kind!=="steps"?" · typed":""));
   if(kind==="sleep"||kind==="steps"){
     const cw=pw/s.days,bw=Math.max(2,Math.min(16,cw*.72));
     g+=`<line class="tgt" x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}"/>`;
@@ -726,8 +729,8 @@ function trendsHTML(){
     const tK=dkDate(new Date()),done=st.pts.filter(p=>p.k!==tK),v=(done.length?done:st.pts).map(p=>p.v),g=stepGoal(),hit=v.filter(x=>x>=g).length;   // today is still counting, so it isn't in the stats
     th=`<div class="tsec"><h3 class="th">👟 Steps</h3>
       <div class="read" id="rd-t">Tap a bar to see its value</div><div class="tchart">${chartSVG("steps",st)}</div>
-      <div class="tstats"><div><b>${Math.round(avg(v)).toLocaleString()}</b><span>daily average</span></div><div><b>${Math.round(hit/v.length*100)}%</b><span>days ≥ ${g.toLocaleString()}</span></div><div><b>${Math.max(...v).toLocaleString()}</b><span>best day</span></div><div><b>${Math.round(v.reduce((a,b)=>a+b,0)).toLocaleString()}</b><span>total</span></div></div>
-      <div class="key"><i class="k-bg"></i>${g.toLocaleString()}+ <i class="k-bn"></i>70%+ <i class="k-br"></i>under 70% <i class="k-bt"></i>today so far ${trendRange===7?"":`<i class="k-av"></i>7-day average`}</div></div>`;
+      <div class="tstats"><div><b>${Math.round(avg(v)).toLocaleString(LOC)}</b><span>daily average</span></div><div><b>${Math.round(hit/v.length*100)}%</b><span>days ≥ ${g.toLocaleString(LOC)}</span></div><div><b>${Math.max(...v).toLocaleString(LOC)}</b><span>best day</span></div><div><b>${Math.round(v.reduce((a,b)=>a+b,0)).toLocaleString(LOC)}</b><span>total</span></div></div>
+      <div class="key"><i class="k-bg"></i>${g.toLocaleString(LOC)}+ <i class="k-bn"></i>70%+ <i class="k-br"></i>under 70% <i class="k-bt"></i>today so far ${trendRange===7?"":`<i class="k-av"></i>7-day average`}</div></div>`;
   }
   return `<div class="card"><h2>Trends</h2>${chips}<div class="tgrid">${wh}${sh}${th}</div></div>`;
 }
@@ -767,7 +770,7 @@ function weekCard(mon,todayK){
   const dchip=diff==null?"":`<span class="chip" style="color:${diff>=0?"var(--good-t)":"var(--red-t)"}">${diff>=0?"▲":"▼"} ${Math.abs(diff)} pts vs last week</span>`;
   const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   return `<div class="card" style="margin-top:14px"><div class="chead"><h2>${isCur?"This week":"Week of "+shortDate(mon)}</h2>${dchip}</div>
-    <div class="tstats">${tile(cur.pct==null?"–":cur.pct+"%","completion")}${tile(cur.perf,"perfect days")}${tile(cur.sl==null?"–":cur.sl.toFixed(1)+"h","avg sleep")}${tile(cur.sp==null?"–":Math.round(cur.sp).toLocaleString(),"avg steps")}</div></div>`;
+    <div class="tstats">${tile(cur.pct==null?"–":cur.pct+"%","completion")}${tile(cur.perf,"perfect days")}${tile(cur.sl==null?"–":cur.sl.toFixed(1)+"h","avg sleep")}${tile(cur.sp==null?"–":Math.round(cur.sp).toLocaleString(LOC),"avg steps")}</div></div>`;
 }
 
 // ================= month (journal spread) =================
@@ -790,7 +793,7 @@ function renderJournal(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),O=opts();
   const now=new Date(),isNow=now.getFullYear()===y&&now.getMonth()===m,td=now.getDate();
   const mk=`${y}-${pad(m+1)}`,hs=habitsFor(mk);
-  setMTitle(MONTHS[m][0]+MONTHS[m].slice(1).toLowerCase()+" "+y);
+  setMTitle(MONTHS[m]+" "+y);
   $("mantra").textContent=mantraFor(mk);
   let h="";
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d)),t=isNow&&d===td?"tdy":"";
@@ -812,7 +815,7 @@ function renderJournal(){
       t+=`<td class="${colCls(hb)} ${hit?"x":""} ${dueOn(hb,k)?"":"nd"}" data-k="${k}" data-h="${esc(hb.id)}"${isNum(hb)?` title="${v}/${tgtOf(hb)}${hb.u?" "+esc(hb.u):""}"`:""}>${isNum(hb)&&v&&!hit?`<span class="cv">${v}</span>`:""}</td>`}
     t+=(O.f.s?`<td class="num sep"><input type="number" step="0.25" data-k="${k}" data-f="s" value="${esc(e.s)}" aria-label="Sleep hours, day ${d}"></td>`:"")+
        (O.f.sc?`<td class="num"><input type="number" data-k="${k}" data-f="sc" value="${esc(e.sc)}" aria-label="Sleep score, day ${d}"></td>`:"")+
-       (hasSt?`<td class="stc ${e.st>=goalSt?"hit":""}" title="Steps from your watch">${e.st>0?(+e.st).toLocaleString():""}</td>`:"")+"</tr>";
+       (hasSt?`<td class="stc ${e.st>=goalSt?"hit":""}" title="Steps from your watch">${e.st>0?(+e.st).toLocaleString(LOC):""}</td>`:"")+"</tr>";
   }
   t+='</tbody><tfoot><tr><td class="dcol"></td>'+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak${isWk(hb)?" (weeks)":""}">🔥${streak(hb)}${isWk(hb)?"w":""}</td>`).join("")+"</tr></tfoot>";
   $("tbl").innerHTML=t;
@@ -824,7 +827,7 @@ function renderJournal(){
     else perfect=toggle(k,x.id);
     c.classList.toggle("x",hitOf(peek(k),x));renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
-  $("planm").textContent="⚙ Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":"");
+  $("planm").innerHTML=ic("cal")+esc("Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":""));
   { const n=new Date();$("mnow").hidden=(n.getFullYear()===y&&n.getMonth()===m);$("mrecap").hidden=!(y<n.getFullYear()||(y===n.getFullYear()&&m<n.getMonth()))||!monthStats(`${y}-${pad(m+1)}`); }
   drawSleep();renderQuests();alignSleep();
   // on a phone the table is its own scroll pane: start it at today, once per visit, so you don't begin at the 1st
@@ -897,7 +900,7 @@ function renderQuests(){
   const best=hs.filter(h=>!isWk(h)).map(h=>[h.name,streak(h)]).sort((a,b)=>b[1]-a[1])[0];
   $("quests").innerHTML=`<b>This month</b><br>Completion: ${pc}% (${done}/${poss})<br>⭐ Perfect days: ${perfect}<br>Days logged: ${logged}/${last}`+
    (rests?`<br>😴 Rest days: ${rests}`:"")+
-   (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(stn?`<br>👟 Avg steps: ${Math.round(stp/stn).toLocaleString()}`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"")+
+   (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(stn?`<br>👟 Avg steps: ${Math.round(stp/stn).toLocaleString(LOC)}`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"")+
    `<br><b>Quests</b> ${pc>=80?"✅":"⬜"} 80% completion · ${perfect>=7?"✅":"⬜"} 7 perfect days · ${logged>=20?"✅":"⬜"} log 20 days`;
   setFace(last?pc:null,perfect,logged,last);
 }
@@ -911,7 +914,7 @@ function setFace(pc,perfect,logged,last){
   if(pc==null){f.textContent="🗓️";f.title="This month hasn't started yet";f.setAttribute("aria-label",f.title);return}
   if(!logged)tier=FACES[0];else tier=[...FACES].reverse().find(t=>t[0]>0&&pc>=t[0])||FACES[1];
   const pick=tier[1][(new Date().getDate()+cur.getMonth())%tier[1].length];
-  f.textContent=pick;txt=`${tier[2]} (${pc}% so far${perfect?`, ${perfect} perfect day${perfect>1?"s":""}`:""})`;
+  f.textContent=pick;txt=`${tr(tier[2])} (${tr(pc+"% so far")}${perfect?", "+tr(`${perfect} perfect day${perfect>1?"s":""}`):""})`;
   f.title=txt;f.setAttribute("aria-label",txt);f.setAttribute("role","img");
 }
 
@@ -972,6 +975,7 @@ function moreModal(){
    <button id="ma"><span>${ic("cloud")}</span><div>${user?"Account & sync":"Sign in & sync"}<small>${user?esc(user.email):cloudConfigured?"Keep your journal on all your devices":"Sync isn't set up on this copy"}</small></div></button>
    <button id="mr"><span>${ic("bell")}</span><div>Daily reminder<small>${remCfg().on?"On, every day at "+esc(remCfg().t):"Get a nudge to log your day"}</small></div></button>
    <button id="ml"><span>${ic("font")}</span><div>Fonts &amp; size<small>Pick a font and make the text bigger or smaller</small></div></button>
+   <button id="mg"><span>${ic("globe")}</span><div>Language<small>${langPref()==="auto"?esc(tf("Auto ({0})",LANGS[LANG])):esc(LANGS[LANG])}</small></div></button>
    <button id="mw"><span>${ic("watch")}</span><div>Watch sync<small>${isNativeApp()?"Steps, sleep and weight from Health Connect":"Samsung watch & Health Connect (Android app)"}</small></div></button>
    <button id="mt"><span>${ic(th==="dark"?"moon":"theme")}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
    <button id="mb"><span>${ic("data")}</span><div>Your data<small>Export, restore or delete</small></div></button></div>
@@ -984,6 +988,7 @@ function moreModal(){
   $("mb").onclick=()=>dataModal();
   $("mw").onclick=()=>watchModal();
   $("ml").onclick=()=>lookModal();
+  $("mg").onclick=()=>langModal();
   $("mr").onclick=()=>reminderModal();
   $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();setUi("th",n);moreModal()};
 }
@@ -996,13 +1001,29 @@ function lookModal(){
    <div class="optrow"><span>Use it for everything<br><small style="color:var(--muted)">Off: only habit names, quotes and the Month page</small></span><button class="tg ${L.all?"on":""}" id="lall" role="switch" aria-checked="${!!L.all}" aria-label="Use this font for everything"></button></div>
    <p style="margin:14px 0 6px"><b>Text size</b></p>
    <div class="seg" style="width:100%">${SIZES.map(([n,v])=>`<button data-sz="${v}" class="${L.s===v?"on":""}" style="flex:1;padding:8px 2px">${n}</button>`).join("")}</div>
-   <p class="note">Saved on this device. The Month grid keeps its size so the rows stay lined up.</p>
+   <p class="note">Syncs to your other devices. The Month grid keeps its size so the rows stay lined up.</p>
    <div class="rowm sp"><button class="btn" id="lreset">Reset</button><button class="btn pri" id="ldone">Done</button></div>`);
   $("modal").querySelectorAll("[data-fk]").forEach(b=>b.onclick=()=>{const x=look();x.f=b.dataset.fk;saveLook(x);lookModal()});
   $("modal").querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>{const x=look();x.s=+b.dataset.sz;saveLook(x);lookModal()});
   $("lall").onclick=()=>{const x=look();x.all=x.all?0:1;saveLook(x);lookModal()};
   $("lreset").onclick=()=>{saveLook({f:"hand",all:0,s:1});lookModal()};
   $("ldone").onclick=closeModal;
+}
+// Language: Auto follows the device. The choice travels with your account (S.opts.ui.lg) like the font does.
+function setLang(v,fromSync){
+  if(!LANGS[v]&&v!=="auto")return false;
+  try{localStorage.setItem(LANG_KEY,v);if(localStorage.getItem(LANG_KEY)!==v)return false}catch(e){return false}   // can't store it: don't reload in a loop
+  if(!fromSync)setUi("lg",v);
+  setTimeout(()=>location.reload(),fromSync?0:150);   // the whole page is redrawn in the new language
+  return true;
+}
+function langModal(){
+  const p=langPref(),row=(k,label,sub)=>`<button data-lg="${k}" aria-pressed="${p===k}"${p===k?' class="on"':""}><span>${p===k?"✓":""}</span><div>${label}${sub?`<small data-nt>${esc(sub)}</small>`:""}</div></button>`;
+  openModal(`<h2>Language</h2><p class="note" style="margin-top:0">Auto follows your phone or computer's language.</p>
+   <div class="menu">${row("auto","Auto",LANGS[deviceLang()])}${Object.entries(LANGS).map(([k,n])=>row(k,`<i data-nt style="font-style:normal">${esc(n)}</i>`)).join("")}</div>
+   <div class="rowm"><button class="btn pri" id="lgdone">Done</button></div>`);
+  $("modal").querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{if(b.dataset.lg===p){closeModal();return}setLang(b.dataset.lg)});
+  $("lgdone").onclick=closeModal;
 }
 function prefsModal(){
   const O=opts();
@@ -1043,7 +1064,7 @@ function habitsModal(mk,confirmId){
   const inL=new Set(L.map(x=>x.id)),gone=allHabits().filter(x=>!inL.has(x.id));
   let h=`<h2>Plan your habits</h2>
    <div class="ynav" style="margin:6px 0 4px"><button class="ibtn" id="pm" aria-label="Previous month">‹</button><b>${esc(mkLabel(mk))}</b><button class="ibtn" id="nm" aria-label="Next month">›</button></div>
-   <p>${esc(inheritTxt)} Changes apply from <b>${esc(mkLabel(mk))}</b> onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked. Tap a habit's dot to label it <b>green</b>, <b>yellow</b> or <b>red</b>, and 📅 under it to choose how often (set days, or a number of times a week) or give it a daily number to reach.</p>`;
+   <p>${esc(inheritTxt)}</p><p>${esc("Changes apply from "+mkLabel(mk)+" onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked.")}</p><p class="note">Tap a habit's dot to give it a colour label, and the line under it to choose how often (set days, or a number of times a week) or give it a daily number to reach.</p>`;
   L.forEach((x,i)=>{
     h+=`<div class="hrow"><button class="dot ${colCls(x)}" data-c="${i}" aria-label="Colour for ${esc(x.name)}: ${colName(x)}. Tap to change"></button>
     <button type="button" class="emo ${x.e?"":"none"}" data-e="${i}" aria-label="Emoji for ${esc(x.name)}: ${x.e?esc(x.e):"none"}. Tap to choose">${x.e?esc(x.e):"🙂"}</button>
@@ -1068,7 +1089,7 @@ function habitsModal(mk,confirmId){
   m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.x];
     if(confirmId===x.id){planFor(mk).splice(+b.dataset.x,1);redo()}else habitsModal(mk,x.id)});
   m.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const x=allHabits().find(q=>q.id===b.dataset.b);if(x){planFor(mk).push({...x});redo()}});
-  $("hadd").onclick=()=>{if(planFor(mk).length>=MAX_HABITS){toast("That's the maximum: "+MAX_HABITS+" habits in a month");return}planFor(mk).push({id:"h"+Date.now().toString(36),name:"New habit",red:0});pushConfig();habitsModal(mk);
+  $("hadd").onclick=()=>{if(planFor(mk).length>=MAX_HABITS){toast("That's the maximum: "+MAX_HABITS+" habits in a month");return}planFor(mk).push({id:"h"+Date.now().toString(36),name:tr("New habit"),red:0});pushConfig();habitsModal(mk);
     const ins=$("modal").querySelectorAll("[data-n]");const l=ins[ins.length-1];l.focus();l.select()};
   m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>habitOptsModal(mk,+b.dataset.o));
   if($("hclean"))$("hclean").onclick=()=>cleanupModal(mk);
@@ -1108,7 +1129,7 @@ function habitOptsModal(mk,i){
   const mode=isWk(x)?"w":wkDays(x)?"d":"e",days=wkDays(x)||[1,3,5],per=isWk(x)?x.f.w:3;
   const seg=(id,on,txt)=>`<button class="btn ${on?"pri":""}" data-mode="${id}" aria-pressed="${on}">${txt}</button>`;
   openModal(`<h2>${x.e?esc(x.e)+" ":""}${esc(x.name)}</h2>
-   <p style="margin:2px 0 10px">Applies from <b>${esc(mkLabel(mk))}</b> onward, like the rest of the plan.</p>
+   <p style="margin:2px 0 10px">${esc("Applies from "+mkLabel(mk)+" onward, like the rest of the plan.")}</p>
    <h3 style="margin:8px 0 6px">How often?</h3>
    <div class="segs">${seg("e",mode==="e","Every day")}${seg("d",mode==="d","Set days")}${seg("w",mode==="w","Times a week")}</div>
    <div id="o_d" ${mode==="d"?"":"hidden"}><div class="wdpick">${[1,2,3,4,5,6,0].map(d=>`<button class="btn ${days.includes(d)?"pri":""}" data-wd="${d}" aria-pressed="${days.includes(d)}">${WD[d]}</button>`).join("")}</div>
@@ -1128,7 +1149,7 @@ function habitOptsModal(mk,i){
   const drawPause=()=>{
     const t=dkDate(new Date()),pz=pauseOf(x,t),el=$("o_p");if(!el)return;
     if(pz){
-      el.innerHTML=`<p style="margin:0 0 8px">${ic("pause")} <b>Paused</b>${pz[1]?" until "+esc(shortDate(dateOfK(pz[1]))):" until you resume it"}. Paused days don't count as misses or break its streak.</p>
+      el.innerHTML=`<p style="margin:0 0 8px">${ic("pause")} ${esc(pz[1]?"Paused until "+shortDate(dateOfK(pz[1]))+".":"Paused until you resume it.")} Paused days don't count as misses or break its streak.</p>
         <div class="rowm"><button class="btn pri" id="presume">Resume now</button></div>`;
       $("presume").onclick=()=>{resumeHabit(x.id);drawPause();toast(`${x.name} resumed`)};
     }else{
@@ -1204,12 +1225,12 @@ function recapRows(s,p){
   const d=s.pct!=null&&p&&p.pct!=null?s.pct-p.pct:null;
   if(s.pct!=null)rows.push(["Completion",s.pct+"%",d==null?"":(d>=0?"▲ ":"▼ ")+Math.abs(d)+" pts vs "+MON[+p.mk.slice(5)-1]]);
   rows.push(["Perfect days",String(s.perf),s.logged+" days logged"]);
-  rows.push(["XP earned",s.xp.toLocaleString(),""]);
+  rows.push(["XP earned",s.xp.toLocaleString(LOC),""]);
   if(s.best)rows.push(["Best habit",nm(s.best.x),Math.round(s.best.pct*100)+"% of due days"]);
   if(s.streak)rows.push(["Longest streak",nm(s.streak.x),"🔥 "+s.streak.best+" days in a row"]);
   if(s.worst)rows.push(["Needs work",nm(s.worst.x),Math.round(s.worst.pct*100)+"% of due days"]);
   if(s.sleep!=null)rows.push(["Average sleep",s.sleep.toFixed(1)+"h",""]);
-  if(s.steps!=null)rows.push(["Average steps",Math.round(s.steps).toLocaleString(),"a day"]);
+  if(s.steps!=null)rows.push(["Average steps",Math.round(s.steps).toLocaleString(LOC),"a day"]);
   if(s.wn>=2){const c=s.w1-s.w0;rows.push(["Weight",(c>0?"+":"")+c.toFixed(1)+" "+O.unit,s.w0.toFixed(1)+" → "+s.w1.toFixed(1)])}
   return rows;
 }
@@ -1225,7 +1246,7 @@ function recapModal(mk){
   $("rclose").onclick=closeModal;
   $("rimg").onclick=async()=>{
     const im=await recapImage(title,rows,recapLine(s)),blob=im.blob,f=new File([blob],`habit-recap-${mk}.png`,{type:"image/png"});
-    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:title+" recap"});return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:tf("{0} recap",title)});return}}catch(e){if(e&&e.name==="AbortError")return}
     // no share sheet here (desktop, or inside the Android app): show the picture with a download link; on a phone, press and hold it to save
     const url=im.url;
     $("rout").innerHTML=`<img src="${url}" alt="${esc(title)} recap" style="width:100%;border-radius:12px;margin-top:10px"><p class="note">Press and hold the picture to save it, <a href="${url}" download="habit-recap-${mk}.png">download it</a>, or take a screenshot.</p>`;
@@ -1241,17 +1262,17 @@ function recapImage(title,rows,line){
   const bg=dark?"#1d1b18":"#f4ecdf",ink=dark?"#f3ede4":"#2b2620",mut=dark?"#b5ab9c":"#6d6457",acc="#e67e22";
   g.fillStyle=bg;g.fillRect(0,0,W,H);
   g.fillStyle=acc;g.fillRect(0,0,W,14);
-  g.fillStyle=mut;g.font="600 34px system-ui,sans-serif";g.fillText("HABIT TRACKER · MONTH RECAP",72,110);
+  g.fillStyle=mut;g.font="600 34px system-ui,sans-serif";g.fillText(tr("HABIT TRACKER · MONTH RECAP"),72,110);
   g.fillStyle=ink;g.font="800 76px system-ui,sans-serif";g.fillText(title,72,200);
   let y=300;
   for(const [l,v,sub] of rows){
-    g.fillStyle=mut;g.font="500 34px system-ui,sans-serif";g.fillText(l,72,y);
+    g.fillStyle=mut;g.font="500 34px system-ui,sans-serif";g.fillText(tr(l),72,y);
     g.fillStyle=ink;g.font="700 52px system-ui,sans-serif";const lim=sub?20:28,vv=v.length>lim?v.slice(0,lim-1)+"…":v;g.fillText(vv,72,y+60);
-    if(sub){g.fillStyle=mut;g.font="400 32px system-ui,sans-serif";g.textAlign="right";g.fillText(sub,W-72,y+56);g.textAlign="left"}
+    if(sub){g.fillStyle=mut;g.font="400 32px system-ui,sans-serif";g.textAlign="right";g.fillText(tr(sub),W-72,y+56);g.textAlign="left"}
     g.strokeStyle=dark?"#3a352f":"#ddd1bf";g.lineWidth=2;g.beginPath();g.moveTo(72,y+95);g.lineTo(W-72,y+95);g.stroke();
     y+=150;
   }
-  g.fillStyle=mut;g.font="italic 34px system-ui,sans-serif";g.fillText(line,72,H-60);
+  g.fillStyle=mut;g.font="italic 34px system-ui,sans-serif";g.fillText(tr(line),72,H-60);
   return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL("image/png")}),"image/png"));   // data: URL for the preview (the page only allows data: images)
 }
 // ================= emoji picker =================
@@ -1373,7 +1394,7 @@ function confirmDelete(kind,msg){
            acct:["Delete my account","Your account and all your cloud data will be deleted for good, and this device will be erased."]}[kind];
   openModal(`<h2>${T[0]}</h2><p style="margin-top:0">${T[1]}</p>
   <div class="err" id="xerr">${esc(msg||"")}</div>
-  <label for="xin" style="display:block;margin:8px 0 4px">Type <b>DELETE</b> to confirm</label>
+  <label for="xin" style="display:block;margin:8px 0 4px">Type DELETE to confirm</label>
   <input id="xin" class="fld" autocomplete="off" autocapitalize="characters" aria-label="Type DELETE to confirm">
   <div class="rowm sp" style="margin-top:14px"><button class="btn" id="xno">Cancel</button><button class="btn danger" id="xgo" disabled>${T[0]}</button></div>`);
   const inp=$("xin"),go=$("xgo");
@@ -1418,7 +1439,7 @@ async function capRender(){
     const fail=why=>{capToken="";box.innerHTML=`<div class="note" style="margin:0 0 6px">${esc(why)}</div><button type="button" class="btn" id="capretry">Try the security check again</button>`;$("capretry").onclick=capRender};
     api.render(box,{sitekey:CAP.key,theme:dark?"dark":"light",callback:tok=>{capToken=tok},"expired-callback":()=>{capToken=""},
       "timeout-callback":()=>{capToken=""},
-      "error-callback":code=>{fail("The security check couldn't run"+(code?" (code "+code+")":"")+". If this keeps happening, tell the app's owner this code.");return true}});
+      "error-callback":code=>{fail(tf("The security check couldn't run{0}. If this keeps happening, tell the app's owner this code.",code?" (code "+code+")":""));return true}});
   }catch(e){box.textContent="Couldn't load the security check. Check your connection and try again."}
 }
 const capNeeded=()=>CAP.key&&!capToken;
@@ -1473,7 +1494,7 @@ function accountModal(msg,mode){
   $("ago").onclick=go;
   $("apw").onkeydown=e=>{if(e.key==="Enter")go()};
   $("aem").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("apw").focus()}};
-  $("apt").onclick=()=>{const p=$("apw"),s=p.type==="password";p.type=s?"text":"password";$("apt").textContent=s?"🙈 Hide password":"👁 Show password"};
+  $("apt").onclick=()=>{const p=$("apw"),s=p.type==="password";p.type=s?"text":"password";$("apt").innerHTML=ic("eye")+esc(tr(s?"Hide password":"Show password"))};
   if($("afg"))$("afg").onclick=async()=>{const email=$("aem").value.trim();if(!email){$("aerr").textContent="Type your email first.";return}
     if(capNeeded()){$("aerr").textContent="Please complete the security check first.";return}
     $("afg").disabled=true;$("aerr").textContent="Sending…";
@@ -1547,7 +1568,7 @@ function obRender(){
     const sel=new Set(ob.picked);
     body=`<h1>Pick your habits</h1><p class="sub">Tap to choose. Every habit can be renamed later — make "10,000 steps" 12,000, say — and you can plan different habits each month while past months keep theirs.</p>
      <button class="btn" id="obv" style="margin-bottom:2px">${ic("spark")}Quick start: pick 11 popular habits for me</button>
-     <p class="sub" style="font-size:calc(12px*var(--fs));margin:4px 0 0">${STARTER_SET.map(id=>esc(obNameOf(id)[1])).join(", ")}. You can untick any of them.</p>`+
+     <p class="sub" style="font-size:calc(12px*var(--fs));margin:4px 0 0">${STARTER_SET.map(id=>esc(tr(obNameOf(id)[1]))).join(", ")}. You can untick any of them.</p>`+
      PRESETS.map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}${g==="Keep an eye on"?" <span style='text-transform:none;letter-spacing:0'>(shown in red)</span>":""}</h3><div class="pchips">`+l.map(([id,nm,em,red])=>`<button class="pc ${red?"red":""} ${sel.has(id)?"on":""}" data-p="${id}">${em} ${esc(nm)}</button>`).join("")+`</div></div>`).join("")+
      `<div class="pgroup"><h3>Your own</h3><div class="pchips">${ob.custom.map((c,i)=>`<button class="pc on ${colCls(c)}" data-cx="${i}">${esc((c.e?c.e+" ":"")+c.name)} ✕</button>`).join("")}</div>
       <div class="hrow" style="margin-top:8px"><button type="button" class="emo ${ob.cem?"":"none"}" id="cem" aria-label="Emoji for your new habit: ${ob.cem||"none"}. Tap to choose">${ob.cem||"🙂"}</button><input type="text" id="cnm" maxlength="30" placeholder="Add your own…" aria-label="Habit name"><button class="btn" id="cad">Add</button></div></div>`;
@@ -1563,7 +1584,7 @@ function obRender(){
     const n=ob.picked.length+ob.custom.length;
     body=`<div class="hero">${ic("today")}</div><h1 style="text-align:center">You're all set</h1>
      <p class="sub" style="text-align:center">${n} habit${n===1?"":"s"} ready to go. Tap them on the Today screen to tick them off.</p>
-     <div class="feat"><span>${ic("cal")}</span><div><b>Plan ahead</b><br><small>Open <b>More → Plan habits</b> to set up next month. Changes only affect that month onward.</small></div></div>
+     <div class="feat"><span>${ic("cal")}</span><div><b>Plan ahead</b><br><small>Open More → Plan habits to set up next month. Changes only affect that month onward.</small></div></div>
      ${cloudConfigured?`<div class="feat"><span>${ic("cloud")}</span><div><b>Sync your devices</b><br><small>Make a free account to use the journal on your phone and computer. Only you can read it.</small></div></div>`:""}`;
     foot=`<button class="btn" id="obb">Back</button>`+(cloudConfigured?`<button class="btn" id="obs">Start tracking</button><button class="btn pri" id="obc">Create account</button>`:`<button class="btn pri" id="obs">Start tracking</button>`);
   }
@@ -1593,7 +1614,7 @@ function obRender(){
 }
 function finishOb(createAccount){
   const hs=[];
-  for(const[,l]of PRESETS)for(const[id,nm,em,red]of l)if(ob.picked.includes(id))hs.push({id,name:nm,red:red?1:0,e:em});
+  for(const[,l]of PRESETS)for(const[id,nm,em,red]of l)if(ob.picked.includes(id))hs.push({id,name:tr(nm),red:red?1:0,e:em});
   // keep the order the person chose
   hs.sort((a,b)=>ob.picked.indexOf(a.id)-ob.picked.indexOf(b.id));
   for(const c of ob.custom)hs.push({id:c.id,name:c.name,red:0,...(c.e?{e:c.e}:{})});
@@ -1655,9 +1676,9 @@ function health(){
 const bridgeInfo=()=>{try{const C=window.Capacitor||{};return "bridge: "+Object.keys(C).slice(0,12).join(",")+(C.Plugins?" | plugins: "+Object.keys(C.Plugins).join(","):"")}catch(e){return ""}};
 // "10,000 steps" -> 10000, "12k steps" -> 12000, "Walk 15K+ Steps" -> 15000 (so renaming the habit changes the goal)
 function stepsTarget(h){
-  const m=/(\d[\d,.]*)\s*(k)?\s*\+?\s*(?:daily\s+)?steps/i.exec(h.name||"");
+  const m=/(\d[\d,.\u00a0\u202f ]*)\s*(k)?\s*\+?\s*(?:daily\s+)?(?:steps|pasos|pas|schritte|passos)\b/i.exec(h.name||"");   // in any of the app's languages
   if(!m)return h.id==="steps"?10000:0;
-  let n=parseFloat(m[1].replace(/,/g,""));if(m[2])n*=1000;
+  let n=parseFloat(m[1].replace(/[\s\u00a0\u202f]/g,"").replace(/[.,](?=\d{3}(\D|$))/g,"").replace(",","."));if(m[2])n*=1000;   // 10,000 · 10.000 · 10 000 · 12.5k
   return n>=100?n:0;
 }
 // setting a field by hand means it is no longer "from the watch"
@@ -1928,28 +1949,29 @@ async function watchSync(manual,forceSpan){
   }catch(e){return{msg:"Sync failed: "+(e&&e.message||e)+" ("+bridgeInfo()+")"}}
   finally{watchSync.busy=false}
 }
+const BG_SH="In the background it reads Health Connect; Samsung Health's own numbers replace them next time you open the app.";
 function watchSummary(r){
   if(!r)return"";
   if(r.bg)return`<p><b>Background sync is on.</b> Your phone sends new watch data about once an hour, even with the app closed. Android picks the exact times, and it may wait longer when the battery is low.</p>`;
   if(r.msgOk)return`<p>${esc(r.msgOk)}</p>`;
   if(r.msg)return`<p class="err" style="display:block">${esc(r.msg)}</p>`;
   const bits=[];
-  if(r.steps)bits.push(`steps for ${r.steps} day${r.steps===1?"":"s"}`);
-  if(r.sleep)bits.push(`${r.sleep} night${r.sleep===1?"":"s"} of sleep`);
-  if(r.scoreReal)bits.push(`${r.scoreReal} sleep score${r.scoreReal===1?"":"s"} from Samsung Health`);
-  if(r.score)bits.push(`${r.score} sleep score${r.score===1?"":"s"} (estimated)`);
-  if(r.weight)bits.push(`${r.weight} weigh-in${r.weight===1?"":"s"}`);
-  if(r.ticks)bits.push(`${r.ticks} habit${r.ticks===1?"":"s"} ticked`);
-  if(r.history)return(bits.length?`<p><b>History imported${r.samsung?" from Samsung Health":""}</b>${r.oldest?" (data found back to "+esc(new Date(r.oldest+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))+")":""}: ${esc(bits.join(", "))}.</p>`:`<p><b>Nothing older to add.</b> Either the days were already filled or Health Connect has no older data from Samsung Health.</p>`)+(r.errors&&r.errors.length?`<p class="err" style="display:block">${esc(r.errors.join(" · "))}</p>`:"");
+  if(r.steps)bits.push(tr(`steps for ${r.steps} day${r.steps===1?"":"s"}`));
+  if(r.sleep)bits.push(tr(`${r.sleep} night${r.sleep===1?"":"s"} of sleep`));
+  if(r.scoreReal)bits.push(tr(`${r.scoreReal} sleep score${r.scoreReal===1?"":"s"} from Samsung Health`));
+  if(r.score)bits.push(tr(`${r.score} sleep score${r.score===1?"":"s"} (estimated)`));
+  if(r.weight)bits.push(tr(`${r.weight} weigh-in${r.weight===1?"":"s"}`));
+  if(r.ticks)bits.push(tr(`${r.ticks} habit${r.ticks===1?"":"s"} ticked`));
+  if(r.history)return(bits.length?`<p><b>History imported${r.samsung?" from Samsung Health":""}</b>${r.oldest?" "+esc(tf("(data found back to {0})",new Date(r.oldest+"T12:00").toLocaleDateString(LOC,{day:"numeric",month:"short",year:"numeric"}))):""}: ${esc(bits.join(", "))}.</p>`:`<p><b>Nothing older to add.</b> Either the days were already filled or Health Connect has no older data from Samsung Health.</p>`)+(r.errors&&r.errors.length?`<p class="err" style="display:block">${esc(r.errors.join(" · "))}</p>`:"");
   let t=bits.length?`<p><b>Updated:</b> ${esc(bits.join(", "))}.</p>`:`<p><b>Up to date.</b> Found steps on ${r.found.steps} day${r.found.steps===1?"":"s"}, sleep on ${r.found.sleep}, weight on ${r.found.weight}; nothing new to add.</p>`;
-  if(r.skipped&&r.skipped.length)t+=`<p>Not allowed yet: ${esc(r.skipped.join(", "))}.</p>`;
+  if(r.skipped&&r.skipped.length)t+=`<p>Not allowed yet: ${esc(r.skipped.map(x=>tr(x)).join(", "))}.</p>`;
   if(r.errors&&r.errors.length)t+=`<p class="err" style="display:block">${esc(r.errors.join(" · "))}</p>`;
   return t;
 }
 function watchModal(res){
   if(!isNativeApp()){
-    openModal(`<h2>⌚ Watch sync</h2><p>Syncing steps, sleep and weight from a Samsung watch (or any app that writes to Health Connect) works in the <b>Android app</b>. Web pages can't read Health Connect.</p>
-     <p>Install the Android app on your phone, open <b>More → Watch sync</b> and allow access once.</p>
+    openModal(`<h2>⌚ Watch sync</h2><p>Syncing steps, sleep and weight from a Samsung watch (or any app that writes to Health Connect) works in the Android app. Web pages can't read Health Connect.</p>
+     <p>Install the Android app on your phone, open More → Watch sync and allow access once.</p>
      <div class="rowm sp"><a class="btn pri" href="${APK_URL}" rel="noopener" style="text-decoration:none;text-align:center">Download Android app</a><button class="btn" id="wclose">Close</button></div>
      <p class="note">After downloading, open the file and allow “install unknown apps” for your browser if Android asks.</p>`);
     $("wclose").onclick=closeModal;return;
@@ -1959,25 +1981,25 @@ function watchModal(res){
   if(nd.last&&!res)res={msg:`The app closed while it was running “${nd.last.calls.join(", ")}”. That step is skipped from now on, so the rest keeps working. Send a screenshot of this to get it fixed.`};
   if(crashed&&!res)res={msg:"The app closed while reading Samsung Health, so reading it directly has been switched off. Watch data still comes from Health Connect. The details below help fix it."};
   const last=+localStorage.getItem(HS_KEY)||0;
-  openModal(`<h2>⌚ Watch sync</h2><p>${shOn()?"Reads <b>steps, sleep and weight</b> straight from Samsung Health, with Health Connect filling in anything Samsung doesn't share.":"Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app."} Anything you type yourself is never overwritten, and a habit with a step count in its name (like “15K steps”) ticks itself when you reach it.</p>
+  openModal(`<h2>⌚ Watch sync</h2><p>${tr(shOn()?"Reads steps, sleep and weight straight from Samsung Health, with Health Connect filling in anything Samsung doesn't share.":"Reads steps, sleep and weight from Health Connect, which your Samsung watch fills through the Samsung Health app.")} Anything you type yourself is never overwritten, and a habit with a step count in its name (like “15K steps”) ticks itself when you reach it.</p>
    ${watchSummary(res)}
    ${crashed?`<p class="note" id="shcr" style="user-select:text;word-break:break-word">Looking for the error…</p><div class="rowm"><button class="btn" id="nretry">Try those steps again</button></div>`:""}
-   <p class="note" style="margin-bottom:6px">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
+   <p class="note" style="margin-bottom:6px">${esc(last?tf("Last synced {0}.",new Date(last).toLocaleString(LOC,{weekday:"short",hour:"numeric",minute:"2-digit"})):tr("Not synced yet."))} ${esc(tr("It also syncs by itself when you open the app."))}</p>
    <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
    <details class="note"><summary>Nothing showing up?</summary><p style="margin:6px 0 0">Open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then tap Sync now.</p></details>
    <h3 style="margin:16px 0 4px">Background sync</h3>
    <div class="optrow"><span>Sync in the background (about hourly)</span><button class="tg ${bgOn()?"on":""}" id="bgtg" role="switch" aria-checked="${bgOn()}" aria-label="Sync watch data in the background"></button></div>
-   <p class="note" id="bgst" style="margin-top:2px">${bgOn()?"Checking…":"Keeps steps, sleep and weight up to date while the app is closed, so your computer shows them too. Needs you to be signed in."}${shOn()?" In the background it reads Health Connect; Samsung Health's own numbers replace them next time you open the app.":""}</p>
+   <p class="note" id="bgst" style="margin-top:2px">${esc(tr(bgOn()?"Checking…":"Keeps steps, sleep and weight up to date while the app is closed, so your computer shows them too. Needs you to be signed in."))}${shOn()?" "+esc(tr(BG_SH)):""}</p>
    <h3 style="margin:16px 0 4px">Samsung Health (recommended)</h3>
-   <p class="note" style="margin-top:0">Reads straight from Samsung Health: the same <b>steps, sleep and weight</b> the Samsung Health app shows, your <b>whole history</b>, and Samsung's <b>real sleep score</b>. Without it, numbers come from Health Connect, which only has data from when you connected it and can differ from Samsung's, and the sleep score is an estimate.</p>
+   <p class="note" style="margin-top:0">Reads straight from Samsung Health: the same steps, sleep and weight the Samsung Health app shows, your whole history, and Samsung's real sleep score. Without it, numbers come from Health Connect, which only has data from when you connected it and can differ from Samsung's, and the sleep score is an estimate.</p>
    <div class="optrow"><span>Read straight from Samsung Health</span><button class="tg ${shOn()?"on":""}" id="shtg" role="switch" aria-checked="${shOn()}" aria-label="Read steps, sleep and weight straight from Samsung Health"></button></div>
    <p class="note" id="shst" style="margin-top:2px"></p>
    <details class="note"><summary>How to switch it on (one time)</summary>
     <ol style="margin:6px 0 0;padding-left:20px">
-     <li>Open <b>Samsung Health</b>, tap <b>⋮</b> (or ☰), then <b>Settings → About Samsung Health</b>.</li>
-     <li>Tap the <b>version number about 10 times</b>. A “Developer mode (Samsung Health Data SDK)” button appears.</li>
-     <li>Open it, accept the notice, and turn on <b>Developer Mode for Data Read</b>.</li>
-     <li>Come back here and switch the option above on, then allow <b>steps, sleep and weight</b> when Samsung Health asks.</li>
+     <li>Open Samsung Health, tap ⋮ (or ☰), then Settings → About Samsung Health.</li>
+     <li>Tap the version number about 10 times. A “Developer mode (Samsung Health Data SDK)” button appears.</li>
+     <li>Open it, accept the notice, and turn on Developer Mode for Data Read.</li>
+     <li>Come back here and switch the option above on, then allow steps, sleep and weight when Samsung Health asks.</li>
     </ol>
     <p style="margin:6px 0 0">Samsung only lets approved apps read this without developer mode, so it can stop working after a Samsung Health update. Health Connect fills in when it does.</p>
    </details>
@@ -1989,7 +2011,7 @@ function watchModal(res){
   if(crashed&&$("nretry"))$("nretry").onclick=()=>{nativeRetry();try{localStorage.removeItem(SHC_KEY)}catch(e){}closeModal();toast("Skipped steps will run again")};
   if(crashed)shealth().lastCrash().then(c=>{const el=$("shcr");if(el)el.textContent=c&&c.crash?"Error: "+c.crash:"No error was recorded (this happens if you closed the app yourself during a sync)."}).catch(()=>{const el=$("shcr");if(el)el.textContent=""});
   $("wset").onclick=()=>{try{health().openHealthConnectSettings()}catch(e){}};
-  if(bgOn())bgs().status().then(st=>{const el=$("bgst");if(el)el.textContent=(bgStatusLine(st)||"Background sync is on.")+(shOn()?" In the background it reads Health Connect; Samsung Health's own numbers replace them next time you open the app.":"")}).catch(()=>{});
+  if(bgOn())bgs().status().then(st=>{const el=$("bgst");if(el)el.textContent=tr(bgStatusLine(st)||"Background sync is on.")+(shOn()?" "+tr(BG_SH):"")}).catch(()=>{});
   $("bgtg").onclick=async()=>{const b=$("bgtg");b.disabled=true;
     if(bgOn()){await bgDisable();watchModal({msgOk:"Background sync is off. Watch data still syncs when you open the app."});return}
     $("bgst").textContent="Starting… allow access to data in the background if Health Connect asks.";
@@ -2014,13 +2036,13 @@ function watchModal(res){
   if(shOn())samsungKinds().then(k=>{const el=$("shst");if(!el)return;
     if(!k){el.textContent="Reading Samsung's sleep score. Install the latest Android app to read steps and weight from Samsung Health too.";return}
     const names={steps:"steps",sleep:"sleep",weight:"weight"},on=Object.keys(names).filter(n=>k[n]),off=Object.keys(names).filter(n=>!k[n]);
-    const list=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a.join("");
-    el.innerHTML=off.length?`Reading ${on.length?list(on):"nothing yet"} from Samsung Health. <button class="chip lnk" id="shall">Allow ${list(off)} too</button>`:"Reading steps, sleep and weight from Samsung Health.";
+    const list=a=>{a=a.map(x=>tr(x));return a.length>1?a.slice(0,-1).join(", ")+" "+tr("and")+" "+a[a.length-1]:a.join("")};
+    el.innerHTML=off.length?`${esc(tf("Reading {0} from Samsung Health.",on.length?list(on):tr("nothing yet")))} <button class="chip lnk" id="shall">${esc(tf("Allow {0} too",list(off)))}</button>`:esc(tr("Reading steps, sleep and weight from Samsung Health."));
     const b=$("shall");if(b)b.onclick=async()=>{b.disabled=true;const r=await askSamsungAll();const x=r&&(r.steps||r.weight||r.sleep)?await watchSync(true,30):null;watchModal(x||res);if(x&&x.ok)render()};
   });
   $("wsync").onclick=async()=>{$("wsync").disabled=true;$("wsync").textContent="Syncing…";const r=await watchSync(true);watchModal(r);if(r&&r.ok)render()};
   $("whist").onclick=async()=>{const b=$("whist");b.disabled=true;b.textContent="Starting…";
-    const r=await importHistory((d,t,src)=>{b.textContent=`Reading${src?" "+src:""}… back to ${d.toLocaleDateString(undefined,{month:"short",year:"numeric"})} (${t.steps+t.sleep+t.weight} filled)`});
+    const r=await importHistory((d,t,src)=>{b.textContent=`Reading${src?" "+src:""}… back to ${d.toLocaleDateString(LOC,{month:"short",year:"numeric"})} (${t.steps+t.sleep+t.weight} filled)`});
     watchModal(r);if(r&&r.ok)render()};
 }
 // ---- background watch sync (Android app) ----
@@ -2071,7 +2093,7 @@ async function bgRefresh(){
 function bgStatusLine(st){
   if(!st||!st.enabled)return"";
   if(!st.lastRun)return"Waiting for its first run (Android decides the exact time; usually within the hour).";
-  const when=new Date(st.lastRun).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"});
+  const when=new Date(st.lastRun).toLocaleString(LOC,{weekday:"short",hour:"numeric",minute:"2-digit"});
   return`${st.lastOk?"Last background sync":"Last background try"}: ${when} · ${st.lastResult||""}`;
 }
 function autoWatch(){
@@ -2110,13 +2132,13 @@ async function scheduleReminders(){
     if(!c.on)return;
     const perm=await N.checkPermissions();
     if(perm.display!=="granted")return;
-    try{await N.createChannel({id:"checkin",name:"Daily check-in",description:"A nudge to log your habits",importance:3,visibility:1})}catch(e){}
+    try{await N.createChannel({id:"checkin",name:tr("Daily check-in"),description:tr("A nudge to log your habits"),importance:3,visibility:1})}catch(e){}
     const[hh,mm]=c.t.split(":").map(Number),now=new Date(),list=[];
     for(let i=0;i<REM_DAYS;i++){
       const d=new Date(now);d.setDate(now.getDate()+i);d.setHours(hh,mm,0,0);
       if(d<=now)continue;                         // that time has passed today
       if(i===0&&loggedToday())continue;           // already checked in today: no nudge
-      list.push({id:7001+i,title:"Habit Tracker",body:REM_MSGS[(d.getDate()+i)%REM_MSGS.length],channelId:"checkin",isExactNotification:false,schedule:{at:d.toISOString(),allowWhileIdle:true}});
+      list.push({id:7001+i,title:"Habit Tracker",body:tr(REM_MSGS[(d.getDate()+i)%REM_MSGS.length]),channelId:"checkin",isExactNotification:false,schedule:{at:d.toISOString(),allowWhileIdle:true}});
     }
     if(list.length)await N.schedule({notifications:list});
   }catch(e){}
@@ -2130,7 +2152,7 @@ function reminderModal(msg){
    <div class="optrow"><span>Remind me every day</span><button class="tg ${c.on?"on":""}" id="rtg" role="switch" aria-checked="${c.on}" aria-label="Daily reminder"></button></div>
    <div class="optrow"><span>Time</span><input type="time" id="rtime" class="fld" value="${esc(c.t)}" style="width:auto" aria-label="Reminder time"></div>
    ${msg?`<p class="note" style="color:var(--ink)">${esc(msg)}</p>`:""}
-   ${nat?"":`<p class="note">Phone notifications need the <b>Android app</b>. In a browser you'll see a check-in reminder at the top of Today when you open the app after this time.</p>`}
+   ${nat?"":`<p class="note">Phone notifications need the Android app. In a browser you'll see a check-in reminder at the top of Today when you open the app after this time.</p>`}
    <div class="rowm sp">${nat?`<button class="btn" id="rtest">Send a test</button>`:"<span></span>"}<button class="btn pri" id="rdone">Done</button></div>`);
   $("rdone").onclick=closeModal;
   $("rtg").onclick=async()=>{
@@ -2152,8 +2174,8 @@ function reminderModal(msg){
       const N=notif();let p=await N.checkPermissions();
       if(p.display!=="granted")p=await N.requestPermissions();
       if(p.display!=="granted")return reminderModal("Notifications are blocked for this app. Turn them on in Android Settings → Apps → Habit Tracker → Notifications.");
-      try{await N.createChannel({id:"checkin",name:"Daily check-in",description:"A nudge to log your habits",importance:3,visibility:1})}catch(e){}
-      await N.schedule({notifications:[{id:7099,title:"Habit Tracker",body:"This is how your daily check-in will look. ✅",channelId:"checkin",isExactNotification:false,schedule:{at:new Date(Date.now()+5000).toISOString(),allowWhileIdle:true}}]});
+      try{await N.createChannel({id:"checkin",name:tr("Daily check-in"),description:tr("A nudge to log your habits"),importance:3,visibility:1})}catch(e){}
+      await N.schedule({notifications:[{id:7099,title:"Habit Tracker",body:tr("This is how your daily check-in will look. ✅"),channelId:"checkin",isExactNotification:false,schedule:{at:new Date(Date.now()+5000).toISOString(),allowWhileIdle:true}}]});
       toast("Test sent — it arrives in about 5 seconds");
     }catch(e){reminderModal("Couldn't send a test: "+(e&&e.message||e))}
   };
