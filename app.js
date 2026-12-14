@@ -1525,12 +1525,16 @@ function mergeHealth(d){
       if(String(e[f])===String(v)){if(ours&&ours!==src){const t=day(k);t.hs[f]=src;changed=true}return false}
       const t=day(k);t[f]=String(v);t.hs=t.hs||{};t.hs[f]=src;changed=true;return true;
     };
-    if(d.sleep&&d.sleep[k]>0&&fill("s",d.sleep[k]))res.sleep++;
+    // d.real.{s,w,st}[day] = the number came from Samsung Health itself (marked 2), so a Health Connect reading never replaces it
+    const rl=f=>d.real&&d.real[f]&&d.real[f][k]?2:1;
+    if(d.sleep&&d.sleep[k]>0&&fill("s",d.sleep[k],rl("s")))res.sleep++;
     if(d.score&&d.score[k]>0){const real=!!(d.scoreReal&&d.scoreReal[k]);if(fill("sc",d.score[k],real?2:1)){if(real)res.scoreReal++;else res.score++}}
-    if(d.weight&&d.weight[k]>0){const w=O.unit==="lb"?d.weight[k]*2.20462:d.weight[k];if(fill("w",w.toFixed(1)))res.weight++}
-    const n=d.steps&&d.steps[k];
+    if(d.weight&&d.weight[k]>0){const w=O.unit==="lb"?d.weight[k]*2.20462:d.weight[k];if(fill("w",w.toFixed(1),rl("w")))res.weight++}
+    let n=d.steps&&d.steps[k];
     if(n>0){
-      if(e.st!==n){day(k).st=n;changed=true;res.steps++}
+      const src=rl("st"),was=e.hs&&+e.hs.st||0;
+      if(src<was&&!(k===todayK&&n>(+e.st||0)))n=+e.st||0;   // keep Samsung's count; only today's can still go up
+      else if(e.st!==n||was!==src){const t=day(k);if(t.st!==n)res.steps++;t.st=n;if(src===2||was){t.hs=t.hs||{};t.hs.st=src}changed=true}
       for(const h of habitsForDay(k)){const t=stepsTarget(h);
         if(t&&n>=t&&!hitOf(e,h)){day(k).h[h.id]=tgtOf(h);changed=true;res.ticks++}}
     }
@@ -1577,15 +1581,63 @@ async function readHealth(days,types,until,noSamsung){   // until: read the days
     for(const k in hrs)if(k>=from)out.sleep[k]=hrs[k];
     for(const k in sc)if(k>=from)out.score[k]=sc[k];
   }catch(e){out.errors.push("sleep: "+(e&&e.message||e))}
-  if(shOn()&&!noSamsung)try{                                  // Samsung's real score replaces the estimate for the same night
-    const real=await readSamsungScores(days),from=dkDate(start);
-    for(const k in real)if(k>=from){out.score[k]=real[k];out.scoreReal[k]=1}
-  }catch(e){out.errors.push("Samsung sleep score: "+(e&&e.message||e))}
   if(types.includes("weight"))try{
     const r=await H.readSamples({dataType:"weight",startDate:start.toISOString(),endDate:end,limit:1000,ascending:true});
     for(const s of r.samples||[])out.weight[dkDate(new Date(s.startDate))]=s.value; // ascending, so the last one of a day wins
   }catch(e){out.errors.push("weight: "+(e&&e.message||e))}
+  if(shOn()&&!noSamsung){                                    // Samsung Health's own numbers win over Health Connect's
+    const kinds=await samsungKinds();
+    if(kinds&&(kinds.sleep||kinds.steps||kinds.weight)){
+      const sd=await readSamsung(dkDate(start),dkDate(endD),kinds);
+      overlaySamsung(out,sd);
+    }else try{                                               // older Android app, or only sleep allowed: just the real score
+      const real=await readSamsungScores(days),from=dkDate(start);
+      for(const k in real)if(k>=from){out.score[k]=real[k];out.scoreReal[k]=1}
+    }catch(e){out.errors.push("Samsung sleep score: "+(e&&e.message||e))}
+  }
   return out;
+}
+// ---- Samsung Health as the main source (steps, sleep hours, weight, score) ----
+// Health Connect only holds what Samsung Health copied into it since the two were connected, and its step totals can
+// differ from what the Samsung Health app shows. With Samsung access on, the app reads Samsung Health directly instead.
+async function samsungKinds(){                       // which kinds Samsung Health lets us read; null on an older Android app
+  try{return await shealth().statusAll()}catch(e){return null}
+}
+async function askSamsungAll(){
+  try{return await shealth().requestAll()}catch(e){return null}
+}
+// a session counts towards the night unless it's a daytime nap (ends between noon and 8pm and is under 3 hours)
+const isNap=s=>{const h=+String(s.end||"").slice(11,13);return s.minutes<180&&h>=12&&h<20};
+async function readSamsung(fromK,toK,kinds){
+  const out={steps:{},sleep:{},weight:{},score:{},errors:[]};
+  if(kinds.steps)try{
+    const r=await shealth().readSteps({from:fromK,to:toK});
+    for(const d of r.days||[])if(d.day>=fromK&&d.day<=toK&&d.steps>0)out.steps[d.day]=Math.round(d.steps);
+  }catch(e){out.errors.push("Samsung steps: "+(e&&e.message||e))}
+  if(kinds.sleep)try{
+    const r=await shealth().readSleep({from:fromK,to:toK}),tot={},main={};
+    for(const s of r.sessions||[]){
+      if(!(s.minutes>=15)||s.day<fromK||s.day>toK||isNap(s))continue;
+      tot[s.day]=(tot[s.day]||0)+s.minutes;          // a night split into pieces still adds up to the whole night
+      if(!main[s.day]||s.minutes>main[s.day].minutes)main[s.day]=s;
+    }
+    for(const k in tot)if(tot[k]>=30)out.sleep[k]=Math.round(tot[k]/60*100)/100;
+    for(const k in main)if(main[k].score>0)out.score[k]=Math.round(main[k].score);
+  }catch(e){out.errors.push("Samsung sleep: "+(e&&e.message||e))}
+  if(kinds.weight)try{
+    const r=await shealth().readWeight({from:fromK,to:toK}),last={};
+    for(const p of r.points||[])if(p.day>=fromK&&p.day<=toK&&p.kg>0&&(!last[p.day]||p.time>last[p.day].time))last[p.day]=p;
+    for(const k in last)out.weight[k]=Math.round(last[k].kg*10)/10;
+  }catch(e){out.errors.push("Samsung weight: "+(e&&e.message||e))}
+  return out;
+}
+function overlaySamsung(out,sd){                     // Samsung's numbers replace Health Connect's for the same day
+  out.real=out.real||{st:{},s:{},w:{}};out.scoreReal=out.scoreReal||{};
+  for(const k in sd.steps){out.steps[k]=sd.steps[k];out.real.st[k]=1}
+  for(const k in sd.sleep){out.sleep[k]=sd.sleep[k];out.real.s[k]=1}
+  for(const k in sd.weight){out.weight[k]=sd.weight[k];out.real.w[k]=1}
+  for(const k in sd.score){out.score[k]=sd.score[k];out.scoreReal[k]=1}
+  out.errors.push(...sd.errors);
 }
 // ---- full history import ----
 // Health Connect only lets apps read the 30 days before access was first granted, unless the user also allows
@@ -1599,13 +1651,17 @@ async function importHistory(onProgress){
     const H=health(),want=["steps","sleep","weight"];
     const st=await H.requestAuthorization({read:want,write:[],requestHistoryAccess:true});
     const types=want.filter(t=>(st.readAuthorized||[]).includes(t));
-    if(!types.length)return{msg:"No access was granted. Allow steps, sleep and weight, then try again."};
-    if(st.historyAccessAvailable===false)return{msg:"Health Connect on this phone is too old to share data older than 30 days. Update Health Connect (Play Store → Health Connect, or a system update), then try again."};
-    if(st.historyAccessAuthorized===false)return{msg:"Access to past data wasn't allowed. Tap Import again and allow it, or switch it on in Health Connect settings → App permissions → Habit Tracker."};
-    if(st.historyAccessAuthorized!==true)return{msg:"This version of the Android app can't ask for past data yet. Install the latest app from the download page, then try again."};
-    const floor=new Date(2020,0,1),tot={steps:0,sleep:0,weight:0,score:0,ticks:0},errs=new Set();
+    // with Samsung Health allowed, its full history is read directly, so Health Connect's past-data permission is optional
+    const kinds=shOn()?await samsungKinds():null,sOk=!!(kinds&&(kinds.sleep||kinds.steps||kinds.weight));
+    if(!sOk){
+      if(!types.length)return{msg:"No access was granted. Allow steps, sleep and weight, then try again."};
+      if(st.historyAccessAvailable===false)return{msg:"Health Connect on this phone is too old to share data older than 30 days. Update Health Connect (Play Store → Health Connect, or a system update), then try again."};
+      if(st.historyAccessAuthorized===false)return{msg:"Access to past data wasn't allowed. Tap Import again and allow it, or switch it on in Health Connect settings → App permissions → Habit Tracker."};
+      if(st.historyAccessAuthorized!==true)return{msg:"This version of the Android app can't ask for past data yet. Install the latest app from the download page, then try again."};
+    }
+    const floor=new Date(2020,0,1),tot={steps:0,sleep:0,weight:0,score:0,scoreReal:0,ticks:0},errs=new Set();
     let until=new Date(),empty=0,oldest=null,chunks=0;
-    while(until>floor&&empty<4&&chunks<40){
+    while(types.length&&until>floor&&empty<4&&chunks<40){
       const start=new Date(until);start.setDate(start.getDate()-60);
       const days=Math.max(1,Math.round((until-Math.max(start,floor))/864e5));
       const d=await readHealth(days,types,until,true);
@@ -1616,7 +1672,21 @@ async function importHistory(onProgress){
       chunks++;until=start;onProgress&&onProgress(start,tot);
       await new Promise(res=>setTimeout(res,50));       // let the screen update between chunks
     }
-    if(shOn())try{                                      // Samsung's real scores, for as far back as there is sleep data
+    // Samsung Health keeps everything, including what's older than Health Connect: read it a year at a time
+    if(sOk){
+      let to=new Date(),emptyY=0,years=0;
+      while(to>floor&&emptyY<2&&years<8){
+        const from=new Date(to);from.setDate(from.getDate()-364);if(from<floor)from.setTime(floor.getTime());
+        const sd=await readSamsung(dkDate(from),dkDate(to),kinds);sd.errors.forEach(e=>errs.add(e));
+        const ks=[...Object.keys(sd.steps),...Object.keys(sd.sleep),...Object.keys(sd.weight)].sort();
+        if(ks.length){emptyY=0;if(!oldest||ks[0]<oldest)oldest=ks[0]}else emptyY++;
+        const d={steps:{},sleep:{},weight:{},score:{},scoreReal:{},errors:[]};overlaySamsung(d,sd);
+        const r=mergeHealth(d);for(const k in tot)tot[k]+=r[k]||0;
+        years++;to=new Date(from);to.setDate(to.getDate()-1);onProgress&&onProgress(from,tot,"Samsung Health");
+        await new Promise(res=>setTimeout(res,50));
+      }
+      tot.samsung=true;
+    }else if(shOn())try{                                // older Android app: Samsung's real scores only
       const span=oldest?Math.ceil((Date.now()-new Date(oldest))/864e5)+2:60,real=await readSamsungScores(span);
       const r=mergeHealth({steps:{},sleep:{},weight:{},score:real,scoreReal:Object.fromEntries(Object.keys(real).map(k=>[k,1]))});tot.scoreReal=(tot.scoreReal||0)+(r.scoreReal||0);
     }catch(e){errs.add("Samsung sleep score: "+(e&&e.message||e))}
@@ -1664,7 +1734,7 @@ function watchSummary(r){
   if(r.score)bits.push(`${r.score} sleep score${r.score===1?"":"s"} (estimated)`);
   if(r.weight)bits.push(`${r.weight} weigh-in${r.weight===1?"":"s"}`);
   if(r.ticks)bits.push(`${r.ticks} habit${r.ticks===1?"":"s"} ticked`);
-  if(r.history)return(bits.length?`<p><b>History imported</b>${r.oldest?" (data found back to "+esc(new Date(r.oldest+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))+")":""}: ${esc(bits.join(", "))}.</p>`:`<p><b>Nothing older to add.</b> Either the days were already filled or Health Connect has no older data from Samsung Health.</p>`)+(r.errors&&r.errors.length?`<p class="err" style="display:block">${esc(r.errors.join(" · "))}</p>`:"");
+  if(r.history)return(bits.length?`<p><b>History imported${r.samsung?" from Samsung Health":""}</b>${r.oldest?" (data found back to "+esc(new Date(r.oldest+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))+")":""}: ${esc(bits.join(", "))}.</p>`:`<p><b>Nothing older to add.</b> Either the days were already filled or Health Connect has no older data from Samsung Health.</p>`)+(r.errors&&r.errors.length?`<p class="err" style="display:block">${esc(r.errors.join(" · "))}</p>`:"");
   let t=bits.length?`<p><b>Updated:</b> ${esc(bits.join(", "))}.</p>`:`<p><b>Up to date.</b> Found steps on ${r.found.steps} day${r.found.steps===1?"":"s"}, sleep on ${r.found.sleep}, weight on ${r.found.weight}; nothing new to add.</p>`;
   if(r.skipped&&r.skipped.length)t+=`<p>Not allowed yet: ${esc(r.skipped.join(", "))}.</p>`;
   if(r.errors&&r.errors.length)t+=`<p class="err" style="display:block">${esc(r.errors.join(" · "))}</p>`;
@@ -1687,20 +1757,21 @@ function watchModal(res){
    <h3 style="margin:16px 0 4px">Background sync</h3>
    <div class="optrow"><span>Sync in the background (about hourly)</span><button class="tg ${bgOn()?"on":""}" id="bgtg" role="switch" aria-checked="${bgOn()}" aria-label="Sync watch data in the background"></button></div>
    <p class="note" id="bgst" style="margin-top:2px">${bgOn()?"Checking…":"Keeps steps, sleep and weight up to date while the app is closed, so your computer shows them too. Needs you to be signed in."}</p>
-   <h3 style="margin:16px 0 4px">Sleep score</h3>
-   <p class="note" style="margin-top:0">Health Connect doesn't carry Samsung's score, so by default this is an <b>estimate</b> from your sleep stages: hours vs your goal, deep + REM share, and how unbroken the night was. Anything you type yourself replaces it.</p>
-   <div class="optrow"><span>Use Samsung's real sleep score</span><button class="tg ${shOn()?"on":""}" id="shtg" role="switch" aria-checked="${shOn()}" aria-label="Use Samsung Health's sleep score"></button></div>
-   <details class="note"><summary>How to switch on Samsung's score (one time)</summary>
+   <h3 style="margin:16px 0 4px">Samsung Health (recommended)</h3>
+   <p class="note" style="margin-top:0">Reads straight from Samsung Health: the same <b>steps, sleep and weight</b> the Samsung Health app shows, your <b>whole history</b>, and Samsung's <b>real sleep score</b>. Without it, numbers come from Health Connect, which only has data from when you connected it and can differ from Samsung's, and the sleep score is an estimate.</p>
+   <div class="optrow"><span>Read straight from Samsung Health</span><button class="tg ${shOn()?"on":""}" id="shtg" role="switch" aria-checked="${shOn()}" aria-label="Read steps, sleep and weight straight from Samsung Health"></button></div>
+   <p class="note" id="shst" style="margin-top:2px"></p>
+   <details class="note"><summary>How to switch it on (one time)</summary>
     <ol style="margin:6px 0 0;padding-left:20px">
      <li>Open <b>Samsung Health</b>, tap <b>⋮</b> (or ☰), then <b>Settings → About Samsung Health</b>.</li>
      <li>Tap the <b>version number about 10 times</b>. A “Developer mode (Samsung Health Data SDK)” button appears.</li>
      <li>Open it, accept the notice, and turn on <b>Developer Mode for Data Read</b>.</li>
-     <li>Come back here and switch the option above on, then allow sleep access when Samsung Health asks.</li>
+     <li>Come back here and switch the option above on, then allow <b>steps, sleep and weight</b> when Samsung Health asks.</li>
     </ol>
-    <p style="margin:6px 0 0">Samsung only lets approved apps read this without developer mode, so it can stop working after a Samsung Health update. The estimate fills in when it does.</p>
+    <p style="margin:6px 0 0">Samsung only lets approved apps read this without developer mode, so it can stop working after a Samsung Health update. Health Connect fills in when it does.</p>
    </details>
    <h3 style="margin:16px 0 4px">Older data</h3>
-   <p class="note" style="margin-top:0">Normal syncs only reach back about a month. Import everything your watch has (back to 2020) into empty days. Android will ask you to allow access to past data. Nothing you typed is changed.</p>
+   <p class="note" style="margin-top:0">Normal syncs only reach back about a month. Import everything into empty days (back to 2020): from Samsung Health when it's switched on above, otherwise from Health Connect, which will ask you to allow access to past data. Nothing you typed is changed.</p>
    <div class="rowm"><button class="btn" id="whist">⏳ Import full history</button></div>
    <div class="rowm"><button class="btn" id="wclose">Close</button></div>`);
   $("wclose").onclick=closeModal;
@@ -1714,10 +1785,11 @@ function watchModal(res){
     if(shOn()){try{localStorage.setItem(SH_KEY,"0")}catch(e){}return watchModal(res)}
     $("shtg").disabled=true;
     try{
-      const r=await shealth().requestAccess();
-      if(!(r&&r.granted))return watchModal({msg:"Samsung Health didn't allow sleep access. Switch it on again and tap Allow. If no permission screen appears, check that Developer Mode for Data Read is on (steps below)."});
+      let k=await askSamsungAll();                   // steps, sleep and weight; an older Android app can only ask for sleep
+      if(!k){const r=await shealth().requestAccess();k={sleep:!!(r&&r.granted)}}
+      if(!(k.sleep||k.steps||k.weight))return watchModal({msg:"Samsung Health didn't allow access. Switch it on again and tap Allow. If no permission screen appears, check that Developer Mode for Data Read is on (steps below)."});
       try{localStorage.setItem(SH_KEY,"1")}catch(e){}
-      const x=await watchSync(true,30);              // read the last month again so Samsung's scores replace the estimates
+      const x=await watchSync(true,30);              // read the last month again so Samsung's numbers replace Health Connect's
       watchModal(x);if(x&&x.ok)render();
     }catch(e){
       const m=String(e&&e.message||e);
@@ -1726,9 +1798,15 @@ function watchModal(res){
         :"Couldn't connect to Samsung Health: "+m+". If it mentions permission or developer mode, turn on Developer Mode for Data Read (steps below)."});
     }
   };
+  if(shOn())samsungKinds().then(k=>{const el=$("shst");if(!el)return;
+    if(!k){el.textContent="Reading Samsung's sleep score. Install the latest Android app to read steps and weight from Samsung Health too.";return}
+    const names={steps:"steps",sleep:"sleep",weight:"weight"},on=Object.keys(names).filter(n=>k[n]),off=Object.keys(names).filter(n=>!k[n]);
+    el.innerHTML=off.length?`Reading ${on.length?on.join(", "):"nothing yet"} from Samsung Health. <button class="chip lnk" id="shall">Allow ${off.join(" and ")} too</button>`:"Reading steps, sleep and weight from Samsung Health.";
+    const b=$("shall");if(b)b.onclick=async()=>{b.disabled=true;const r=await askSamsungAll();const x=r&&(r.steps||r.weight||r.sleep)?await watchSync(true,30):null;watchModal(x||res);if(x&&x.ok)render()};
+  });
   $("wsync").onclick=async()=>{$("wsync").disabled=true;$("wsync").textContent="Syncing…";const r=await watchSync(true);watchModal(r);if(r&&r.ok)render()};
   $("whist").onclick=async()=>{const b=$("whist");b.disabled=true;b.textContent="Starting…";
-    const r=await importHistory((d,t)=>{b.textContent=`Reading… back to ${d.toLocaleDateString(undefined,{month:"short",year:"numeric"})} (${t.steps+t.sleep+t.weight} filled)`});
+    const r=await importHistory((d,t,src)=>{b.textContent=`Reading${src?" "+src:""}… back to ${d.toLocaleDateString(undefined,{month:"short",year:"numeric"})} (${t.steps+t.sleep+t.weight} filled)`});
     watchModal(r);if(r&&r.ok)render()};
 }
 // ---- background watch sync (Android app) ----

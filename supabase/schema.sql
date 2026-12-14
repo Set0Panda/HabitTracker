@@ -131,8 +131,11 @@ begin
     if jsonb_typeof(nd->'h') is distinct from 'object' then nd := jsonb_set(nd, '{h}', '{}'::jsonb); end if;
     hs := case when jsonb_typeof(nd->'hs') = 'object' then nd->'hs' else '{}'::jsonb end;
     ch := false;
-    -- steps belong to the watch alone
-    if coalesce(v->>'st','') ~ '^\d{1,6}$' and (v->>'st')::int > 0 and coalesce(nd->>'st','') <> (v->>'st') then
+    -- steps belong to the watch alone. A day the app filled from Samsung Health itself (marked 2) keeps Samsung's count;
+    -- only today's can still go up, so steps keep moving while the app is closed
+    if coalesce(v->>'st','') ~ '^\d{1,6}$' and (v->>'st')::int > 0 and coalesce(nd->>'st','') <> (v->>'st')
+       and (coalesce(hs->>'st','') <> '2'
+            or (dd = current_date and (v->>'st')::int > coalesce(nullif(nd->>'st','')::numeric, 0))) then
       nd := jsonb_set(nd, '{st}', to_jsonb((v->>'st')::int)); ch := true;
     end if;
     -- sleep hours, weight, estimated sleep score: only into empty boxes, or ones the watch filled before
