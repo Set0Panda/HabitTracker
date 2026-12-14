@@ -1586,6 +1586,8 @@ async function readHealth(days,types,until,noSamsung){   // until: read the days
     for(const s of r.samples||[])out.weight[dkDate(new Date(s.startDate))]=s.value; // ascending, so the last one of a day wins
   }catch(e){out.errors.push("weight: "+(e&&e.message||e))}
   if(shOn()&&!noSamsung){                                    // Samsung Health's own numbers win over Health Connect's
+    shBusy(true);
+    try{
     const kinds=await samsungKinds();
     if(kinds&&(kinds.sleep||kinds.steps||kinds.weight)){
       const sd=await readSamsung(dkDate(start),dkDate(endD),kinds);
@@ -1594,8 +1596,16 @@ async function readHealth(days,types,until,noSamsung){   // until: read the days
       const real=await readSamsungScores(days),from=dkDate(start);
       for(const k in real)if(k>=from){out.score[k]=real[k];out.scoreReal[k]=1}
     }catch(e){out.errors.push("Samsung sleep score: "+(e&&e.message||e))}
+    }finally{shBusy(false)}
   }
   return out;
+}
+// If the app closes while it's reading Samsung Health (a crash in the native part), the mark below is still set when it
+// opens again: Samsung reading is then switched off, so the app can't keep crashing, and Watch sync says what happened.
+const SHB_KEY=KEY+".shbusy",SHC_KEY=KEY+".shcrash";
+function shBusy(on){try{on?localStorage.setItem(SHB_KEY,String(Date.now())):localStorage.removeItem(SHB_KEY)}catch(e){}}
+function shCrashCheck(){
+  try{if(localStorage.getItem(SHB_KEY)){localStorage.removeItem(SHB_KEY);localStorage.setItem(SH_KEY,"0");localStorage.setItem(SHC_KEY,"1")}}catch(e){}
 }
 // ---- Samsung Health as the main source (steps, sleep hours, weight, score) ----
 // Health Connect only holds what Samsung Health copied into it since the two were connected, and its step totals can
@@ -1673,7 +1683,7 @@ async function importHistory(onProgress){
       await new Promise(res=>setTimeout(res,50));       // let the screen update between chunks
     }
     // Samsung Health keeps everything, including what's older than Health Connect: read it a year at a time
-    if(sOk){
+    if(sOk){shBusy(true);try{
       let to=new Date(),emptyY=0,years=0;
       while(to>floor&&emptyY<2&&years<8){
         const from=new Date(to);from.setDate(from.getDate()-364);if(from<floor)from.setTime(floor.getTime());
@@ -1686,6 +1696,7 @@ async function importHistory(onProgress){
         await new Promise(res=>setTimeout(res,50));
       }
       tot.samsung=true;
+      }finally{shBusy(false)}
     }else if(shOn())try{                                // older Android app: Samsung's real scores only
       const span=oldest?Math.ceil((Date.now()-new Date(oldest))/864e5)+2:60,real=await readSamsungScores(span);
       const r=mergeHealth({steps:{},sleep:{},weight:{},score:real,scoreReal:Object.fromEntries(Object.keys(real).map(k=>[k,1]))});tot.scoreReal=(tot.scoreReal||0)+(r.scoreReal||0);
@@ -1748,9 +1759,13 @@ function watchModal(res){
      <p class="note">After downloading, open the file and allow “install unknown apps” for your browser if Android asks.</p>`);
     $("wclose").onclick=closeModal;return;
   }
+  shCrashCheck();
+  const crashed=!!localStorage.getItem(SHC_KEY);
+  if(crashed&&!res)res={msg:"The app closed while reading Samsung Health, so reading it directly has been switched off. Watch data still comes from Health Connect. The details below help fix it."};
   const last=+localStorage.getItem(HS_KEY)||0;
   openModal(`<h2>⌚ Watch sync</h2><p>Reads <b>steps, sleep and weight</b> from Health Connect, which your Samsung watch fills through the Samsung Health app. Anything you type yourself is never overwritten, and a habit with a step count in its name (like “15K steps”) ticks itself when you reach it.</p>
    ${watchSummary(res)}
+   ${crashed?`<p class="note" id="shcr" style="user-select:text;word-break:break-word">Looking for the error…</p>`:""}
    <p class="note" style="margin-bottom:6px">${last?"Last synced "+new Date(last).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"Not synced yet."} It also syncs by itself when you open the app.</p>
    <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
    <details class="note"><summary>Nothing showing up?</summary><p style="margin:6px 0 0">Open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then tap Sync now.</p></details>
@@ -1775,6 +1790,7 @@ function watchModal(res){
    <div class="rowm"><button class="btn" id="whist">⏳ Import full history</button></div>
    <div class="rowm"><button class="btn" id="wclose">Close</button></div>`);
   $("wclose").onclick=closeModal;
+  if(crashed)shealth().lastCrash().then(c=>{const el=$("shcr");if(el)el.textContent=c&&c.crash?"Error: "+c.crash:"No error was recorded (this happens if you closed the app yourself during a sync)."}).catch(()=>{const el=$("shcr");if(el)el.textContent=""});
   $("wset").onclick=()=>{try{health().openHealthConnectSettings()}catch(e){}};
   if(bgOn())bgs().status().then(st=>{const el=$("bgst");if(el)el.textContent=bgStatusLine(st)||"Background sync is on."}).catch(()=>{});
   $("bgtg").onclick=async()=>{const b=$("bgtg");b.disabled=true;
@@ -1788,7 +1804,7 @@ function watchModal(res){
       let k=await askSamsungAll();                   // steps, sleep and weight; an older Android app can only ask for sleep
       if(!k){const r=await shealth().requestAccess();k={sleep:!!(r&&r.granted)}}
       if(!(k.sleep||k.steps||k.weight))return watchModal({msg:"Samsung Health didn't allow access. Switch it on again and tap Allow. If no permission screen appears, check that Developer Mode for Data Read is on (steps below)."});
-      try{localStorage.setItem(SH_KEY,"1")}catch(e){}
+      try{localStorage.setItem(SH_KEY,"1");localStorage.removeItem(SHC_KEY)}catch(e){}try{shealth().lastCrash({clear:true})}catch(e){}
       const x=await watchSync(true,30);              // read the last month again so Samsung's numbers replace Health Connect's
       watchModal(x);if(x&&x.ok)render();
     }catch(e){
@@ -1861,6 +1877,7 @@ function bgStatusLine(st){
   return`${st.lastOk?"Last background sync":"Last background try"}: ${when} · ${st.lastResult||""}`;
 }
 function autoWatch(){
+  shCrashCheck();
   if(!isNativeApp()||!localStorage.getItem(HS_KEY))return;
   if(Date.now()-(+localStorage.getItem(HS_KEY)||0)<15*60000&&localStorage.getItem(KEY+".stepsfix2"))return;
   watchSync(false).then(r=>{if(r&&r.ok&&(r.steps||r.sleep||r.weight||r.ticks)){toast("⌚ Synced from your watch");if(!busy()&&!modalOpen())render()}});

@@ -53,9 +53,53 @@ public class ShealthSleepPlugin extends Plugin {
 
     private HealthDataStore store;
     private final Executor exec = Executors.newSingleThreadExecutor();
-    private static final Permission P_SLEEP = Permission.of(DataTypes.SLEEP, AccessType.READ);
-    private static final Permission P_STEPS = Permission.of(DataTypes.STEPS, AccessType.READ);
-    private static final Permission P_WEIGHT = Permission.of(DataTypes.BODY_COMPOSITION, AccessType.READ);
+
+    // Built when first needed (inside try blocks), so a Samsung Health that refuses a data type can't crash the app on load.
+    private static Permission pSleep() { return Permission.of(DataTypes.SLEEP, AccessType.READ); }
+    private static Permission pSteps() { return Permission.of(DataTypes.STEPS, AccessType.READ); }
+    private static Permission pWeight() { return Permission.of(DataTypes.BODY_COMPOSITION, AccessType.READ); }
+
+    // If the app ever crashes, keep a short note of why, so the web app can show it next time (no log access needed).
+    @Override
+    public void load() {
+        super.load();
+        final android.content.SharedPreferences prefs = getContext().getSharedPreferences("shealth", android.content.Context.MODE_PRIVATE);
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        if (prev instanceof CrashNote) return;
+        Thread.setDefaultUncaughtExceptionHandler(new CrashNote(prefs, prev));
+    }
+
+    private static final class CrashNote implements Thread.UncaughtExceptionHandler {
+        private final android.content.SharedPreferences prefs;
+        private final Thread.UncaughtExceptionHandler prev;
+        CrashNote(android.content.SharedPreferences prefs, Thread.UncaughtExceptionHandler prev) { this.prefs = prefs; this.prev = prev; }
+        @Override public void uncaughtException(Thread th, Throwable e) {
+            try {
+                StringBuilder sb = new StringBuilder();
+                Throwable c = e;
+                for (int depth = 0; c != null && depth < 4; depth++, c = c.getCause()) {
+                    if (depth > 0) sb.append(" | caused by ");
+                    sb.append(c.getClass().getName()).append(": ").append(String.valueOf(c.getMessage()));
+                    StackTraceElement[] st = c.getStackTrace();
+                    for (int i = 0; i < Math.min(4, st.length); i++) sb.append(" @ ").append(st[i].toString());
+                }
+                String s = sb.length() > 1500 ? sb.substring(0, 1500) : sb.toString();
+                prefs.edit().putString("crash", s).putLong("crashAt", System.currentTimeMillis()).commit();
+            } catch (Throwable ignored) { }
+            if (prev != null) prev.uncaughtException(th, e);
+        }
+    }
+
+    @PluginMethod
+    public void lastCrash(final PluginCall call) {
+        android.content.SharedPreferences p = getContext().getSharedPreferences("shealth", android.content.Context.MODE_PRIVATE);
+        JSObject r = new JSObject();
+        String s = p.getString("crash", null);
+        r.put("crash", s != null ? s : JSObject.NULL);
+        r.put("at", p.getLong("crashAt", 0));
+        if (Boolean.TRUE.equals(call.getBoolean("clear", false))) p.edit().remove("crash").remove("crashAt").apply();
+        call.resolve(r);
+    }
 
     private synchronized HealthDataStore store() {
         if (store == null) store = HealthDataService.getStore(getContext());
@@ -64,23 +108,23 @@ public class ShealthSleepPlugin extends Plugin {
 
     private Set<Permission> perms() {
         Set<Permission> s = new HashSet<>();
-        s.add(P_SLEEP);
+        s.add(pSleep());
         return s;
     }
 
     private Set<Permission> permsAll() {
         Set<Permission> s = new HashSet<>();
-        s.add(P_SLEEP);
-        s.add(P_STEPS);
-        s.add(P_WEIGHT);
+        s.add(pSleep());
+        s.add(pSteps());
+        s.add(pWeight());
         return s;
     }
 
     private static JSObject kinds(Set<Permission> granted) {
         JSObject r = new JSObject();
-        r.put("sleep", granted != null && granted.contains(P_SLEEP));
-        r.put("steps", granted != null && granted.contains(P_STEPS));
-        r.put("weight", granted != null && granted.contains(P_WEIGHT));
+        r.put("sleep", granted != null && granted.contains(pSleep()));
+        r.put("steps", granted != null && granted.contains(pSteps()));
+        r.put("weight", granted != null && granted.contains(pWeight()));
         return r;
     }
 
@@ -96,9 +140,13 @@ public class ShealthSleepPlugin extends Plugin {
         try {
             store().getGrantedPermissionsAsync(perms()).setCallback(exec,
                 granted -> {
-                    JSObject r = new JSObject();
-                    r.put("granted", granted != null && granted.containsAll(perms()));
-                    call.resolve(r);
+                    try {
+                        JSObject r = new JSObject();
+                        r.put("granted", granted != null && granted.containsAll(perms()));
+                        call.resolve(r);
+                    } catch (Throwable t) {
+                        call.reject(describe(t));
+                    }
                 },
                 t -> call.reject(describe(t)));
         } catch (Throwable t) {
@@ -110,7 +158,7 @@ public class ShealthSleepPlugin extends Plugin {
     public void statusAll(final PluginCall call) {
         try {
             store().getGrantedPermissionsAsync(permsAll()).setCallback(exec,
-                granted -> call.resolve(kinds(granted)),
+                granted -> { try { call.resolve(kinds(granted)); } catch (Throwable t) { call.reject(describe(t)); } },
                 t -> call.reject(describe(t)));
         } catch (Throwable t) {
             call.reject(describe(t));
@@ -119,12 +167,12 @@ public class ShealthSleepPlugin extends Plugin {
 
     @PluginMethod
     public void requestAccess(final PluginCall call) {
-        ask(call, perms(), false);
+        try { ask(call, perms(), false); } catch (Throwable t) { call.reject(describe(t)); }
     }
 
     @PluginMethod
     public void requestAll(final PluginCall call) {
-        ask(call, permsAll(), true);
+        try { ask(call, permsAll(), true); } catch (Throwable t) { call.reject(describe(t)); }
     }
 
     private void ask(final PluginCall call, final Set<Permission> want, final boolean perKind) {
@@ -138,12 +186,16 @@ public class ShealthSleepPlugin extends Plugin {
             try {
                 store().requestPermissionsAsync(want, activity).setCallback(exec,
                     granted -> {
-                        if (perKind) {
-                            call.resolve(kinds(granted));
-                        } else {
-                            JSObject r = new JSObject();
-                            r.put("granted", granted != null && granted.containsAll(want));
-                            call.resolve(r);
+                        try {
+                            if (perKind) {
+                                call.resolve(kinds(granted));
+                            } else {
+                                JSObject r = new JSObject();
+                                r.put("granted", granted != null && granted.containsAll(want));
+                                call.resolve(r);
+                            }
+                        } catch (Throwable t) {
+                            call.reject(describe(t));
                         }
                     },
                     t -> call.reject(describe(t)));
