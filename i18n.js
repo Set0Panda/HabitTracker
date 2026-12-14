@@ -3,7 +3,8 @@
 // and translates the screen as it is drawn: text, button labels, placeholders, tooltips and screen-reader labels.
 // Your own words (habit names, notes, the month's mantra) are never translated.
 // Strings with {0} {1} … are patterns: "{0} days ago" also matches "3 days ago".
-const LANGS={en:"English",es:"Español",fr:"Français",de:"Deutsch",pt:"Português"};
+const LANGS={en:"English",bg:"Български",cs:"Čeština",da:"Dansk",de:"Deutsch",el:"Ελληνικά",es:"Español",et:"Eesti",fi:"Suomi",fr:"Français",ga:"Gaeilge",hr:"Hrvatski",hu:"Magyar",it:"Italiano",ka:"ქართული",lt:"Lietuvių",lv:"Latviešu",mt:"Malti",nl:"Nederlands",pl:"Polski",pt:"Português",ro:"Română",ru:"Русский",sk:"Slovenčina",sl:"Slovenščina",sv:"Svenska",uk:"Українська"};
+for(const k in LANGS)if(!"en es fr de pt uk ru ka it nl pl cs".split(" ").includes(k))delete LANGS[k];   // languages still being written stay hidden
 const LANG_KEY="habitjournal.v3.lang";
 function langPref(){try{return localStorage.getItem(LANG_KEY)||"auto"}catch(e){return "auto"}}
 function deviceLang(){
@@ -17,16 +18,28 @@ const LOC=(()=>{const n=navigator.language||"";return n.slice(0,2).toLowerCase()
 try{document.documentElement.lang=LANG}catch(e){}
 
 const T_EXACT=new Map(),T_TPL=new Map(),T_PAT=[];
+// Spanish, French, German and Portuguese live in the rows below, one column each.
+// Every other language has its own file, lang/<code>.js, listing translations in the same order as the
+// English column; only the file for the language in use is loaded.
+const T_COLS=["en","es","fr","de","pt"],T_KEYS=[];
+function addOne(en,tx){
+  if(!tx)return;
+  if(/\{\d\}/.test(en)){
+    const order=[],src=en.replace(/[.*+?^$()|[\]\\]/g,"\\$&").replace(/\{(\d)\}/g,(_,d)=>{order.push(+d);return "([\\s\\S]+?)"});
+    T_TPL.set(en,tx);T_PAT.push({re:new RegExp("^"+src+"$"),order,tx,len:en.replace(/\{\d\}/g,"").length});
+  }else T_EXACT.set(en,tx);
+}
 function addT(rows){
-  const i=Object.keys(LANGS).indexOf(LANG);if(i<1)return;
-  for(const r of rows){
-    const en=r[0],tx=r[i];if(!tx)continue;
-    if(/\{\d\}/.test(en)){
-      const order=[],src=en.replace(/[.*+?^$()|[\]\\]/g,"\\$&").replace(/\{(\d)\}/g,(_,d)=>{order.push(+d);return "([\\s\\S]+?)"});
-      T_TPL.set(en,tx);T_PAT.push({re:new RegExp("^"+src+"$"),order,tx,len:en.replace(/\{\d\}/g,"").length});
-    }else T_EXACT.set(en,tx);
-  }
+  const i=T_COLS.indexOf(LANG);
+  for(const r of rows){T_KEYS.push(r[0]);if(i>0)addOne(r[0],r[i])}
   T_PAT.sort((a,b)=>b.len-a.len);   // the most specific pattern wins
+}
+// called by lang/<code>.js with its translations, in T_KEYS order
+function addL(code,arr){
+  if(code!==LANG)return;
+  arr.forEach((tx,j)=>{if(j<T_KEYS.length)addOne(T_KEYS[j],tx)});
+  T_PAT.sort((a,b)=>b.len-a.len);
+  startT();
 }
 // translate a finished English string (keeps surrounding spaces)
 function tr(s,depth){
@@ -382,8 +395,8 @@ addT([
 ["Using the plan from {0}.","Usando el plan de {0}.","Utilise le plan de {0}.","Nutzt den Plan von {0}.","Usando o plano de {0}."],
 ["Using your starting habits.","Usando tus hábitos iniciales.","Utilise tes habitudes de départ.","Nutzt deine Startgewohnheiten.","Usando seus hábitos iniciais."],
 ["Plan your habits","Planifica tus hábitos","Planifie tes habitudes","Plane deine Gewohnheiten","Planeje seus hábitos"],
-["Changes apply from {0} onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked.","Los cambios se aplican desde {0}. Los meses anteriores conservan sus hábitos y quitar un hábito nunca borra lo que marcaste.","Les changements s'appliquent à partir de {0}. Les mois précédents gardent leurs habitudes, et retirer une habitude n'efface jamais ce que tu as coché.","Änderungen gelten ab {0}. Frühere Monate behalten ihre Gewohnheiten, und das Entfernen einer Gewohnheit löscht nie, was du abgehakt hast.","As mudanças valem a partir de {0}. Meses anteriores mantêm seus hábitos, e remover um hábito nunca apaga o que você marcou."],
-["Tap a habit's dot to give it a colour label, and the line under it to choose how often (set days, or a number of times a week) or give it a daily number to reach.","Toca el punto de un hábito para darle un color, y la línea de debajo para elegir la frecuencia (días fijos o veces por semana) o una cifra diaria.","Touche le point d'une habitude pour lui donner une couleur, et la ligne en dessous pour choisir la fréquence (jours fixes ou fois par semaine) ou un nombre à atteindre chaque jour.","Tippe auf den Punkt einer Gewohnheit für eine Farbe und auf die Zeile darunter für die Häufigkeit (feste Tage oder Mal pro Woche) oder eine tägliche Zahl.","Toque no ponto de um hábito para dar uma cor, e na linha abaixo para escolher a frequência (dias fixos ou vezes por semana) ou um número diário."],
+["Changes start in {0}. Earlier months keep their own habits, and nothing you've ticked is ever deleted.","Los cambios empiezan en {0}. Los meses anteriores conservan sus hábitos y nunca se borra nada de lo que marcaste.","Les changements commencent en {0}. Les mois précédents gardent leurs habitudes, et rien de ce que tu as coché n'est jamais effacé.","Änderungen gelten ab {0}. Frühere Monate behalten ihre Gewohnheiten, und nichts Abgehaktes wird je gelöscht.","As mudanças começam em {0}. Meses anteriores mantêm seus hábitos, e nada do que você marcou é apagado."],
+["Tap a habit's dot to give it a colour. Tap the line under it to choose how often, or set a daily target.","Toca el punto de un hábito para darle un color. Toca la línea de debajo para elegir la frecuencia o fijar una meta diaria.","Touche le point d'une habitude pour lui donner une couleur. Touche la ligne en dessous pour choisir la fréquence ou fixer un objectif quotidien.","Tippe auf den Punkt einer Gewohnheit, um ihr eine Farbe zu geben. Tippe auf die Zeile darunter, um die Häufigkeit oder ein Tagesziel festzulegen.","Toque no ponto de um hábito para dar uma cor. Toque na linha abaixo para escolher a frequência ou definir uma meta diária."],
 ["Colour for {0}: {1}. Tap to change","Color de {0}: {1}. Toca para cambiar","Couleur de {0} : {1}. Touche pour changer","Farbe für {0}: {1}. Zum Ändern tippen","Cor de {0}: {1}. Toque para mudar"],
 ["red","rojo","rouge","rot","vermelho"],["yellow","amarillo","jaune","gelb","amarelo"],["green","verde","vert","grün","verde"],["no colour","sin color","sans couleur","keine Farbe","sem cor"],
 ["Emoji for {0}: {1}. Tap to choose","Emoji de {0}: {1}. Toca para elegir","Emoji de {0} : {1}. Touche pour choisir","Emoji für {0}: {1}. Zum Auswählen tippen","Emoji de {0}: {1}. Toque para escolher"],
@@ -816,7 +829,8 @@ addT([
 ["Play for the long season, not the single match.","Juega por la temporada larga, no por un partido.","Joue pour la saison, pas pour un seul match.","Spiel für die lange Saison, nicht für ein einzelnes Spiel.","Jogue pela temporada, não por uma partida."],
 ["Doing your best beats being the best.","Dar lo mejor de ti vale más que ser el mejor.","Faire de son mieux vaut mieux qu'être le meilleur.","Dein Bestes geben schlägt der Beste sein.","Dar o seu melhor vale mais que ser o melhor."],
 ]);
-startT();
+// Spanish, French, German, Portuguese (and English) are ready now; any other language loads its own file first
+if(T_COLS.includes(LANG))startT();else document.write(`<script src="lang/${LANG}.js"></`+`script>`);
 addT([
 ["The security check couldn't run{0}. If this keeps happening, tell the app's owner this code.","No se pudo hacer la verificación de seguridad{0}. Si sigue pasando, dale este código al responsable de la app.","La vérification de sécurité n'a pas pu se faire{0}. Si ça continue, donne ce code au responsable de l'app.","Die Sicherheitsprüfung konnte nicht laufen{0}. Wenn das öfter passiert, gib diesen Code an den App-Betreiber weiter.","A verificação de segurança não pôde ser feita{0}. Se continuar acontecendo, passe este código ao responsável pelo app."],
 ]);

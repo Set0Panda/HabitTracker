@@ -1064,7 +1064,7 @@ function habitsModal(mk,confirmId){
   const inL=new Set(L.map(x=>x.id)),gone=allHabits().filter(x=>!inL.has(x.id));
   let h=`<h2>Plan your habits</h2>
    <div class="ynav" style="margin:6px 0 4px"><button class="ibtn" id="pm" aria-label="Previous month">‹</button><b>${esc(mkLabel(mk))}</b><button class="ibtn" id="nm" aria-label="Next month">›</button></div>
-   <p>${esc(inheritTxt)}</p><p>${esc("Changes apply from "+mkLabel(mk)+" onward. Earlier months keep their own habits, and removing a habit never deletes anything you've ticked.")}</p><p class="note">Tap a habit's dot to give it a colour label, and the line under it to choose how often (set days, or a number of times a week) or give it a daily number to reach.</p>`;
+   <p>${esc(inheritTxt)}</p><p>${esc("Changes start in "+mkLabel(mk)+". Earlier months keep their own habits, and nothing you've ticked is ever deleted.")}</p><p class="note">Tap a habit's dot to give it a colour. Tap the line under it to choose how often, or set a daily target.</p>`;
   L.forEach((x,i)=>{
     h+=`<div class="hrow"><button class="dot ${colCls(x)}" data-c="${i}" aria-label="Colour for ${esc(x.name)}: ${colName(x)}. Tap to change"></button>
     <button type="button" class="emo ${x.e?"":"none"}" data-e="${i}" aria-label="Emoji for ${esc(x.name)}: ${x.e?esc(x.e):"none"}. Tap to choose">${x.e?esc(x.e):"🙂"}</button>
