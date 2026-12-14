@@ -52,7 +52,7 @@ async function flush(){
   if(!sb||!user||flushing||!navigator.onLine||!dirty.length)return;
   flushing=true;
   try{
-    const keys=[...dirty];
+    const keys=[...dirty].slice(0,300);   // upload in batches, so a big history import goes up in manageable pieces
     // remember which version of each day we sent: anything edited while the upload is on its way stays queued for the next one
     const verOf=k=>k==="cfg"?S._t:(S.days[k]&&S.days[k]._t),sent={};keys.forEach(k=>sent[k]=verOf(k));
     const rows=keys.filter(k=>k!=="cfg"&&S.days[k]).map(k=>({user_id:user.id,day:k,data:S.days[k],updated_at:new Date().toISOString()}));
@@ -77,7 +77,9 @@ async function flush(){
 async function pull(){
   if(!sb||!user)return;
   try{
-    const [c,d]=await Promise.all([sb.from("journal_config").select("*").maybeSingle(),sb.from("journal_days").select("day,data")]);
+    // the server hands back at most 1000 rows a request, so read the days in pages (years of imported history is well over that)
+    const c=await sb.from("journal_config").select("*").maybeSingle(),d={data:[],error:null};
+    for(let i=0;i<60;i++){const p=await sb.from("journal_days").select("day,data").order("day").range(i*1000,i*1000+999);if(p.error){d.error=p.error;break}d.data.push(...p.data);if(p.data.length<1000)break}
     if(c.error||d.error)throw(c.error||d.error);
     let changed=false;
     if(c.data){
