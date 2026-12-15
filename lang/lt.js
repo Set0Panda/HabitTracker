@@ -714,5 +714,7 @@ addL("lt",[
 "Smulkūs pataisymai: Mėnesio langeliuose nebėra skaičių rodyklių, o tamsiajame režime linijos aiškesnės.",
 "Jūsų dienoraštis dabar užšifruotas nuo galo iki galo: jis užrakinamas jūsų įrenginyje prieš įkeliant, todėl jį galite skaityti tik jūs, net ne programėlės savininkas.",
 "Norint jį įjungti, vieną kartą paprašysime slaptažodžio, tada pamatysite atkūrimo raktą. Laikykite jį saugioje vietoje: tai vienintelis būdas grįžti, jei pamiršite slaptažodį.",
-"Android: įdiekite naujausią programėlę iš atsisiuntimo puslapio, kad laikrodžio sinchronizavimas fone toliau veiktų."
+"Android: įdiekite naujausią programėlę iš atsisiuntimo puslapio, kad laikrodžio sinchronizavimas fone toliau veiktų.",
+"Atsiųsti man el. paštu",
+"El. laiškas atsidaro jūsų pačių pašto programėlėje, todėl raktas keliauja tiesiai iš šio įrenginio jums. Jis niekada nepereina per programėlės serverį."
 ]);

@@ -714,5 +714,7 @@ addL("pl",[
 "Drobne poprawki: koniec ze strzałkami liczb w polach Miesiąca i wyraźniejsze linie w trybie ciemnym.",
 "Twój dziennik jest teraz szyfrowany end-to-end: zostaje zablokowany na Twoim urządzeniu przed wysłaniem, więc tylko Ty możesz go przeczytać, nawet właściciel aplikacji nie.",
 "Aby to włączyć, raz poprosimy o hasło, a potem zobaczysz klucz odzyskiwania. Zapisz go w bezpiecznym miejscu: to jedyny sposób na powrót, jeśli zapomnisz hasła.",
-"Android: zainstaluj najnowszą aplikację ze strony pobierania, aby synchronizacja zegarka w tle dalej działała."
+"Android: zainstaluj najnowszą aplikację ze strony pobierania, aby synchronizacja zegarka w tle dalej działała.",
+"Wyślij mi e-mailem",
+"E-mail otworzy się w Twojej własnej aplikacji pocztowej, więc klucz trafia prosto z tego urządzenia do Ciebie. Nigdy nie przechodzi przez serwer aplikacji."
 ]);

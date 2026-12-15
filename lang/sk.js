@@ -714,5 +714,7 @@ addL("sk",[
 "Drobné opravy: v poliach Mesiaca už nie sú šípky pri číslach a v tmavom režime sú čiary výraznejšie.",
 "Váš denník je teraz šifrovaný end-to-end: zamkne sa vo vašom zariadení ešte pred nahratím, takže ho môžete čítať iba vy, ani prevádzkovateľ aplikácie nie.",
 "Na zapnutie vás raz požiadame o heslo a potom uvidíte kľúč na obnovenie. Uložte si ho na bezpečné miesto: je to jediná cesta späť, ak heslo zabudnete.",
-"Android: nainštalujte si najnovšiu aplikáciu zo stránky na stiahnutie, aby synchronizácia hodiniek na pozadí naďalej fungovala."
+"Android: nainštalujte si najnovšiu aplikáciu zo stránky na stiahnutie, aby synchronizácia hodiniek na pozadí naďalej fungovala.",
+"Poslať mi e-mailom",
+"E-mail sa otvorí vo vašej vlastnej poštovej aplikácii, takže kľúč ide priamo z tohto zariadenia k vám. Nikdy neprechádza serverom aplikácie."
 ]);

@@ -714,5 +714,7 @@ addL("da",[
 "Små rettelser: ingen talpile i felterne på Måned, og tydeligere linjer i mørk tilstand.",
 "Din dagbog er nu end-to-end-krypteret: den låses på din enhed, før den uploades, så kun du kan læse den, ikke engang appens ejer.",
 "Du bliver bedt om din adgangskode én gang for at slå det til, og derefter får du en gendannelsesnøgle. Gem den et sikkert sted: den er den eneste vej tilbage, hvis du glemmer din adgangskode.",
-"Android: installer den nyeste app fra download-siden, så synkronisering med uret i baggrunden bliver ved med at virke."
+"Android: installer den nyeste app fra download-siden, så synkronisering med uret i baggrunden bliver ved med at virke.",
+"Send den til mig på mail",
+"Mail åbner din egen mailapp, så nøglen går direkte fra denne enhed til dig. Den kommer aldrig forbi appens server."
 ]);

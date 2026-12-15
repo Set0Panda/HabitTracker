@@ -714,5 +714,7 @@ addL("ro",[
 "Mici reparații: fără săgeți numerice în căsuțele din Lună și linii mai clare în modul întunecat.",
 "Jurnalul tău este acum criptat end-to-end: este încuiat pe dispozitivul tău înainte de a fi încărcat, așa că doar tu îl poți citi, nici măcar proprietarul aplicației.",
 "Îți vom cere parola o singură dată ca să o activezi, apoi vei vedea o cheie de recuperare. Păstreaz-o într-un loc sigur: este singura cale de a intra din nou dacă îți uiți parola.",
-"Android: instalează cea mai nouă aplicație de pe pagina de descărcare ca sincronizarea ceasului în fundal să funcționeze în continuare."
+"Android: instalează cea mai nouă aplicație de pe pagina de descărcare ca sincronizarea ceasului în fundal să funcționeze în continuare.",
+"Trimite-mi-o pe email",
+"Emailul se deschide în propria ta aplicație de email, așa că cheia merge direct de pe acest dispozitiv la tine. Nu trece niciodată prin serverul aplicației."
 ]);

@@ -109,7 +109,7 @@ function newRecovery(){const b=rnd(20);let bits=0,v=0,s="";for(const x of b){v=(
 const normRc=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");
 const normPw=s=>String(s||"").normalize("NFKC");
 function saveDek(){try{localStorage.setItem(DEK_KEY,JSON.stringify({u:user.id,k:b64(E2E.raw)}))}catch(e){}}
-function forgetDek(){E2E.dek=E2E.raw=E2E.priv=E2E.row=null;E2E.st="off";try{localStorage.removeItem(DEK_KEY)}catch(e){}}
+function forgetDek(){E2E.dek=E2E.raw=E2E.priv=E2E.row=E2E.rcShow=null;E2E.st="off";try{localStorage.removeItem(DEK_KEY)}catch(e){}}
 async function useDek(raw,row){
   E2E.raw=raw;E2E.dek=await aesKey(raw);E2E.row=row;
   E2E.priv=null;
@@ -1128,7 +1128,8 @@ function openModal(html){
   const mh=$("modal").querySelector("h2");if(mh){mh.id="modaltitle";$("modal").setAttribute("aria-labelledby","modaltitle")}else $("modal").removeAttribute("aria-labelledby");
   const f=$("modal").querySelector("input,button");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus();
 }
-function doClose(){if(typeof closeEmoji==="function")closeEmoji();$("ov").classList.remove("show");setBackdrop(typeof obOpen==="function"&&!!obOpen());pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
+function doClose(){setTimeout(rcGuard,0);if(typeof closeEmoji==="function")closeEmoji();$("ov").classList.remove("show");setBackdrop(typeof obOpen==="function"&&!!obOpen());pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
+function rcGuard(){if(E2E.rcShow)setTimeout(()=>{if(E2E.rcShow&&!modalOpen())recoveryModal(E2E.rcShow.rc,E2E.rcShow.first)},80)}
 function closeModal(){if(history.state&&history.state.m)history.back();else doClose()}
 // History stack: [root] [home = Home screen] [today/month/year view] [sheet]. So Back closes a sheet, then returns to Home,
 // and from Home asks once more before leaving the app (the phone's Back otherwise just closes it).
@@ -1790,8 +1791,8 @@ function passwordModal(msg){
     if(r.error){passwordModal(r.error.message);return}
     const wasRecov=E2E.recov;E2E.recov=false;
     if(e2eOn()){if(!(await e2eRelockPw(a))){passwordModal("Your password changed, but the journal's lock couldn't be updated. Check your connection and save it again.");return}}
-    else if(E2E.st==="locked"){closeModal();toast("Password updated ✅");unlockModal(wasRecov?"Now enter your recovery key to open your journal.":"",a);return}
-    else if(E2E.st==="none"){try{const s=await e2eSetup(a);closeModal();toast("Password updated ✅");if(s.rc)recoveryModal(s.rc,true);pull();return}catch(e){}}
+    else if(E2E.st==="locked"){toast("Password updated ✅");unlockModal(wasRecov?"Now enter your recovery key to open your journal.":"",a);return}
+    else if(E2E.st==="none"){try{const s=await e2eSetup(a);toast("Password updated ✅");if(s.rc)recoveryModal(s.rc,true);else closeModal();pull();return}catch(e){}}
     closeModal();toast("Password updated ✅");if(e2eOn())pull();
   };
   $("npgo").onclick=go;$("np2").onkeydown=e=>{if(e.key==="Enter")go()};
@@ -1832,7 +1833,7 @@ function unlockModal(msg,pw,useRc){
       if(setup){
         const s=await e2eSetup(p);
         if(s.again)return unlockModal("Encryption was just switched on from another device. Unlock with your password.",pw);
-        closeModal();recoveryModal(s.rc,true);
+        recoveryModal(s.rc,true);   // replaces this sheet in place: closing it first would also close the next one
       }else if(rc){
         if(!(await e2eUnlockRc($("ulrc").value)))return err("That recovery key doesn't match. Check it and try again.");
         await e2eRelockPw(p);closeModal();toast("🔓 Unlocked");
@@ -1858,21 +1859,24 @@ function startOverModal(pw){
   $("sogo").onclick=async()=>{
     const p=pw||$("sopw").value;if(!p){$("soerr").textContent="Enter your password.";return}
     $("sogo").disabled=true;$("soerr").textContent="Starting over…";
-    try{const s=await e2eStartOver(p);closeModal();if(s.rc)recoveryModal(s.rc,true);status();pull()}
+    try{const s=await e2eStartOver(p);if(s.rc)recoveryModal(s.rc,true);else closeModal();status();pull()}
     catch(e){$("sogo").disabled=false;$("soerr").textContent="Couldn't start over — nothing was changed. Check your connection and try again."}
   };
 }
 function recoveryModal(rc,first){
+  E2E.rcShow={rc,first};   // until they confirm they saved it, nothing (Back, another sheet) can make this key disappear
   openModal(`<h2>${first?"🔒 Your journal is encrypted":"Your new recovery key"}</h2>
    <p>${first?"Save this recovery key somewhere safe, like a password manager or on paper. ":""}If you forget your password, it's the <b>only</b> way to open your journal. Nobody else can recover it, not even the app's owner.</p>
    <div class="rckey" id="rck">${esc(rc)}</div>
-   <div class="rowm sp"><button class="btn" id="rccopy">Copy</button><button class="btn" id="rcsave">Download</button></div>
+   <div class="rowm sp"><button class="btn" id="rccopy">Copy</button><button class="btn" id="rcsave">Download</button>${user&&user.email?'<button class="btn" id="rcmail">Email it to me</button>':""}</div>
+   ${user&&user.email?'<p class="note">Email opens your own email app, so the key goes straight from this device to you. It never passes through the app\'s server.</p>':""}
    <label class="rcok"><input type="checkbox" id="rcok"> I've saved my recovery key</label>
    <div class="rowm"><button class="btn pri" id="rcdone" disabled>Done</button></div>`);
   $("rccopy").onclick=()=>{try{navigator.clipboard.writeText(rc).then(()=>toast("Copied"),()=>toast("Select the key and copy it"))}catch(e){toast("Select the key and copy it")}};
   $("rcsave").onclick=async()=>{const r=await saveFile("habit-tracker-recovery-key.txt",`Habit Tracker recovery key\n\n${rc}\n\nAccount: ${user?user.email:""}\nKeep this safe. It opens your encrypted journal if you forget your password.\n`,"text/plain");if(saveMsg(r))toast(saveMsg(r))};
+  if($("rcmail"))$("rcmail").onclick=()=>{const b=`Your Habit Tracker recovery key:\n\n${rc}\n\nIt opens your encrypted journal if you forget your password. Keep this email somewhere safe, or save the key in a password manager and delete this email.`;location.href=`mailto:${encodeURIComponent(user.email)}?subject=${encodeURIComponent("Habit Tracker recovery key")}&body=${encodeURIComponent(b)}`};
   $("rcok").onchange=()=>{$("rcdone").disabled=!$("rcok").checked};
-  $("rcdone").onclick=closeModal;
+  $("rcdone").onclick=()=>{E2E.rcShow=null;closeModal()};
 }
 function newRecoveryModal(){
   openModal(`<h2>New recovery key</h2><p>This makes a new recovery key. Your old one will stop working.</p><div class="err" id="nrerr"></div>

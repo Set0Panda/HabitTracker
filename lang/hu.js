@@ -714,5 +714,7 @@ addL("hu",[
 "Apró javítások: nincsenek többé számléptető nyilak a Hónap mezőiben, és sötét módban jobban látszanak a vonalak.",
 "A naplód mostantól végponttól végpontig titkosított: még a feltöltés előtt lezáródik az eszközödön, így csak te olvashatod, még az alkalmazás tulajdonosa sem.",
 "A bekapcsoláshoz egyszer megkérdezzük a jelszavadat, majd megjelenik egy helyreállítási kulcs. Tartsd biztonságos helyen: ha elfelejted a jelszavad, csak ezzel jutsz vissza.",
-"Android: telepítsd a legújabb alkalmazást a letöltési oldalról, hogy az óra háttérben történő szinkronizálása továbbra is működjön."
+"Android: telepítsd a legújabb alkalmazást a letöltési oldalról, hogy az óra háttérben történő szinkronizálása továbbra is működjön.",
+"Küldd el nekem e-mailben",
+"Az e-mail a saját levelezőalkalmazásodban nyílik meg, így a kulcs közvetlenül erről az eszközről jut el hozzád. Soha nem halad át az alkalmazás szerverén."
 ]);

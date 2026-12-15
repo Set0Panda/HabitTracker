@@ -714,5 +714,7 @@ addL("sl",[
 "Drobni popravki: v poljih Meseca ni več puščic za števila, v temnem načinu pa so črte jasnejše.",
 "Vaš dnevnik je zdaj šifriran od konca do konca: zaklene se v vaši napravi, preden se naloži, zato ga lahko berete samo vi, niti lastnik aplikacije ne.",
 "Za vklop vas bomo enkrat vprašali za geslo, nato boste videli obnovitveni ključ. Shranite ga na varno: je edina pot nazaj, če pozabite geslo.",
-"Android: namestite najnovejšo aplikacijo s strani za prenos, da bo sinhronizacija ure v ozadju še naprej delovala."
+"Android: namestite najnovejšo aplikacijo s strani za prenos, da bo sinhronizacija ure v ozadju še naprej delovala.",
+"Pošlji mi po e-pošti",
+"E-pošta se odpre v vaši aplikaciji za pošto, zato ključ potuje neposredno s te naprave do vas. Nikoli ne gre prek strežnika aplikacije."
 ]);

@@ -714,5 +714,7 @@ addL("fi",[
 "Pieniä korjauksia: ei enää numeronuolia Kuukausi-ruuduissa, ja selkeämmät viivat tummassa tilassa.",
 "Päiväkirjasi on nyt päästä päähän salattu: se lukitaan laitteellasi ennen lähettämistä, joten vain sinä voit lukea sen, ei edes sovelluksen omistaja.",
 "Sinulta kysytään salasanaa kerran sen käyttöönottoon, ja sitten näet palautusavaimen. Tallenna se turvalliseen paikkaan: se on ainoa tapa päästä takaisin, jos unohdat salasanasi.",
-"Android: asenna uusin sovellus lataussivulta, jotta kellon taustasynkronointi toimii edelleen."
+"Android: asenna uusin sovellus lataussivulta, jotta kellon taustasynkronointi toimii edelleen.",
+"Lähetä se minulle sähköpostilla",
+"Sähköposti avautuu omassa sähköpostisovelluksessasi, joten avain kulkee suoraan tältä laitteelta sinulle. Se ei koskaan kulje sovelluksen palvelimen kautta."
 ]);

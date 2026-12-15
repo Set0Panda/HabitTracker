@@ -714,5 +714,7 @@ addL("cs",[
 "Drobné opravy: žádné šipky u čísel v polích Měsíce a výraznější čáry v tmavém režimu.",
 "Váš deník je nyní šifrovaný end-to-end: zamkne se ve vašem zařízení dřív, než se nahraje, takže ho můžete číst jen vy, ani provozovatel aplikace ne.",
 "Pro zapnutí budete jednou požádáni o heslo a pak uvidíte klíč pro obnovení. Uložte si ho na bezpečné místo: je to jediná cesta zpět, pokud heslo zapomenete.",
-"Android: nainstalujte si nejnovější aplikaci ze stránky ke stažení, aby synchronizace hodinek na pozadí dál fungovala."
+"Android: nainstalujte si nejnovější aplikaci ze stránky ke stažení, aby synchronizace hodinek na pozadí dál fungovala.",
+"Poslat mi e-mailem",
+"E-mail se otevře ve vaší vlastní poštovní aplikaci, takže klíč jde přímo z tohoto zařízení k vám. Nikdy neprochází serverem aplikace."
 ]);

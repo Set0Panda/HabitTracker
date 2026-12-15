@@ -714,5 +714,7 @@ addL("it",[
 "Piccole correzioni: niente più frecce numeriche nelle caselle di Mese e linee più chiare in modalità scura.",
 "Il tuo diario ora è crittografato end-to-end: viene bloccato sul tuo dispositivo prima di essere caricato, quindi solo tu puoi leggerlo, nemmeno il proprietario dell'app.",
 "Ti verrà chiesta la password una volta per attivarlo, poi vedrai una chiave di recupero. Conservala in un posto sicuro: è l'unico modo per rientrare se dimentichi la password.",
-"Android: installa l'app più recente dalla pagina di download perché la sincronizzazione dell'orologio in background continui a funzionare."
+"Android: installa l'app più recente dalla pagina di download perché la sincronizzazione dell'orologio in background continui a funzionare.",
+"Mandamela per email",
+"L'email si apre nella tua app di posta, quindi la chiave va direttamente da questo dispositivo a te. Non passa mai dal server dell'app."
 ]);

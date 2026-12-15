@@ -714,5 +714,7 @@ addL("lv",[
 "Sīki labojumi: Mēneša lodziņos vairs nav skaitļu bultiņu, un tumšajā režīmā līnijas ir skaidrākas.",
 "Tava dienasgrāmata tagad ir pilnībā šifrēta: tā tiek aizslēgta tavā ierīcē pirms augšupielādes, tāpēc to vari lasīt tikai tu, pat ne lietotnes īpašnieks.",
 "Lai to ieslēgtu, vienreiz pajautāsim tavu paroli, un tad tu redzēsi atkopšanas atslēgu. Glabā to drošā vietā: tas ir vienīgais veids, kā tikt atpakaļ, ja aizmirsti paroli.",
-"Android: instalē jaunāko lietotni no lejupielādes lapas, lai pulksteņa sinhronizācija fonā turpinātu darboties."
+"Android: instalē jaunāko lietotni no lejupielādes lapas, lai pulksteņa sinhronizācija fonā turpinātu darboties.",
+"Nosūtīt man e-pastā",
+"E-pasts atveras tavā paša pasta lietotnē, tāpēc atslēga nonāk tieši no šīs ierīces pie tevis. Tā nekad neiet caur lietotnes serveri."
 ]);

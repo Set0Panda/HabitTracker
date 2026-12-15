@@ -714,5 +714,7 @@ addL("hr",[
 "Sitni popravci: nema više strelica za brojeve u poljima Mjeseca, a linije su jasnije u tamnom načinu.",
 "Vaš dnevnik sada je šifriran s kraja na kraj: zaključava se na vašem uređaju prije slanja, pa ga samo vi možete čitati, čak ni vlasnik aplikacije.",
 "Jednom ćemo vas pitati lozinku da ga uključite, a zatim ćete vidjeti ključ za oporavak. Spremite ga na sigurno: to je jedini put natrag ako zaboravite lozinku.",
-"Android: instalirajte najnoviju aplikaciju sa stranice za preuzimanje kako bi sinkronizacija sata u pozadini nastavila raditi."
+"Android: instalirajte najnoviju aplikaciju sa stranice za preuzimanje kako bi sinkronizacija sata u pozadini nastavila raditi.",
+"Pošalji mi e-poštom",
+"E-pošta se otvara u vašoj aplikaciji za poštu, pa ključ ide izravno s ovog uređaja vama. Nikad ne prolazi kroz poslužitelj aplikacije."
 ]);

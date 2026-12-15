@@ -714,5 +714,7 @@ addL("et",[
 "Väikesed parandused: Kuu lahtrites pole enam numbrinoolekesi ja tumedas režiimis on jooned selgemad.",
 "Sinu päevik on nüüd otspunktkrüpteeritud: see lukustatakse sinu seadmes enne üleslaadimist, nii et ainult sina saad seda lugeda, isegi mitte rakenduse omanik.",
 "Selle sisselülitamiseks küsitakse sinult üks kord parooli ja seejärel näed taastevõtit. Hoia seda kindlas kohas: see on ainus viis tagasi pääseda, kui unustad parooli.",
-"Android: paigalda allalaadimislehelt uusim rakendus, et kella taustasünkroonimine edasi töötaks."
+"Android: paigalda allalaadimislehelt uusim rakendus, et kella taustasünkroonimine edasi töötaks.",
+"Saada see mulle e-postiga",
+"E-kiri avaneb sinu enda e-posti rakenduses, nii et võti liigub otse sellest seadmest sinuni. See ei läbi kunagi rakenduse serverit."
 ]);
