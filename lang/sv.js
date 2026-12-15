@@ -708,5 +708,8 @@ addL("sv",[
 "Vad som sparas och vem som kan se det",
 "Nyheter",
 "Senaste ändringarna i appen",
-"Snyggt"
+"Snyggt",
+"Månadssidan: ett tydligare rutnät, med sömntimmarna ovanför diagrammet.",
+"Integritetssida: se vad som sparas och vem som kan se det, under Mer → Integritet.",
+"Små fixar: inga sifferpilar i rutorna på Månad längre, och tydligare linjer i mörkt läge."
 ]);

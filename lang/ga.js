@@ -708,5 +708,8 @@ addL("ga",[
 "Cad a stóráiltear agus cé a fheiceann é",
 "Nuacht",
 "Athruithe le déanaí ar an aip",
-"Go hiontach"
+"Go hiontach",
+"Leathanach Mí: greille níos soiléire, le huaireanta codlata os cionn na cairte.",
+"Leathanach príobháideachta: féach cad a stóráiltear agus cé a fheiceann é, in Tuilleadh → Príobháideacht.",
+"Mionleasuithe: gan saigheada uimhreacha i mboscaí Mí a thuilleadh, agus línte níos soiléire sa mhód dorcha."
 ]);

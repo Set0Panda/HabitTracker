@@ -708,5 +708,8 @@ addL("cs",[
 "Co se ukládá a kdo to může vidět",
 "Co je nového",
 "Nedávné změny v aplikaci",
-"Super"
+"Super",
+"Stránka Měsíc: přehlednější mřížka a hodiny spánku nad grafem.",
+"Stránka Soukromí: podívejte se, co se ukládá a kdo to může vidět, v Další → Soukromí.",
+"Drobné opravy: žádné šipky u čísel v polích Měsíce a výraznější čáry v tmavém režimu."
 ]);

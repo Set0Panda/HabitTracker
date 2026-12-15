@@ -708,5 +708,8 @@ addL("hr",[
 "Što se sprema i tko to može vidjeti",
 "Što je novo",
 "Nedavne promjene u aplikaciji",
-"Super"
+"Super",
+"Stranica Mjesec: preglednija mreža, sa satima sna iznad grafikona.",
+"Stranica privatnosti: pogledajte što se sprema i tko to može vidjeti, u Više → Privatnost.",
+"Sitni popravci: nema više strelica za brojeve u poljima Mjeseca, a linije su jasnije u tamnom načinu."
 ]);

@@ -708,5 +708,8 @@ addL("nl",[
 "Wat er wordt opgeslagen en wie het kan zien",
 "Wat is er nieuw",
 "Recente wijzigingen in de app",
-"Mooi"
+"Mooi",
+"Maandpagina: een duidelijker raster, met de slaapuren boven de grafiek.",
+"Privacypagina: zie wat er wordt opgeslagen en wie het kan zien, via Meer → Privacy.",
+"Kleine verbeteringen: geen cijferpijltjes meer in de vakjes van Maand, en duidelijkere lijnen in donkere modus."
 ]);

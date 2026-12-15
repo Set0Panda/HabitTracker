@@ -708,5 +708,8 @@ addL("et",[
 "Mida salvestatakse ja kes seda näeb",
 "Mis on uut",
 "Rakenduse viimased muudatused",
-"Super"
+"Super",
+"Kuu leht: selgem ruudustik, unetunnid graafiku kohal.",
+"Privaatsuse leht: vaata, mida salvestatakse ja kes seda näeb, menüüs Veel → Privaatsus.",
+"Väikesed parandused: Kuu lahtrites pole enam numbrinoolekesi ja tumedas režiimis on jooned selgemad."
 ]);

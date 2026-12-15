@@ -708,5 +708,8 @@ addL("mt",[
 "X'jinħażen u min jista' jarah",
 "X'hemm ġdid",
 "Bidliet riċenti fl-app",
-"Sabiħ"
+"Sabiħ",
+"Paġna tax-Xahar: grilja aktar ċara, bis-sigħat tal-irqad fuq il-graff.",
+"Paġna tal-privatezza: ara x'jinħażen u min jista' jarah, f'Aktar → Privatezza.",
+"Tiswijiet żgħar: m'hemmx aktar vleġeġ tan-numri fil-kaxxi tax-Xahar, u linji aktar ċari fil-modalità skura."
 ]);

@@ -1042,6 +1042,7 @@ function privacyModal(){
 // ================= what's new =================
 // Shown once after an update (newest first). Add an entry at the top for each release worth telling people about:
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
+// Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
  {v:"2026-12-15",items:[
   "Month page: a clearer grid, with the sleep hours above the chart.",

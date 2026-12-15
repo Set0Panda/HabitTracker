@@ -708,5 +708,8 @@ addL("sk",[
 "Čo sa ukladá a kto to môže vidieť",
 "Čo je nové",
 "Nedávne zmeny v aplikácii",
-"Super"
+"Super",
+"Stránka Mesiac: prehľadnejšia mriežka a hodiny spánku nad grafom.",
+"Stránka súkromia: pozrite sa, čo sa ukladá a kto to môže vidieť, v ponuke Viac → Súkromie.",
+"Drobné opravy: v poliach Mesiaca už nie sú šípky pri číslach a v tmavom režime sú čiary výraznejšie."
 ]);

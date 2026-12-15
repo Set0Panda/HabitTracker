@@ -708,5 +708,8 @@ addL("ro",[
 "Ce se salvează și cine poate vedea",
 "Noutăți",
 "Modificări recente în aplicație",
-"Super"
+"Super",
+"Pagina Lună: o grilă mai clară, cu orele de somn deasupra graficului.",
+"Pagina de confidențialitate: vezi ce se salvează și cine poate vedea, în Mai mult → Confidențialitate.",
+"Mici reparații: fără săgeți numerice în căsuțele din Lună și linii mai clare în modul întunecat."
 ]);

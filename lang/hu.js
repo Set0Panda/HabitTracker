@@ -708,5 +708,8 @@ addL("hu",[
 "Mit tárolunk, és ki láthatja",
 "Újdonságok",
 "Az alkalmazás legutóbbi változásai",
-"Szuper"
+"Szuper",
+"Hónap oldal: áttekinthetőbb rács, az alvásórák a grafikon felett.",
+"Adatvédelmi oldal: nézd meg, mit tárolunk és ki láthatja, a Több → Adatvédelem menüben.",
+"Apró javítások: nincsenek többé számléptető nyilak a Hónap mezőiben, és sötét módban jobban látszanak a vonalak."
 ]);

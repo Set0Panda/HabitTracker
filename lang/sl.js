@@ -708,5 +708,8 @@ addL("sl",[
 "Kaj se shrani in kdo lahko to vidi",
 "Kaj je novega",
 "Nedavne spremembe v aplikaciji",
-"Super"
+"Super",
+"Stran Mesec: preglednejša mreža, z urami spanja nad grafom.",
+"Stran o zasebnosti: poglejte, kaj se shrani in kdo lahko to vidi, v Več → Zasebnost.",
+"Drobni popravki: v poljih Meseca ni več puščic za števila, v temnem načinu pa so črte jasnejše."
 ]);

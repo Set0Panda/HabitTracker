@@ -708,5 +708,8 @@ addL("it",[
 "Cosa viene salvato e chi può vederlo",
 "Novità",
 "Modifiche recenti all'app",
-"Ottimo"
+"Ottimo",
+"Pagina Mese: una griglia più chiara, con le ore di sonno sopra il grafico.",
+"Pagina Privacy: scopri cosa viene salvato e chi può vederlo, in Altro → Privacy.",
+"Piccole correzioni: niente più frecce numeriche nelle caselle di Mese e linee più chiare in modalità scura."
 ]);

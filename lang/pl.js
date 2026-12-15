@@ -708,5 +708,8 @@ addL("pl",[
 "Co jest zapisywane i kto może to zobaczyć",
 "Co nowego",
 "Ostatnie zmiany w aplikacji",
-"Super"
+"Super",
+"Strona Miesiąc: czytelniejsza siatka, z godzinami snu nad wykresem.",
+"Strona prywatności: zobacz, co jest zapisywane i kto może to zobaczyć, w Więcej → Prywatność.",
+"Drobne poprawki: koniec ze strzałkami liczb w polach Miesiąca i wyraźniejsze linie w trybie ciemnym."
 ]);

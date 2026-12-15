@@ -708,5 +708,8 @@ addL("da",[
 "Hvad der gemmes, og hvem der kan se det",
 "Nyheder",
 "Seneste ændringer i appen",
-"Fedt"
+"Fedt",
+"Måned-siden: et tydeligere gitter med søvntimerne over grafen.",
+"Privatlivsside: se, hvad der gemmes, og hvem der kan se det, under Mere → Privatliv.",
+"Små rettelser: ingen talpile i felterne på Måned, og tydeligere linjer i mørk tilstand."
 ]);

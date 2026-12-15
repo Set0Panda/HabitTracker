@@ -708,5 +708,8 @@ addL("lt",[
 "Kas saugoma ir kas tai gali matyti",
 "Kas naujo",
 "Naujausi programėlės pakeitimai",
-"Puiku"
+"Puiku",
+"Mėnesio puslapis: aiškesnis tinklelis, o miego valandos virš grafiko.",
+"Privatumo puslapis: pažiūrėkite, kas saugoma ir kas tai gali matyti, skiltyje Daugiau → Privatumas.",
+"Smulkūs pataisymai: Mėnesio langeliuose nebėra skaičių rodyklių, o tamsiajame režime linijos aiškesnės."
 ]);

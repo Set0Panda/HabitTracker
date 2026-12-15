@@ -708,5 +708,8 @@ addL("lv",[
 "Kas tiek glabāts un kas to var redzēt",
 "Kas jauns",
 "Jaunākās izmaiņas lietotnē",
-"Lieliski"
+"Lieliski",
+"Mēneša lapa: skaidrāks režģis, un miega stundas virs grafika.",
+"Privātuma lapa: skaties, kas tiek glabāts un kas to var redzēt, sadaļā Vairāk → Privātums.",
+"Sīki labojumi: Mēneša lodziņos vairs nav skaitļu bultiņu, un tumšajā režīmā līnijas ir skaidrākas."
 ]);

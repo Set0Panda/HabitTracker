@@ -708,5 +708,8 @@ addL("fi",[
 "Mitä tallennetaan ja kuka sen näkee",
 "Uutta",
 "Sovelluksen viimeisimmät muutokset",
-"Hienoa"
+"Hienoa",
+"Kuukausi-sivu: selkeämpi ruudukko, ja unitunnit kaavion yläpuolella.",
+"Tietosuojasivu: katso, mitä tallennetaan ja kuka sen näkee, kohdasta Lisää → Tietosuoja.",
+"Pieniä korjauksia: ei enää numeronuolia Kuukausi-ruuduissa, ja selkeämmät viivat tummassa tilassa."
 ]);
