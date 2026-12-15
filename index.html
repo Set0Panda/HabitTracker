@@ -25,10 +25,10 @@
   --row:25px;--fs:1;
 }
 :root[data-theme=dark]{
-  --bg:#14120e;--card:#211e18;--ink:#f1ebdf;--muted:#a1998a;--line:#38332a;--shadow:0 6px 22px #0008;--yel-t:#e8c15a;--red-t:#d98980;--good-t:#79ac7c;--accent-t:#e67e22;--hl:.09;
+  --bg:#14120e;--card:#211e18;--ink:#f1ebdf;--muted:#a1998a;--line:#38332a;--grid:#4b4539;--shadow:0 6px 22px #0008;--yel-t:#e8c15a;--red-t:#d98980;--good-t:#79ac7c;--accent-t:#e67e22;--hl:.09;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#14120e;--card:#211e18;--ink:#f1ebdf;--muted:#a1998a;--line:#38332a;--shadow:0 6px 22px #0008;--yel-t:#e8c15a;--red-t:#d98980;--good-t:#79ac7c;--accent-t:#e67e22;--hl:.09;
+  --bg:#14120e;--card:#211e18;--ink:#f1ebdf;--muted:#a1998a;--line:#38332a;--grid:#4b4539;--shadow:0 6px 22px #0008;--yel-t:#e8c15a;--red-t:#d98980;--good-t:#79ac7c;--accent-t:#e67e22;--hl:.09;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{overscroll-behavior-y:contain}
@@ -280,6 +280,8 @@ td.num{width:52px;cursor:text}
 td.stc{width:58px;min-width:58px;font:calc(12px*var(--fs))/calc(var(--row) - 1px) var(--ui);color:var(--muted);cursor:default}
 td.stc.hit{color:var(--good-t);font-weight:700}
 td.num input{display:block;width:100%;height:calc(var(--row) - 1px);border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:center;outline:none;padding:0}
+td.num input::-webkit-inner-spin-button,td.num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+td.num input{-moz-appearance:textfield;appearance:textfield}
 thead tr.line th{height:6px;border-bottom:2px solid var(--line)}
 tfoot td{font-size:11px;font-family:var(--ui);height:30px;border:0;cursor:default;color:var(--muted)}
 td.x::after{content:"✕";font-weight:700;font-size:15px;position:relative;display:block;height:calc(var(--row) - 1px);line-height:calc(var(--row) - 1px);overflow:hidden}
@@ -291,7 +293,7 @@ td.x::after{content:"✕";font-weight:700;font-size:15px;position:relative;displ
 .sleep .ax span{position:absolute;top:0;transform:translateX(-50%)}
 .sleep .ax span:first-child{transform:none}.sleep .ax span:last-child{transform:translateX(-100%)}
 .sleep svg{display:block;border-left:2px solid var(--line)}
-.sleep svg .gl{stroke:var(--line)}.sleep svg text{fill:var(--muted)}.sleep svg .ln{stroke:var(--ink)}.sleep svg .dm{fill:var(--ink)}
+.sleep svg .gl{stroke:var(--grid,var(--line))}.sleep svg text{fill:var(--muted)}.sleep svg .ln{stroke:var(--ink)}.sleep svg .dm{fill:var(--ink)}
 .quests{font-family:var(--ui);font-size:13px;margin-top:12px;line-height:1.7;color:var(--ink)}
 .quests b{color:var(--accent-t)}
 /* ---------- sheets, toast, confetti ---------- */
@@ -337,8 +339,8 @@ td.x::after{content:"✕";font-weight:700;font-size:15px;position:relative;displ
 .hb.off{opacity:.55}
 .page td.nd:not(.x){background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 5px)}
 td .cv{display:block;font-size:calc(10px*var(--fs));color:var(--muted);text-align:center;line-height:calc(var(--row) - 1px)}
-#tbl tbody td{border:1px solid var(--line)}
-#tbl tbody td.sep{border-left:2px solid var(--line)}
+#tbl tbody td{border:1px solid var(--grid,var(--line))}
+#tbl tbody td.sep{border-left:2px solid var(--grid,var(--line))}
 #tbl tbody tr td:first-child{border-left:0}
 /* planner: how often / how much */
 .hopt{display:inline-flex;align-items:center;margin:-4px 0 12px 64px;border:0;background:none;color:var(--muted);font-size:calc(12px*var(--fs));padding:6px 8px;border-radius:10px;min-height:32px}
