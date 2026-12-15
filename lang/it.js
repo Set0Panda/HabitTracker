@@ -705,5 +705,14 @@ addL("it",[
 "Il controllo di sicurezza non è riuscito{0}. Se continua a succedere, comunica questo codice al gestore dell'app.",
 "tendenza",
 "Privacy",
-"Cosa viene salvato e chi può vederlo"
+"Cosa viene salvato e chi può vederlo",
+"Novità",
+"Modifiche recenti all'app",
+"Ottimo",
+"Pagina Mese: una griglia più chiara, con le ore di sonno sopra il grafico.",
+"Pagina Privacy: scopri cosa viene salvato e chi può vederlo, in Altro → Privacy.",
+"Piccole correzioni: niente più frecce numeriche nelle caselle di Mese e linee più chiare in modalità scura.",
+"Il tuo diario ora è crittografato end-to-end: viene bloccato sul tuo dispositivo prima di essere caricato, quindi solo tu puoi leggerlo, nemmeno il proprietario dell'app.",
+"Ti verrà chiesta la password una volta per attivarlo, poi vedrai una chiave di recupero. Conservala in un posto sicuro: è l'unico modo per rientrare se dimentichi la password.",
+"Android: installa l'app più recente dalla pagina di download perché la sincronizzazione dell'orologio in background continui a funzionare."
 ]);

@@ -705,5 +705,14 @@ addL("ga",[
 "Níorbh fhéidir an tseiceáil slándála a rith{0}. Má tharlaíonn sé seo arís agus arís eile, inis an cód seo d'úinéir na haipe.",
 "treocht",
 "Príobháideacht",
-"Cad a stóráiltear agus cé a fheiceann é"
+"Cad a stóráiltear agus cé a fheiceann é",
+"Nuacht",
+"Athruithe le déanaí ar an aip",
+"Go hiontach",
+"Leathanach Mí: greille níos soiléire, le huaireanta codlata os cionn na cairte.",
+"Leathanach príobháideachta: féach cad a stóráiltear agus cé a fheiceann é, in Tuilleadh → Príobháideacht.",
+"Mionleasuithe: gan saigheada uimhreacha i mboscaí Mí a thuilleadh, agus línte níos soiléire sa mhód dorcha.",
+"Tá do dhialann criptithe ó cheann ceann anois: cuirtear faoi ghlas í ar do ghléas sula n-uaslódáiltear í, mar sin is tusa amháin atá in ann í a léamh, ní fiú úinéir na haipe.",
+"Iarrfar do phasfhocal ort uair amháin chun é a chur ar siúl, agus ansin feicfidh tú eochair aisghabhála. Coinnigh in áit shábháilte í: is í an t-aon bhealach ar ais isteach má dhéanann tú dearmad ar do phasfhocal.",
+"Android: suiteáil an aip is déanaí ón leathanach íoslódála chun go leanfaidh sioncrónú na huaireadóra sa chúlra ag obair."
 ]);

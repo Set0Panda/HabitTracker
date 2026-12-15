@@ -705,5 +705,14 @@ addL("hr",[
 "Sigurnosnu provjeru nije bilo moguće pokrenuti{0}. Ako se to ponavlja, javite ovaj kôd vlasniku aplikacije.",
 "trend",
 "Privatnost",
-"Što se sprema i tko to može vidjeti"
+"Što se sprema i tko to može vidjeti",
+"Što je novo",
+"Nedavne promjene u aplikaciji",
+"Super",
+"Stranica Mjesec: preglednija mreža, sa satima sna iznad grafikona.",
+"Stranica privatnosti: pogledajte što se sprema i tko to može vidjeti, u Više → Privatnost.",
+"Sitni popravci: nema više strelica za brojeve u poljima Mjeseca, a linije su jasnije u tamnom načinu.",
+"Vaš dnevnik sada je šifriran s kraja na kraj: zaključava se na vašem uređaju prije slanja, pa ga samo vi možete čitati, čak ni vlasnik aplikacije.",
+"Jednom ćemo vas pitati lozinku da ga uključite, a zatim ćete vidjeti ključ za oporavak. Spremite ga na sigurno: to je jedini put natrag ako zaboravite lozinku.",
+"Android: instalirajte najnoviju aplikaciju sa stranice za preuzimanje kako bi sinkronizacija sata u pozadini nastavila raditi."
 ]);

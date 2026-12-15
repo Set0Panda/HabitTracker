@@ -705,5 +705,14 @@ addL("fi",[
 "Turvatarkistusta ei voitu suorittaa{0}. Jos tämä toistuu, kerro tämä koodi sovelluksen omistajalle.",
 "trendi",
 "Tietosuoja",
-"Mitä tallennetaan ja kuka sen näkee"
+"Mitä tallennetaan ja kuka sen näkee",
+"Uutta",
+"Sovelluksen viimeisimmät muutokset",
+"Hienoa",
+"Kuukausi-sivu: selkeämpi ruudukko, ja unitunnit kaavion yläpuolella.",
+"Tietosuojasivu: katso, mitä tallennetaan ja kuka sen näkee, kohdasta Lisää → Tietosuoja.",
+"Pieniä korjauksia: ei enää numeronuolia Kuukausi-ruuduissa, ja selkeämmät viivat tummassa tilassa.",
+"Päiväkirjasi on nyt päästä päähän salattu: se lukitaan laitteellasi ennen lähettämistä, joten vain sinä voit lukea sen, ei edes sovelluksen omistaja.",
+"Sinulta kysytään salasanaa kerran sen käyttöönottoon, ja sitten näet palautusavaimen. Tallenna se turvalliseen paikkaan: se on ainoa tapa päästä takaisin, jos unohdat salasanasi.",
+"Android: asenna uusin sovellus lataussivulta, jotta kellon taustasynkronointi toimii edelleen."
 ]);

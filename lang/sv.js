@@ -705,5 +705,14 @@ addL("sv",[
 "Säkerhetskontrollen kunde inte köras{0}. Om det fortsätter, ge den här koden till appens ägare.",
 "trend",
 "Integritet",
-"Vad som sparas och vem som kan se det"
+"Vad som sparas och vem som kan se det",
+"Nyheter",
+"Senaste ändringarna i appen",
+"Snyggt",
+"Månadssidan: ett tydligare rutnät, med sömntimmarna ovanför diagrammet.",
+"Integritetssida: se vad som sparas och vem som kan se det, under Mer → Integritet.",
+"Små fixar: inga sifferpilar i rutorna på Månad längre, och tydligare linjer i mörkt läge.",
+"Din dagbok är nu end-to-end-krypterad: den låses på din enhet innan den laddas upp, så bara du kan läsa den, inte ens appens ägare.",
+"Du får ange ditt lösenord en gång för att slå på det och ser sedan en återställningsnyckel. Spara den på ett säkert ställe: den är enda vägen tillbaka om du glömmer ditt lösenord.",
+"Android: installera den senaste appen från nedladdningssidan så att klocksynkningen i bakgrunden fortsätter att fungera."
 ]);

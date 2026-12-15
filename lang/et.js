@@ -705,5 +705,14 @@ addL("et",[
 "Turvakontrolli ei saanud käivitada{0}. Kui see kordub, anna see kood rakenduse omanikule.",
 "trend",
 "Privaatsus",
-"Mida salvestatakse ja kes seda näeb"
+"Mida salvestatakse ja kes seda näeb",
+"Mis on uut",
+"Rakenduse viimased muudatused",
+"Super",
+"Kuu leht: selgem ruudustik, unetunnid graafiku kohal.",
+"Privaatsuse leht: vaata, mida salvestatakse ja kes seda näeb, menüüs Veel → Privaatsus.",
+"Väikesed parandused: Kuu lahtrites pole enam numbrinoolekesi ja tumedas režiimis on jooned selgemad.",
+"Sinu päevik on nüüd otspunktkrüpteeritud: see lukustatakse sinu seadmes enne üleslaadimist, nii et ainult sina saad seda lugeda, isegi mitte rakenduse omanik.",
+"Selle sisselülitamiseks küsitakse sinult üks kord parooli ja seejärel näed taastevõtit. Hoia seda kindlas kohas: see on ainus viis tagasi pääseda, kui unustad parooli.",
+"Android: paigalda allalaadimislehelt uusim rakendus, et kella taustasünkroonimine edasi töötaks."
 ]);

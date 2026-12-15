@@ -705,5 +705,14 @@ addL("sk",[
 "Bezpečnostnú kontrolu sa nepodarilo spustiť{0}. Ak sa to opakuje, oznámte tento kód správcovi aplikácie.",
 "trend",
 "Súkromie",
-"Čo sa ukladá a kto to môže vidieť"
+"Čo sa ukladá a kto to môže vidieť",
+"Čo je nové",
+"Nedávne zmeny v aplikácii",
+"Super",
+"Stránka Mesiac: prehľadnejšia mriežka a hodiny spánku nad grafom.",
+"Stránka súkromia: pozrite sa, čo sa ukladá a kto to môže vidieť, v ponuke Viac → Súkromie.",
+"Drobné opravy: v poliach Mesiaca už nie sú šípky pri číslach a v tmavom režime sú čiary výraznejšie.",
+"Váš denník je teraz šifrovaný end-to-end: zamkne sa vo vašom zariadení ešte pred nahratím, takže ho môžete čítať iba vy, ani prevádzkovateľ aplikácie nie.",
+"Na zapnutie vás raz požiadame o heslo a potom uvidíte kľúč na obnovenie. Uložte si ho na bezpečné miesto: je to jediná cesta späť, ak heslo zabudnete.",
+"Android: nainštalujte si najnovšiu aplikáciu zo stránky na stiahnutie, aby synchronizácia hodiniek na pozadí naďalej fungovala."
 ]);

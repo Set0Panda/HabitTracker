@@ -705,5 +705,14 @@ addL("sl",[
 "Varnostnega preverjanja ni bilo mogoče izvesti{0}. Če se to ponavlja, sporočite to kodo lastniku aplikacije.",
 "trend",
 "Zasebnost",
-"Kaj se shrani in kdo lahko to vidi"
+"Kaj se shrani in kdo lahko to vidi",
+"Kaj je novega",
+"Nedavne spremembe v aplikaciji",
+"Super",
+"Stran Mesec: preglednejša mreža, z urami spanja nad grafom.",
+"Stran o zasebnosti: poglejte, kaj se shrani in kdo lahko to vidi, v Več → Zasebnost.",
+"Drobni popravki: v poljih Meseca ni več puščic za števila, v temnem načinu pa so črte jasnejše.",
+"Vaš dnevnik je zdaj šifriran od konca do konca: zaklene se v vaši napravi, preden se naloži, zato ga lahko berete samo vi, niti lastnik aplikacije ne.",
+"Za vklop vas bomo enkrat vprašali za geslo, nato boste videli obnovitveni ključ. Shranite ga na varno: je edina pot nazaj, če pozabite geslo.",
+"Android: namestite najnovejšo aplikacijo s strani za prenos, da bo sinhronizacija ure v ozadju še naprej delovala."
 ]);

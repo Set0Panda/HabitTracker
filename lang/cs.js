@@ -705,5 +705,14 @@ addL("cs",[
 "Bezpečnostní kontrolu se nepodařilo spustit{0}. Pokud se to opakuje, sdělte tento kód správci aplikace.",
 "trend",
 "Soukromí",
-"Co se ukládá a kdo to může vidět"
+"Co se ukládá a kdo to může vidět",
+"Co je nového",
+"Nedávné změny v aplikaci",
+"Super",
+"Stránka Měsíc: přehlednější mřížka a hodiny spánku nad grafem.",
+"Stránka Soukromí: podívejte se, co se ukládá a kdo to může vidět, v Další → Soukromí.",
+"Drobné opravy: žádné šipky u čísel v polích Měsíce a výraznější čáry v tmavém režimu.",
+"Váš deník je nyní šifrovaný end-to-end: zamkne se ve vašem zařízení dřív, než se nahraje, takže ho můžete číst jen vy, ani provozovatel aplikace ne.",
+"Pro zapnutí budete jednou požádáni o heslo a pak uvidíte klíč pro obnovení. Uložte si ho na bezpečné místo: je to jediná cesta zpět, pokud heslo zapomenete.",
+"Android: nainstalujte si nejnovější aplikaci ze stránky ke stažení, aby synchronizace hodinek na pozadí dál fungovala."
 ]);

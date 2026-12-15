@@ -705,5 +705,14 @@ addL("mt",[
 "Il-kontroll tas-sigurtà ma setax jaħdem{0}. Jekk dan jibqa' jiġri, għid lis-sid tal-app dan il-kodiċi.",
 "xejra",
 "Privatezza",
-"X'jinħażen u min jista' jarah"
+"X'jinħażen u min jista' jarah",
+"X'hemm ġdid",
+"Bidliet riċenti fl-app",
+"Sabiħ",
+"Paġna tax-Xahar: grilja aktar ċara, bis-sigħat tal-irqad fuq il-graff.",
+"Paġna tal-privatezza: ara x'jinħażen u min jista' jarah, f'Aktar → Privatezza.",
+"Tiswijiet żgħar: m'hemmx aktar vleġeġ tan-numri fil-kaxxi tax-Xahar, u linji aktar ċari fil-modalità skura.",
+"Id-djarju tiegħek issa huwa kriptat minn tarf għal tarf: jissakkar fuq l-apparat tiegħek qabel ma jittella', allura int biss tista' taqrah, lanqas sid l-app.",
+"Se nitolbuk il-password tiegħek darba biex tixgħelu, imbagħad tara ċavetta tal-irkupru. Żommha f'post sigur: hija l-uniku mod kif terġa' tidħol jekk tinsa l-password.",
+"Android: installa l-aħħar app mill-paġna tat-tniżżil biex is-sinkronizzazzjoni tal-arloġġ fl-isfond tibqa' taħdem."
 ]);

@@ -705,5 +705,14 @@ addL("pl",[
 "Nie udało się przeprowadzić weryfikacji bezpieczeństwa{0}. Jeśli to się powtarza, przekaż ten kod właścicielowi aplikacji.",
 "trend",
 "Prywatność",
-"Co jest zapisywane i kto może to zobaczyć"
+"Co jest zapisywane i kto może to zobaczyć",
+"Co nowego",
+"Ostatnie zmiany w aplikacji",
+"Super",
+"Strona Miesiąc: czytelniejsza siatka, z godzinami snu nad wykresem.",
+"Strona prywatności: zobacz, co jest zapisywane i kto może to zobaczyć, w Więcej → Prywatność.",
+"Drobne poprawki: koniec ze strzałkami liczb w polach Miesiąca i wyraźniejsze linie w trybie ciemnym.",
+"Twój dziennik jest teraz szyfrowany end-to-end: zostaje zablokowany na Twoim urządzeniu przed wysłaniem, więc tylko Ty możesz go przeczytać, nawet właściciel aplikacji nie.",
+"Aby to włączyć, raz poprosimy o hasło, a potem zobaczysz klucz odzyskiwania. Zapisz go w bezpiecznym miejscu: to jedyny sposób na powrót, jeśli zapomnisz hasła.",
+"Android: zainstaluj najnowszą aplikację ze strony pobierania, aby synchronizacja zegarka w tle dalej działała."
 ]);

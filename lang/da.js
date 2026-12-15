@@ -705,5 +705,14 @@ addL("da",[
 "Sikkerhedstjekket kunne ikke køre{0}. Hvis det bliver ved, så giv denne kode til appens ejer.",
 "tendens",
 "Privatliv",
-"Hvad der gemmes, og hvem der kan se det"
+"Hvad der gemmes, og hvem der kan se det",
+"Nyheder",
+"Seneste ændringer i appen",
+"Fedt",
+"Måned-siden: et tydeligere gitter med søvntimerne over grafen.",
+"Privatlivsside: se, hvad der gemmes, og hvem der kan se det, under Mere → Privatliv.",
+"Små rettelser: ingen talpile i felterne på Måned, og tydeligere linjer i mørk tilstand.",
+"Din dagbog er nu end-to-end-krypteret: den låses på din enhed, før den uploades, så kun du kan læse den, ikke engang appens ejer.",
+"Du bliver bedt om din adgangskode én gang for at slå det til, og derefter får du en gendannelsesnøgle. Gem den et sikkert sted: den er den eneste vej tilbage, hvis du glemmer din adgangskode.",
+"Android: installer den nyeste app fra download-siden, så synkronisering med uret i baggrunden bliver ved med at virke."
 ]);

@@ -705,5 +705,14 @@ addL("hu",[
 "A biztonsági ellenőrzés nem futott le{0}. Ha ez ismétlődik, add meg ezt a kódot az alkalmazás tulajdonosának.",
 "trend",
 "Adatvédelem",
-"Mit tárolunk, és ki láthatja"
+"Mit tárolunk, és ki láthatja",
+"Újdonságok",
+"Az alkalmazás legutóbbi változásai",
+"Szuper",
+"Hónap oldal: áttekinthetőbb rács, az alvásórák a grafikon felett.",
+"Adatvédelmi oldal: nézd meg, mit tárolunk és ki láthatja, a Több → Adatvédelem menüben.",
+"Apró javítások: nincsenek többé számléptető nyilak a Hónap mezőiben, és sötét módban jobban látszanak a vonalak.",
+"A naplód mostantól végponttól végpontig titkosított: még a feltöltés előtt lezáródik az eszközödön, így csak te olvashatod, még az alkalmazás tulajdonosa sem.",
+"A bekapcsoláshoz egyszer megkérdezzük a jelszavadat, majd megjelenik egy helyreállítási kulcs. Tartsd biztonságos helyen: ha elfelejted a jelszavad, csak ezzel jutsz vissza.",
+"Android: telepítsd a legújabb alkalmazást a letöltési oldalról, hogy az óra háttérben történő szinkronizálása továbbra is működjön."
 ]);

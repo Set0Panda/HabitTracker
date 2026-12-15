@@ -1177,7 +1177,8 @@ function moreModal(){
    <button id="mw"><span>${ic("watch")}</span><div>Watch sync<small>${isNativeApp()?"Steps, sleep and weight from Health Connect":"Samsung watch & Health Connect (Android app)"}</small></div></button>
    <button id="mt"><span>${ic(th==="dark"?"moon":"theme")}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
    <button id="mb"><span>${ic("data")}</span><div>Your data<small>Export, restore or delete</small></div></button>
-   <button id="mv"><span>${ic("lock")}</span><div>Privacy<small>What's stored and who can see it</small></div></button></div>
+   <button id="mv"><span>${ic("lock")}</span><div>Privacy<small>What's stored and who can see it</small></div></button>
+   <button id="mn"><span>${ic("spark")}</span><div>What's new<small>Recent changes to the app</small></div></button></div>
    <div class="rowm"><button class="btn pri" id="mc">Close</button></div>`);
   $("mc").onclick=closeModal;
   $("mh").onclick=()=>habitsModal(viewMonthKey());
@@ -1186,6 +1187,7 @@ function moreModal(){
   $("ma").onclick=()=>accountModal("",user?null:"in");
   $("mb").onclick=()=>dataModal();
   $("mv").onclick=()=>privacyModal();
+  $("mn").onclick=()=>whatsNewModal();
   $("mw").onclick=()=>watchModal();
   $("ml").onclick=()=>lookModal();
   $("mg").onclick=()=>langModal();
@@ -1220,6 +1222,37 @@ function privacyModal(){
    <div class="rowm sp"><button class="btn" id="pvd">${ic("data")} Your data</button><button class="btn pri" id="pvc">Done</button></div>`);
   $("pvc").onclick=closeModal;
   $("pvd").onclick=()=>dataModal();
+}
+// ================= what's new =================
+// Shown once after an update (newest first). Add an entry at the top for each release worth telling people about:
+// a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
+// Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
+const WHATS_NEW=[
+ {v:"2026-12-15.2",items:[
+  "Your journal is now end-to-end encrypted: it's locked on your device before it's uploaded, so only you can read it, not even the app's owner.",
+  "You'll be asked for your password once to switch it on, then shown a recovery key. Save it somewhere safe: it's the only way back in if you forget your password.",
+  "Android: install the latest app from the download page to keep background watch sync working."]},
+ {v:"2026-12-15",items:[
+  "Month page: a clearer grid, with the sleep hours above the chart.",
+  "Privacy page: see what's stored and who can see it, in More → Privacy.",
+  "Small fixes: no more number arrows in the Month boxes, and clearer lines in dark mode."]},
+];
+const WN_KEY=KEY+".wn";
+function whatsNewModal(since){
+  const list=WHATS_NEW.filter(e=>!since||e.v>since).slice(0,since?3:6);
+  openModal(`<h2>What's new</h2>${list.map(e=>`<h3 class="wnd">${esc(new Date(e.v.slice(0,10)+"T12:00").toLocaleDateString(LOC,{day:"numeric",month:"long",year:"numeric"}))}</h3><ul class="wn">${e.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
+   <div class="rowm"><button class="btn pri" id="wnok">Nice</button></div>`);
+  $("wnok").onclick=closeModal;
+  try{localStorage.setItem(WN_KEY,WHATS_NEW[0].v)}catch(e){}
+}
+function maybeWhatsNew(tries){
+  const latest=WHATS_NEW[0].v;let seen=null;try{seen=localStorage.getItem(WN_KEY)}catch(e){}
+  if(seen===latest)return;
+  let ob=false;try{ob=!!localStorage.getItem(KEY+".ob")}catch(e){}
+  // brand new (still setting up, nothing logged): nothing is "new" to them yet
+  if(!seen&&!ob&&!Object.keys(S.days).length){try{localStorage.setItem(WN_KEY,latest)}catch(e){}return}
+  if(obOpen()||modalOpen()||busy()||(user&&E2E.st==="check")){if((tries||0)<20)setTimeout(()=>maybeWhatsNew((tries||0)+1),3000);return}
+  whatsNewModal(seen);
 }
 function lookModal(){
   const L=look();
@@ -2578,6 +2611,7 @@ applyUi();                                 // settings synced from your other de
 setView("home");                          // the app always opens on Home
 initSync();
 setTimeout(autoWatch,1500);
+setTimeout(maybeWhatsNew,1800);
 // redraw the trend charts at their new size when the window is resized (debounced)
 let trendT=0;addEventListener("resize",()=>{clearTimeout(trendT);trendT=setTimeout(()=>{if(view==="year"){fitHeat();if($("vYear").querySelector(".tchart"))bindTrends()}},150)});
 // Android: the phone's Back button goes back a page (closes a sheet, returns to Home) instead of closing the app.

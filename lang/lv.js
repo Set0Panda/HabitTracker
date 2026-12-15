@@ -705,5 +705,14 @@ addL("lv",[
 "Drošības pārbaudi neizdevās palaist{0}. Ja tas atkārtojas, pastāstiet šo kodu lietotnes īpašniekam.",
 "tendence",
 "Privātums",
-"Kas tiek glabāts un kas to var redzēt"
+"Kas tiek glabāts un kas to var redzēt",
+"Kas jauns",
+"Jaunākās izmaiņas lietotnē",
+"Lieliski",
+"Mēneša lapa: skaidrāks režģis, un miega stundas virs grafika.",
+"Privātuma lapa: skaties, kas tiek glabāts un kas to var redzēt, sadaļā Vairāk → Privātums.",
+"Sīki labojumi: Mēneša lodziņos vairs nav skaitļu bultiņu, un tumšajā režīmā līnijas ir skaidrākas.",
+"Tava dienasgrāmata tagad ir pilnībā šifrēta: tā tiek aizslēgta tavā ierīcē pirms augšupielādes, tāpēc to vari lasīt tikai tu, pat ne lietotnes īpašnieks.",
+"Lai to ieslēgtu, vienreiz pajautāsim tavu paroli, un tad tu redzēsi atkopšanas atslēgu. Glabā to drošā vietā: tas ir vienīgais veids, kā tikt atpakaļ, ja aizmirsti paroli.",
+"Android: instalē jaunāko lietotni no lejupielādes lapas, lai pulksteņa sinhronizācija fonā turpinātu darboties."
 ]);
