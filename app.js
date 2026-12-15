@@ -5,6 +5,7 @@ const DEF_HABITS=[
  {id:"read",name:"Read 5+",red:0},{id:"spk",name:"Speak to stranger",red:0},
  {id:"cof",name:"Coffee",red:1},{id:"sau",name:"Sauna",red:1},{id:"med",name:"Meditation",red:1}];
 const freshState=()=>({habits:structuredClone(DEF_HABITS),plans:{},opts:null,mantras:{},days:{},_t:0});
+let _sk,_skS;   // startK() memo, reset by cache()
 let S=load();
 let view="home", cur=new Date(), sel=new Date();
 cur.setDate(1);
@@ -57,7 +58,7 @@ function cleanBackup(d){
   return{habits,days,plans,opts:isObj(d.opts)?d.opts:null,mantras:isObj(d.mantras)?d.mantras:{}};
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.habits)){s.plans=isObj(s.plans)?s.plans:{};s.days=isObj(s.days)?s.days:{};s.mantras=isObj(s.mantras)?s.mantras:{};return s}}catch(e){}return freshState()}
-function cache(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function cache(){_sk=undefined;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const peek=k=>S.days[k];
 const day=k=>S.days[k]||(S.days[k]={w:"",h:{},s:"",sc:"",m:"",_t:0});
 
@@ -176,7 +177,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!busy()&&!m
 
 // ================= settings, plans (habits per month) =================
 const DEF_OPTS={unit:"kg",goal:7,f:{w:1,s:1,sc:1,m:1}};
-function opts(){const o=S.opts||{};return{unit:o.unit||"kg",goal:o.goal||7,f:{...DEF_OPTS.f,...(o.f||{})}}}
+function opts(){const o=S.opts||{};return{unit:o.unit||"kg",goal:o.goal||7,...(o.since?{since:o.since}:{}),f:{...DEF_OPTS.f,...(o.f||{})}}}
 const mkOf=k=>k.slice(0,7);
 const MON=[...Array(12)].map((_,i)=>cap1(new Date(2026,i,1).toLocaleDateString(LOC,{month:"short"}).replace(".","")));
 const mkLabel=mk=>{const[y,m]=mk.split("-");return MON[+m-1]+" "+y};
@@ -200,7 +201,10 @@ const wdOf=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).ge
 // never a miss, never breaks a streak, and left out of percentages.
 const dateOfK=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
 const pauseOf=(x,k)=>{const r=S.pz&&x&&S.pz[x.id];return Array.isArray(r)?r.find(([a,b])=>k>=a&&(!b||k<=b))||null:null};
-const dueOn=(x,k)=>{if(pauseOf(x,k))return false;const w=wkDays(x);return !w||w.includes(wdOf(k))};
+// The first day that counts towards someone's habits: the day they set the app up, or their earliest ticked or rest day if that's
+// earlier (filling in older days counts them). Days before someone started never count as missed. Watch history alone doesn't move it.
+function startK(){if(_skS===S&&_sk!==undefined)return _sk;_skS=S;let m=(S.opts&&S.opts.since)||"";for(const k in S.days){const e=S.days[k];if(e&&(e.rest||(e.h&&Object.keys(e.h).length))&&(!m||k<m))m=k}return _sk=m}
+const dueOn=(x,k)=>{if(k<startK()||pauseOf(x,k))return false;const w=wkDays(x);return !w||w.includes(wdOf(k))};
 const monOf=k=>{const[y,m,d]=k.split("-").map(Number);const t=new Date(y,m-1,d);t.setDate(d-((t.getDay()+6)%7));return t};
 function weekHits(x,k){const m=monOf(k);let n=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);if(hitOf(peek(dkDate(d)),x))n++}return n}
 function weekPaused(x,k){const m=monOf(k);for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);if(pauseOf(x,dkDate(d)))return true}return false}
@@ -312,6 +316,7 @@ function streak(id){
   let n=0;
   for(let i=0;i<4000;i++){
     const k=dkDate(d),e=peek(k);
+    if(k<startK())break;
     if(hitOf(e,x))n++;else if((e&&e.rest)||!dueOn(x,k)){}else break;
     d.setDate(d.getDate()-1);
   }
@@ -583,7 +588,7 @@ function renderYear(){
   }
   let ticks=0,active=0,best=0,run=0,perfect=0,elapsed=0;
   for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){
-    const k=dkDate(d);if(k>todayK)break;elapsed++;
+    const k=dkDate(d);if(k>todayK)break;if(k>=startK())elapsed++;
     const e=peek(k),hs=habitsForDay(k);
     if(e)ticks+=yx?(hitOf(e,yx)?1:0):hs.filter(h=>hitOf(e,h)).length;
     if(isOn(k)){active++;run++;best=Math.max(best,run)}else if(!isRest(k)&&!(yx&&!dueOn(yx,k)))run=0;
@@ -904,7 +909,8 @@ function renderQuests(){
     if(e){done+=c;if(isPerfect(k))perfect++;if(hs.some(h=>valOf(e,h)>0))logged++;if(e.s!==""&&e.s!=null){sl+=+e.s;sn++}if(e.st>0){stp+=+e.st;stn++}}}
   const pc=poss?Math.round(done/poss*100):0;
   const best=hs.filter(h=>!isWk(h)).map(h=>[h.name,streak(h)]).sort((a,b)=>b[1]-a[1])[0];
-  $("quests").innerHTML=`<b>This month</b><br>Completion: ${pc}% (${done}/${poss})<br>⭐ Perfect days: ${perfect}<br>Days logged: ${logged}/${last}`+
+  const sk=startK(),qFrom=sk>mk+"-99"?last+1:sk.slice(0,7)===mk?+sk.slice(8):1;   // days before someone started don't count
+  $("quests").innerHTML=`<b>This month</b><br>Completion: ${pc}% (${done}/${poss})<br>⭐ Perfect days: ${perfect}<br>Days logged: ${logged}/${Math.max(0,last-qFrom+1)}`+
    (rests?`<br>😴 Rest days: ${rests}`:"")+
    (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(stn?`<br>👟 Avg steps: ${Math.round(stp/stn).toLocaleString(LOC)}`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"")+
    `<br><b>Quests</b> ${pc>=80?"✅":"⬜"} 80% completion · ${perfect>=7?"✅":"⬜"} 7 perfect days · ${logged>=20?"✅":"⬜"} log 20 days`;
@@ -1625,7 +1631,7 @@ function finishOb(createAccount){
   // keep the order the person chose
   hs.sort((a,b)=>ob.picked.indexOf(a.id)-ob.picked.indexOf(b.id));
   for(const c of ob.custom)hs.push({id:c.id,name:c.name,red:0,...(c.e?{e:c.e}:{})});
-  S.habits=hs;S.plans={};S.opts={...ob.opts,ui:(S.opts&&S.opts.ui)||undefined};
+  S.habits=hs;S.plans={};S.opts={...ob.opts,since:dkDate(new Date()),ui:(S.opts&&S.opts.ui)||undefined};
   try{localStorage.setItem(KEY+".ob","1")}catch(e){}
   pushConfig();
   hideOb();setView("home");
