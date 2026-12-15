@@ -334,6 +334,9 @@ td.x::after{content:"✕";font-weight:700;display:block;height:calc(var(--row) -
 .hb.off{opacity:.55}
 .page td.nd:not(.x){background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 5px)}
 td .cv{display:block;font-size:calc(10px*var(--fs));color:var(--muted);text-align:center;line-height:calc(var(--row) - 1px)}
+td[data-h]{position:relative}
+td[data-h]::before{content:"";position:absolute;left:50%;top:50%;width:19px;height:19px;transform:translate(-50%,-50%);border:1.5px solid color-mix(in srgb,var(--muted) 45%,transparent);border-radius:3px;box-sizing:border-box;pointer-events:none}
+td[data-h].nd:not(.x)::before{border-style:dashed;opacity:.6}
 /* planner: how often / how much */
 .hopt{display:inline-flex;align-items:center;margin:-4px 0 12px 64px;border:0;background:none;color:var(--muted);font-size:calc(12px*var(--fs));padding:6px 8px;border-radius:10px;min-height:32px}
 .hopt:hover{background:var(--line)}
