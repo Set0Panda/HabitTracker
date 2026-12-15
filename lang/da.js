@@ -702,5 +702,6 @@ addL("da",[
 "Kiks valgfrit, vedholdenhed obligatorisk.",
 "Spil for den lange sæson, ikke for én kamp.",
 "At gøre sit bedste slår at være den bedste.",
-"Sikkerhedstjekket kunne ikke køre{0}. Hvis det bliver ved, så giv denne kode til appens ejer."
+"Sikkerhedstjekket kunne ikke køre{0}. Hvis det bliver ved, så giv denne kode til appens ejer.",
+"tendens"
 ]);

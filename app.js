@@ -660,6 +660,10 @@ const stepGoal=()=>{let g=0;for(const h of allHabits()){const t=stepsTarget(h);i
 const kfmt=n=>n>=1000?(Math.round(n/100)/10)+"k":String(Math.round(n));
 // a "nice" step (1, 2, 2.5, 5 × 10ⁿ) so the axis reads 76.0 · 76.5 · 77.0 rather than 76.4 · 76.8
 function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+// the line over a chart: a 7-day average when there are enough readings; with fewer (and always on 7D) weight gets a straight trend line through them instead
+function lineMode(kind,s){const tK=dkDate(new Date()),ap=kind==="steps"?s.pts.filter(p=>p.k!==tK):s.pts;if(ap.length>=5&&s.days>8)return "avg";return kind==="weight"&&ap.length>=2?"trend":""}
+function fitLine(a){const n=a.length,mx=a.reduce((t,p)=>t+p.i,0)/n,my=a.reduce((t,p)=>t+p.v,0)/n;let sxy=0,sxx=0;for(const p of a){sxy+=(p.i-mx)*(p.v-my);sxx+=(p.i-mx)*(p.i-mx)}const b=sxx?sxy/sxx:0;return x=>my+b*(x-mx)}
+const keyLine=(kind,s)=>{const m=lineMode(kind,s);return m==="avg"?`<i class="k-av"></i>7-day average`:m==="trend"?`<i class="k-av"></i>trend`:""};
 function chartSVG(kind,s){
   // drawn at its real on-screen width, so text and lines stay the same size on a phone and on a big monitor
   const W=Math.round(trendW||340),H=W>520?200:170,L=kind==="steps"?38:34,R=10,T=10,B=24,pw=W-L-R,ph=H-T-B,O=opts(),goal=kind==="steps"?stepGoal():O.goal;
@@ -680,7 +684,8 @@ function chartSVG(kind,s){
   // today's steps are still counting, so today is drawn faded and left out of the average line
   const tK=dkDate(new Date()),live=p=>kind==="steps"&&p.k===tK,ap=s.pts.filter(p=>!live(p));
   const path=a=>a.map((p,j)=>(j&&p.i-a[j-1].i<=7?"L":"M")+X(p.i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");   // a gap of more than a week breaks the line rather than drawing straight across it
-  const showAvg=ap.length>=5&&s.days>8,avPath=path(movAvg(ap));
+  const mode=lineMode(kind,s),showAvg=mode==="avg",avPath=showAvg?path(movAvg(ap)):"";
+  let trPath="";if(mode==="trend"){const f=fitLine(ap),a=ap[0].i,b=ap[ap.length-1].i,cy=x=>Y(Math.max(lo,Math.min(hi,f(x)))).toFixed(1);trPath=`M${X(a).toFixed(1)} ${cy(a)} L${X(b).toFixed(1)} ${cy(b)}`}
   const tip=p=>esc(p.d.toLocaleDateString(LOC,{weekday:"short",day:"numeric",month:"short"})+" · "+(kind==="steps"?Math.round(p.v).toLocaleString(LOC):p.v)+unit+(live(p)?" so far today":"")+(kind!=="steps"&&peek(p.k)&&peek(p.k).hs&&peek(p.k).hs[kind==="sleep"?"s":"w"]?" · from watch":kind!=="steps"?" · typed":""));
   if(kind==="sleep"||kind==="steps"){
     const cw=pw/s.days,bw=Math.max(2,Math.min(16,cw*.72));
@@ -691,6 +696,7 @@ function chartSVG(kind,s){
   }else{
     if(s.pts.length>1)g+=`<path class="ln" d="${path(s.pts)}"/>`;
     if(showAvg)g+=`<path class="avg" d="${avPath}"/>`;
+    if(trPath)g+=`<path class="avg" d="${trPath}"/>`;
     for(const p of s.pts)g+=`<circle class="pt" cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${s.pts.length>60?2:3.2}"/><circle class="hit" data-t="${tip(p)}" cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="10"/>`;
   }
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${kind} trend chart">${g}</svg>`;
@@ -710,7 +716,7 @@ function trendsHTML(){
       const v=w.pts.map(p=>p.v),first=v[0],last=v[v.length-1],ch=last-first;
       wh=`<div class="read" id="rd-w">Tap a point to see its value</div><div class="tchart">${chartSVG("weight",w)}</div>
        <div class="tstats"><div><b>${last.toFixed(1)}</b><span>latest ${O.unit}</span></div><div><b>${ch>0?"+":""}${ch.toFixed(1)}</b><span>change</span></div><div><b>${Math.min(...v).toFixed(1)}</b><span>lowest</span></div><div><b>${Math.max(...v).toFixed(1)}</b><span>highest</span></div></div>
-       <div class="key"><i class="k-ln"></i>daily ${trendRange===7?"":`<i class="k-av"></i>7-day average`}</div>`;
+       <div class="key"><i class="k-ln"></i>daily ${keyLine("weight",w)}</div>`;
     }
     wh=`<div class="tsec"><h3 class="th">⚖️ Weight</h3>${wh}</div>`;
   }
@@ -720,7 +726,7 @@ function trendsHTML(){
       const v=s.pts.map(p=>p.v),good=v.filter(x=>x>=O.goal).length;
       sh=`<div class="read" id="rd-s">Tap a bar to see its value</div><div class="tchart">${chartSVG("sleep",s)}</div>
        <div class="tstats"><div><b>${avg(v).toFixed(1)}h</b><span>average</span></div><div><b>${Math.round(good/v.length*100)}%</b><span>nights ≥ ${O.goal}h</span></div><div><b>${Math.max(...v)}h</b><span>longest</span></div><div><b>${Math.min(...v)}h</b><span>shortest</span></div></div>
-       <div class="key"><i class="k-bg"></i>${O.goal}h+ <i class="k-bn"></i>${O.goal-1}–${O.goal}h <i class="k-br"></i>under ${O.goal-1}h ${trendRange===7?"":`<i class="k-av"></i>7-day average`}</div>`;
+       <div class="key"><i class="k-bg"></i>${O.goal}h+ <i class="k-bn"></i>${O.goal-1}–${O.goal}h <i class="k-br"></i>under ${O.goal-1}h ${keyLine("sleep",s)}</div>`;
     }
     sh=`<div class="tsec"><h3 class="th">😴 Sleep</h3>${sh}</div>`;
   }
@@ -730,7 +736,7 @@ function trendsHTML(){
     th=`<div class="tsec"><h3 class="th">👟 Steps</h3>
       <div class="read" id="rd-t">Tap a bar to see its value</div><div class="tchart">${chartSVG("steps",st)}</div>
       <div class="tstats"><div><b>${Math.round(avg(v)).toLocaleString(LOC)}</b><span>daily average</span></div><div><b>${Math.round(hit/v.length*100)}%</b><span>days ≥ ${g.toLocaleString(LOC)}</span></div><div><b>${Math.max(...v).toLocaleString(LOC)}</b><span>best day</span></div><div><b>${Math.round(v.reduce((a,b)=>a+b,0)).toLocaleString(LOC)}</b><span>total</span></div></div>
-      <div class="key"><i class="k-bg"></i>${g.toLocaleString(LOC)}+ <i class="k-bn"></i>70%+ <i class="k-br"></i>under 70% <i class="k-bt"></i>today so far ${trendRange===7?"":`<i class="k-av"></i>7-day average`}</div></div>`;
+      <div class="key"><i class="k-bg"></i>${g.toLocaleString(LOC)}+ <i class="k-bn"></i>70%+ <i class="k-br"></i>under 70% <i class="k-bt"></i>today so far ${keyLine("steps",st)}</div></div>`;
   }
   return `<div class="card"><h2>Trends</h2>${chips}<div class="tgrid">${wh}${sh}${th}</div></div>`;
 }

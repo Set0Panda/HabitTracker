@@ -702,5 +702,6 @@ addL("it",[
 "Biscotti facoltativi, costanza obbligatoria.",
 "Gioca per la lunga stagione, non per la singola partita.",
 "Dare il meglio di sé batte essere il migliore.",
-"Il controllo di sicurezza non è riuscito{0}. Se continua a succedere, comunica questo codice al gestore dell'app."
+"Il controllo di sicurezza non è riuscito{0}. Se continua a succedere, comunica questo codice al gestore dell'app.",
+"tendenza"
 ]);

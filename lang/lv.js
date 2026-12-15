@@ -702,5 +702,6 @@ addL("lv",[
 "Cepumi pēc izvēles, neatlaidība obligāta.",
 "Spēlējiet garai sezonai, nevis vienai spēlei.",
 "Darīt visu iespējamo ir labāk nekā būt labākajam.",
-"Drošības pārbaudi neizdevās palaist{0}. Ja tas atkārtojas, pastāstiet šo kodu lietotnes īpašniekam."
+"Drošības pārbaudi neizdevās palaist{0}. Ja tas atkārtojas, pastāstiet šo kodu lietotnes īpašniekam.",
+"tendence"
 ]);

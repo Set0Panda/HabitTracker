@@ -702,5 +702,6 @@ addL("lt",[
 "Sausainiai neprivalomi, atkaklumas privalomas.",
 "Žaiskite ilgam sezonui, o ne vienoms rungtynėms.",
 "Stengtis kiek galite geriau yra daugiau nei būti geriausiam.",
-"Nepavyko paleisti saugumo patikrinimo{0}. Jei tai kartojasi, praneškite šį kodą programėlės savininkui."
+"Nepavyko paleisti saugumo patikrinimo{0}. Jei tai kartojasi, praneškite šį kodą programėlės savininkui.",
+"tendencija"
 ]);

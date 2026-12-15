@@ -702,5 +702,6 @@ addL("fi",[
 "Keksit vapaaehtoisia, sinnikkyys pakollista.",
 "Pelaa pitkää kautta, älä yhtä ottelua.",
 "Parhaansa tekeminen voittaa parhaana olemisen.",
-"Turvatarkistusta ei voitu suorittaa{0}. Jos tämä toistuu, kerro tämä koodi sovelluksen omistajalle."
+"Turvatarkistusta ei voitu suorittaa{0}. Jos tämä toistuu, kerro tämä koodi sovelluksen omistajalle.",
+"trendi"
 ]);

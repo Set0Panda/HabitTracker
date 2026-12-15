@@ -702,5 +702,6 @@ addL("sk",[
 "Sušienky dobrovoľné, vytrvalosť povinná.",
 "Hrajte na dlhú sezónu, nie na jeden zápas.",
 "Dať do toho maximum je viac ako byť najlepší.",
-"Bezpečnostnú kontrolu sa nepodarilo spustiť{0}. Ak sa to opakuje, oznámte tento kód správcovi aplikácie."
+"Bezpečnostnú kontrolu sa nepodarilo spustiť{0}. Ak sa to opakuje, oznámte tento kód správcovi aplikácie.",
+"trend"
 ]);

@@ -702,5 +702,6 @@ addL("ga",[
 "Brioscaí roghnach, seasmhacht éigeantach.",
 "Imir don séasúr fada, ní do chluiche amháin.",
 "Is fiú níos mó do dhícheall a dhéanamh ná a bheith ar an duine is fearr.",
-"Níorbh fhéidir an tseiceáil slándála a rith{0}. Má tharlaíonn sé seo arís agus arís eile, inis an cód seo d'úinéir na haipe."
+"Níorbh fhéidir an tseiceáil slándála a rith{0}. Má tharlaíonn sé seo arís agus arís eile, inis an cód seo d'úinéir na haipe.",
+"treocht"
 ]);

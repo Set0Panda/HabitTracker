@@ -702,5 +702,6 @@ addL("sv",[
 "Kakor valfritt, uthållighet obligatoriskt.",
 "Spela för den långa säsongen, inte en enda match.",
 "Att göra sitt bästa slår att vara bäst.",
-"Säkerhetskontrollen kunde inte köras{0}. Om det fortsätter, ge den här koden till appens ägare."
+"Säkerhetskontrollen kunde inte köras{0}. Om det fortsätter, ge den här koden till appens ägare.",
+"trend"
 ]);

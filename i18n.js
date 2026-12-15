@@ -832,4 +832,5 @@ addT([
 if(T_COLS.includes(LANG))startT();else document.write(`<script src="lang/${LANG}.js"></`+`script>`);
 addT([
 ["The security check couldn't run{0}. If this keeps happening, tell the app's owner this code.","No se pudo hacer la verificación de seguridad{0}. Si sigue pasando, dale este código al responsable de la app.","La vérification de sécurité n'a pas pu se faire{0}. Si ça continue, donne ce code au responsable de l'app.","Die Sicherheitsprüfung konnte nicht laufen{0}. Wenn das öfter passiert, gib diesen Code an den App-Betreiber weiter.","A verificação de segurança não pôde ser feita{0}. Se continuar acontecendo, passe este código ao responsável pelo app."],
+["trend","tendencia","tendance","Trend","tendência"],
 ]);

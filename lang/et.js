@@ -702,5 +702,6 @@ addL("et",[
 "Küpsised vabatahtlikud, järjekindlus kohustuslik.",
 "Mängi pika hooaja, mitte ühe mängu peale.",
 "Endast parima andmine on parem kui olla parim.",
-"Turvakontrolli ei saanud käivitada{0}. Kui see kordub, anna see kood rakenduse omanikule."
+"Turvakontrolli ei saanud käivitada{0}. Kui see kordub, anna see kood rakenduse omanikule.",
+"trend"
 ]);

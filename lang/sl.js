@@ -702,5 +702,6 @@ addL("sl",[
 "Piškoti neobvezni, vztrajnost obvezna.",
 "Igrajte za dolgo sezono, ne za eno tekmo.",
 "Dati vse od sebe je več kot biti najboljši.",
-"Varnostnega preverjanja ni bilo mogoče izvesti{0}. Če se to ponavlja, sporočite to kodo lastniku aplikacije."
+"Varnostnega preverjanja ni bilo mogoče izvesti{0}. Če se to ponavlja, sporočite to kodo lastniku aplikacije.",
+"trend"
 ]);
