@@ -705,5 +705,8 @@ addL("mt",[
 "Il-kontroll tas-sigurtà ma setax jaħdem{0}. Jekk dan jibqa' jiġri, għid lis-sid tal-app dan il-kodiċi.",
 "xejra",
 "Privatezza",
-"X'jinħażen u min jista' jarah"
+"X'jinħażen u min jista' jarah",
+"X'hemm ġdid",
+"Bidliet riċenti fl-app",
+"Sabiħ"
 ]);

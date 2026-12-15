@@ -835,4 +835,7 @@ addT([
 ["trend","tendencia","tendance","Trend","tendência"],
 ["Privacy","Privacidad","Confidentialité","Datenschutz","Privacidade"],
 ["What's stored and who can see it","Qué se guarda y quién puede verlo","Ce qui est stocké et qui peut le voir","Was gespeichert wird und wer es sehen kann","O que é guardado e quem pode ver"],
+["What's new","Novedades","Nouveautés","Neuigkeiten","Novidades"],
+["Recent changes to the app","Cambios recientes en la app","Changements récents dans l'appli","Neueste Änderungen an der App","Mudanças recentes no app"],
+["Nice","Genial","Super","Super","Legal"],
 ]);

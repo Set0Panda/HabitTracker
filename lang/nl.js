@@ -705,5 +705,8 @@ addL("nl",[
 "De beveiligingscontrole kon niet worden uitgevoerd{0}. Blijft dit gebeuren, geef deze code dan door aan de beheerder van de app.",
 "trend",
 "Privacy",
-"Wat er wordt opgeslagen en wie het kan zien"
+"Wat er wordt opgeslagen en wie het kan zien",
+"Wat is er nieuw",
+"Recente wijzigingen in de app",
+"Mooi"
 ]);

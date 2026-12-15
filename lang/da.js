@@ -705,5 +705,8 @@ addL("da",[
 "Sikkerhedstjekket kunne ikke køre{0}. Hvis det bliver ved, så giv denne kode til appens ejer.",
 "tendens",
 "Privatliv",
-"Hvad der gemmes, og hvem der kan se det"
+"Hvad der gemmes, og hvem der kan se det",
+"Nyheder",
+"Seneste ændringer i appen",
+"Fedt"
 ]);

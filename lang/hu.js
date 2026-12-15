@@ -705,5 +705,8 @@ addL("hu",[
 "A biztonsági ellenőrzés nem futott le{0}. Ha ez ismétlődik, add meg ezt a kódot az alkalmazás tulajdonosának.",
 "trend",
 "Adatvédelem",
-"Mit tárolunk, és ki láthatja"
+"Mit tárolunk, és ki láthatja",
+"Újdonságok",
+"Az alkalmazás legutóbbi változásai",
+"Szuper"
 ]);

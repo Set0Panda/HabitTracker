@@ -705,5 +705,8 @@ addL("sl",[
 "Varnostnega preverjanja ni bilo mogoče izvesti{0}. Če se to ponavlja, sporočite to kodo lastniku aplikacije.",
 "trend",
 "Zasebnost",
-"Kaj se shrani in kdo lahko to vidi"
+"Kaj se shrani in kdo lahko to vidi",
+"Kaj je novega",
+"Nedavne spremembe v aplikaciji",
+"Super"
 ]);

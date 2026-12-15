@@ -705,5 +705,8 @@ addL("cs",[
 "Bezpečnostní kontrolu se nepodařilo spustit{0}. Pokud se to opakuje, sdělte tento kód správci aplikace.",
 "trend",
 "Soukromí",
-"Co se ukládá a kdo to může vidět"
+"Co se ukládá a kdo to může vidět",
+"Co je nového",
+"Nedávné změny v aplikaci",
+"Super"
 ]);

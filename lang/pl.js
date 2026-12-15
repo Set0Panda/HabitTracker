@@ -705,5 +705,8 @@ addL("pl",[
 "Nie udało się przeprowadzić weryfikacji bezpieczeństwa{0}. Jeśli to się powtarza, przekaż ten kod właścicielowi aplikacji.",
 "trend",
 "Prywatność",
-"Co jest zapisywane i kto może to zobaczyć"
+"Co jest zapisywane i kto może to zobaczyć",
+"Co nowego",
+"Ostatnie zmiany w aplikacji",
+"Super"
 ]);

@@ -705,5 +705,8 @@ addL("fi",[
 "Turvatarkistusta ei voitu suorittaa{0}. Jos tämä toistuu, kerro tämä koodi sovelluksen omistajalle.",
 "trendi",
 "Tietosuoja",
-"Mitä tallennetaan ja kuka sen näkee"
+"Mitä tallennetaan ja kuka sen näkee",
+"Uutta",
+"Sovelluksen viimeisimmät muutokset",
+"Hienoa"
 ]);

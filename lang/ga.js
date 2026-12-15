@@ -705,5 +705,8 @@ addL("ga",[
 "Níorbh fhéidir an tseiceáil slándála a rith{0}. Má tharlaíonn sé seo arís agus arís eile, inis an cód seo d'úinéir na haipe.",
 "treocht",
 "Príobháideacht",
-"Cad a stóráiltear agus cé a fheiceann é"
+"Cad a stóráiltear agus cé a fheiceann é",
+"Nuacht",
+"Athruithe le déanaí ar an aip",
+"Go hiontach"
 ]);

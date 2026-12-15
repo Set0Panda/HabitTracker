@@ -705,5 +705,8 @@ addL("lt",[
 "Nepavyko paleisti saugumo patikrinimo{0}. Jei tai kartojasi, praneškite šį kodą programėlės savininkui.",
 "tendencija",
 "Privatumas",
-"Kas saugoma ir kas tai gali matyti"
+"Kas saugoma ir kas tai gali matyti",
+"Kas naujo",
+"Naujausi programėlės pakeitimai",
+"Puiku"
 ]);

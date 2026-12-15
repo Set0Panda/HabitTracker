@@ -705,5 +705,8 @@ addL("hr",[
 "Sigurnosnu provjeru nije bilo moguće pokrenuti{0}. Ako se to ponavlja, javite ovaj kôd vlasniku aplikacije.",
 "trend",
 "Privatnost",
-"Što se sprema i tko to može vidjeti"
+"Što se sprema i tko to može vidjeti",
+"Što je novo",
+"Nedavne promjene u aplikaciji",
+"Super"
 ]);

@@ -705,5 +705,8 @@ addL("et",[
 "Turvakontrolli ei saanud käivitada{0}. Kui see kordub, anna see kood rakenduse omanikule.",
 "trend",
 "Privaatsus",
-"Mida salvestatakse ja kes seda näeb"
+"Mida salvestatakse ja kes seda näeb",
+"Mis on uut",
+"Rakenduse viimased muudatused",
+"Super"
 ]);

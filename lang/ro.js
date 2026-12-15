@@ -705,5 +705,8 @@ addL("ro",[
 "Verificarea de securitate nu a putut rula{0}. Dacă se repetă, comunică acest cod proprietarului aplicației.",
 "tendință",
 "Confidențialitate",
-"Ce se salvează și cine poate vedea"
+"Ce se salvează și cine poate vedea",
+"Noutăți",
+"Modificări recente în aplicație",
+"Super"
 ]);

@@ -705,5 +705,8 @@ addL("lv",[
 "Drošības pārbaudi neizdevās palaist{0}. Ja tas atkārtojas, pastāstiet šo kodu lietotnes īpašniekam.",
 "tendence",
 "Privātums",
-"Kas tiek glabāts un kas to var redzēt"
+"Kas tiek glabāts un kas to var redzēt",
+"Kas jauns",
+"Jaunākās izmaiņas lietotnē",
+"Lieliski"
 ]);

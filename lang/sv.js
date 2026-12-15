@@ -705,5 +705,8 @@ addL("sv",[
 "Säkerhetskontrollen kunde inte köras{0}. Om det fortsätter, ge den här koden till appens ägare.",
 "trend",
 "Integritet",
-"Vad som sparas och vem som kan se det"
+"Vad som sparas och vem som kan se det",
+"Nyheter",
+"Senaste ändringarna i appen",
+"Snyggt"
 ]);

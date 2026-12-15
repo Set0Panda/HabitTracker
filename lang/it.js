@@ -705,5 +705,8 @@ addL("it",[
 "Il controllo di sicurezza non è riuscito{0}. Se continua a succedere, comunica questo codice al gestore dell'app.",
 "tendenza",
 "Privacy",
-"Cosa viene salvato e chi può vederlo"
+"Cosa viene salvato e chi può vederlo",
+"Novità",
+"Modifiche recenti all'app",
+"Ottimo"
 ]);
