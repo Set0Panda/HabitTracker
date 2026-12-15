@@ -204,7 +204,8 @@ const pauseOf=(x,k)=>{const r=S.pz&&x&&S.pz[x.id];return Array.isArray(r)?r.find
 // The first day that counts towards someone's habits: the day they set the app up, or their earliest ticked or rest day if that's
 // earlier (filling in older days counts them). Days before someone started never count as missed. Watch history alone doesn't move it.
 function startK(){if(_skS===S&&_sk!==undefined)return _sk;_skS=S;let m=(S.opts&&S.opts.since)||"";for(const k in S.days){const e=S.days[k];if(e&&(e.rest||(e.h&&Object.keys(e.h).length))&&(!m||k<m))m=k}return _sk=m}
-const dueOn=(x,k)=>{if(k<startK()||pauseOf(x,k))return false;const w=wkDays(x);return !w||w.includes(wdOf(k))};
+const schedOn=(x,k)=>{if(pauseOf(x,k))return false;const w=wkDays(x);return !w||w.includes(wdOf(k))};   // its schedule and pauses only
+const dueOn=(x,k)=>k>=startK()&&schedOn(x,k);   // ...and only from the day someone started
 const monOf=k=>{const[y,m,d]=k.split("-").map(Number);const t=new Date(y,m-1,d);t.setDate(d-((t.getDay()+6)%7));return t};
 function weekHits(x,k){const m=monOf(k);let n=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);if(hitOf(peek(dkDate(d)),x))n++}return n}
 function weekPaused(x,k){const m=monOf(k);for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);if(pauseOf(x,dkDate(d)))return true}return false}
@@ -360,7 +361,7 @@ function hbSub(x,k,e){
   const pz=pauseOf(x,k);
   if(pz)bits.push("⏸ Paused"+(pz[1]?" until "+shortDate(dateOfK(pz[1])):""));
   else if(isWk(x)){const w=weekHits(x,k);bits.push(w>=x.f.w?`✓ week done (${w}/${x.f.w})`:`${w}/${x.f.w} this week`)}
-  else if(!dueOn(x,k))bits.push("Not due today · "+schedText(x));
+  else if(!schedOn(x,k))bits.push("Not due today · "+schedText(x));
   bits.push(streakTxt(x));
   return bits.join(" · ");
 }
@@ -391,7 +392,7 @@ function changeDay(n){sel.setDate(sel.getDate()+n);renderToday()}
 // One habit card. Number habits get a progress bar and a small − button beside the card (a button can't sit inside a button).
 // Cards for habits that aren't due today, or weekly ones already met, are dimmed but still tappable.
 function hbHTML(x,k,e,i){
-  const hit=hitOf(e,x),v=valOf(e,x),t=tgtOf(x),num=isNum(x),off=!hit&&(!dueOn(x,k)||(isWk(x)&&weekHits(x,k)>=x.f.w));
+  const hit=hitOf(e,x),v=valOf(e,x),t=tgtOf(x),num=isNum(x),off=!hit&&(!schedOn(x,k)||(isWk(x)&&weekHits(x,k)>=x.f.w));
   const st=(()=>{const s=stepsTarget(x);return s&&e.st>0?` · 👟 ${kfmt(e.st)}/${kfmt(s)}`:""})();
   const lab=num?` aria-label="${esc(x.name)}: ${v} of ${t}${x.u?" "+esc(x.u):""}${hit?", done":""}. Tap to add one"`:"";
   const b=`<button class="hb ${colCls(x)} ${hit?"done":""} ${off?"off":""}" ${i!=null&&i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${hit}"${lab}><span class="chk${num&&!hit?" cnt":""}">${num&&!hit?(v||"+"):"✓"}</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${hbSub(x,k,e)}${st}</small></span>${num&&v&&!hit?`<i class="pbar" style="width:${Math.round(v/t*100)}%"></i>`:""}</button>`;
@@ -522,7 +523,7 @@ function renderHome(){
   h+=`<div class="qline">${esc(lineFor(todayK))}</div>`;
   // in the first week of a month: last month's recap, until it's been opened or dismissed
   const pmk=mkShift(mkOf(todayK),-1);
-  if(now.getDate()<=7&&localStorage.getItem(KEY+".recap")!==pmk&&monthStats(pmk))h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:24px;color:var(--accent-t)">${ic("flag")}</span><div style="flex:1"><b>Your ${esc(mkLabel(pmk))} recap is ready</b><br><small style="color:var(--muted)">How last month went, in one card</small></div><button class="btn pri" id="hrecap">See it</button><button class="btn" id="hrecapx" aria-label="Dismiss recap">✕</button></div>`;
+  if(now.getDate()<=7&&localStorage.getItem(KEY+".recap")!==pmk&&startK()&&startK()<=pmk+"-31"&&monthStats(pmk))h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:24px;color:var(--accent-t)">${ic("flag")}</span><div style="flex:1"><b>Your ${esc(mkLabel(pmk))} recap is ready</b><br><small style="color:var(--muted)">How last month went, in one card</small></div><button class="btn pri" id="hrecap">See it</button><button class="btn" id="hrecapx" aria-label="Dismiss recap">✕</button></div>`;
   const rc=remCfg();
   if(total&&rc.on&&pastRemTime(rc)&&!loggedToday())h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:22px;color:var(--accent-t)">${ic("bell")}</span><div><b>Daily check-in</b><br><small style="color:var(--muted)">You haven't logged today yet. Tick what you've done below.</small></div></div>`;
   const yd=new Date(now);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
