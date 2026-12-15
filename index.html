@@ -283,10 +283,13 @@ td.num input{display:block;width:100%;height:calc(var(--row) - 1px);border:0;bac
 thead tr.line th{height:6px;border-bottom:2px solid var(--line)}
 tfoot td{font-size:11px;font-family:var(--ui);height:30px;border:0;cursor:default;color:var(--muted)}
 td.x::after{content:"✕";font-weight:700;font-size:15px;position:relative;display:block;height:calc(var(--row) - 1px);line-height:calc(var(--row) - 1px);overflow:hidden}
-.wrap{display:flex;align-items:flex-start}
+.wrap{display:flex;align-items:flex-start;width:max-content;margin-inline:auto}
 .wrap table{flex:none}
 .sleep{flex:0 0 180px;margin-left:6px}
-.sleep .lab{height:130px;display:flex;align-items:flex-end;justify-content:center;font-size:14px;color:var(--muted)}
+.sleep .lab{height:130px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;color:var(--muted)}
+.sleep .ax{position:relative;align-self:stretch;height:16px;margin-top:2px;font:10px/16px var(--ui)}
+.sleep .ax span{position:absolute;top:0;transform:translateX(-50%)}
+.sleep .ax span:first-child{transform:none}.sleep .ax span:last-child{transform:translateX(-100%)}
 .sleep svg{display:block;border-left:2px solid var(--line)}
 .sleep svg .gl{stroke:var(--line)}.sleep svg text{fill:var(--muted)}.sleep svg .ln{stroke:var(--ink)}.sleep svg .dm{fill:var(--ink)}
 .quests{font-family:var(--ui);font-size:13px;margin-top:12px;line-height:1.7;color:var(--ink)}
@@ -400,7 +403,7 @@ button.chip.lnk{min-height:36px;padding-top:8px;padding-bottom:8px}
         <div class="pane" id="pane">
           <div class="wrap">
             <table id="tbl"></table>
-            <div class="sleep"><div class="lab">sleep (hours)</div><svg id="sleepsvg" width="180"></svg></div>
+            <div class="sleep"><div class="lab"><span>sleep (hours)</span><div class="ax" id="sleepax"></div></div><svg id="sleepsvg" width="180"></svg></div>
           </div>
         </div>
       </section>

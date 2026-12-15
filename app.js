@@ -890,7 +890,9 @@ function drawSleep(){
   const H=live?top(n)+trs[n-1].offsetHeight:n*R;
   const svg=$("sleepsvg");svg.setAttribute("height",H+6);
   let s="";
-  for(let i=0;i<=mx;i+=2)s+=`<line class="gl" x1="${i/mx*W}" y1="0" x2="${i/mx*W}" y2="${H}"/><text x="${i/mx*W+2}" y="10" font-size="9">${i}</text>`;
+  let ax="";
+  for(let i=0;i<=mx;i+=2){s+=`<line class="gl" x1="${i/mx*W}" y1="0" x2="${i/mx*W}" y2="${H}"/>`;ax+=`<span style="left:${i/mx*W}px">${i}</span>`}
+  const axe=$("sleepax");if(axe)axe.innerHTML=ax;
   for(let d=1;d<=n;d++)s+=`<line class="gl" x1="0" y1="${top(d)}" x2="${W}" y2="${top(d)}"/>`;
   s+=`<line class="gl" x1="0" y1="${H}" x2="${W}" y2="${H}"/>`;
   const pts=[];
