@@ -703,5 +703,7 @@ addL("fi",[
 "Pelaa pitkää kautta, älä yhtä ottelua.",
 "Parhaansa tekeminen voittaa parhaana olemisen.",
 "Turvatarkistusta ei voitu suorittaa{0}. Jos tämä toistuu, kerro tämä koodi sovelluksen omistajalle.",
-"trendi"
+"trendi",
+"Tietosuoja",
+"Mitä tallennetaan ja kuka sen näkee"
 ]);

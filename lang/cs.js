@@ -703,5 +703,7 @@ addL("cs",[
 "Hrajte na dlouhou sezónu, ne na jeden zápas.",
 "Dát do toho maximum je víc než být nejlepší.",
 "Bezpečnostní kontrolu se nepodařilo spustit{0}. Pokud se to opakuje, sdělte tento kód správci aplikace.",
-"trend"
+"trend",
+"Soukromí",
+"Co se ukládá a kdo to může vidět"
 ]);

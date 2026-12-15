@@ -703,5 +703,7 @@ addL("lt",[
 "Žaiskite ilgam sezonui, o ne vienoms rungtynėms.",
 "Stengtis kiek galite geriau yra daugiau nei būti geriausiam.",
 "Nepavyko paleisti saugumo patikrinimo{0}. Jei tai kartojasi, praneškite šį kodą programėlės savininkui.",
-"tendencija"
+"tendencija",
+"Privatumas",
+"Kas saugoma ir kas tai gali matyti"
 ]);

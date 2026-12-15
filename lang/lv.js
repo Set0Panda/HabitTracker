@@ -703,5 +703,7 @@ addL("lv",[
 "Spēlējiet garai sezonai, nevis vienai spēlei.",
 "Darīt visu iespējamo ir labāk nekā būt labākajam.",
 "Drošības pārbaudi neizdevās palaist{0}. Ja tas atkārtojas, pastāstiet šo kodu lietotnes īpašniekam.",
-"tendence"
+"tendence",
+"Privātums",
+"Kas tiek glabāts un kas to var redzēt"
 ]);

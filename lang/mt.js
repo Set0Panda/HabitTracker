@@ -703,5 +703,7 @@ addL("mt",[
 "Ilgħab għall-istaġun twil, mhux għal logħba waħda.",
 "Li tagħti l-aħjar tiegħek jiswa aktar milli tkun l-aħjar.",
 "Il-kontroll tas-sigurtà ma setax jaħdem{0}. Jekk dan jibqa' jiġri, għid lis-sid tal-app dan il-kodiċi.",
-"xejra"
+"xejra",
+"Privatezza",
+"X'jinħażen u min jista' jarah"
 ]);

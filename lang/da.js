@@ -703,5 +703,7 @@ addL("da",[
 "Spil for den lange sæson, ikke for én kamp.",
 "At gøre sit bedste slår at være den bedste.",
 "Sikkerhedstjekket kunne ikke køre{0}. Hvis det bliver ved, så giv denne kode til appens ejer.",
-"tendens"
+"tendens",
+"Privatliv",
+"Hvad der gemmes, og hvem der kan se det"
 ]);

@@ -42,6 +42,7 @@ const ICONS={
   back:'<path d="M15 5.5 8.5 12l6.5 6.5"/>',
   spark:'<path d="M12 4.5 13.6 10.4 19.5 12 13.6 13.6 12 19.5 10.4 13.6 4.5 12 10.4 10.4z"/>',
   moon:'<path d="M18.8 14.2A7.2 7.2 0 0 1 9.8 5.2a7.2 7.2 0 1 0 9 9z"/>',
+  lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
   globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/>'
 };
 const ic=(n,cls="")=>`<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
@@ -993,7 +994,8 @@ function moreModal(){
    <button id="mg"><span>${ic("globe")}</span><div>Language<small>${langPref()==="auto"?esc(tf("Auto ({0})",LANGS[LANG])):esc(LANGS[LANG])}</small></div></button>
    <button id="mw"><span>${ic("watch")}</span><div>Watch sync<small>${isNativeApp()?"Steps, sleep and weight from Health Connect":"Samsung watch & Health Connect (Android app)"}</small></div></button>
    <button id="mt"><span>${ic(th==="dark"?"moon":"theme")}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
-   <button id="mb"><span>${ic("data")}</span><div>Your data<small>Export, restore or delete</small></div></button></div>
+   <button id="mb"><span>${ic("data")}</span><div>Your data<small>Export, restore or delete</small></div></button>
+   <button id="mv"><span>${ic("lock")}</span><div>Privacy<small>What's stored and who can see it</small></div></button></div>
    <div class="rowm"><button class="btn pri" id="mc">Close</button></div>`);
   $("mc").onclick=closeModal;
   $("mh").onclick=()=>habitsModal(viewMonthKey());
@@ -1001,11 +1003,39 @@ function moreModal(){
   if($("mi"))$("mi").onclick=doInstall;
   $("ma").onclick=()=>accountModal("",user?null:"in");
   $("mb").onclick=()=>dataModal();
+  $("mv").onclick=()=>privacyModal();
   $("mw").onclick=()=>watchModal();
   $("ml").onclick=()=>lookModal();
   $("mg").onclick=()=>langModal();
   $("mr").onclick=()=>reminderModal();
   $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();setUi("th",n);moreModal()};
+}
+// Plain-English privacy notice; the same text is in PRIVACY.md in the repo.
+function privacyModal(){
+  openModal(`<h2>Privacy</h2><div class="priv">
+   <h3>What's stored</h3>
+   <ul><li>Your email and password. Sign-in is handled by Supabase, which keeps the password scrambled, so nobody can read it.</li>
+   <li>Your habits, ticks, rest days, notes and mantras, plus weight, sleep, sleep score and steps.</li>
+   <li>Your settings, so they match on all your devices.</li>
+   <li>A copy on this device, so the app works offline.</li></ul>
+   <h3>Watch data (Android app)</h3>
+   <ul><li>Only daily totals are uploaded: steps, sleep hours, sleep score and weight. No heart rate, location, workouts or minute-by-minute records.</li>
+   <li>Background sync uses a device key that can only add these totals to your own journal. Signing out or turning it off removes the key.</li></ul>
+   <h3>Who can see it</h3>
+   <ul><li>Other users can't. Each account can only read and change its own data.</li>
+   <li>The app's owner can see stored data in the database dashboard. It isn't looked at, shared or used for anything except running the app.</li></ul>
+   <h3>What the app doesn't do</h3>
+   <ul><li>No ads, no tracking or analytics, no selling or sharing of your data.</li></ul>
+   <h3>Outside services</h3>
+   <ul><li>Supabase stores accounts and journals.</li>
+   <li>Cloudflare Turnstile runs the "are you human?" check when you sign up, sign in or reset your password.</li>
+   <li>GitHub Pages hosts the app's files.</li></ul>
+   <h3>Your control</h3>
+   <ul><li>More → Your data: download everything, or delete your account and all its data for good.</li>
+   <li>Without an account, everything stays on this device only.</li></ul></div>
+   <div class="rowm sp"><button class="btn" id="pvd">${ic("data")} Your data</button><button class="btn pri" id="pvc">Done</button></div>`);
+  $("pvc").onclick=closeModal;
+  $("pvd").onclick=()=>dataModal();
 }
 function lookModal(){
   const L=look();

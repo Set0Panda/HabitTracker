@@ -703,5 +703,7 @@ addL("hu",[
 "A hosszú szezonra játssz, ne egyetlen meccsre.",
 "Mindent beleadni többet ér, mint a legjobbnak lenni.",
 "A biztonsági ellenőrzés nem futott le{0}. Ha ez ismétlődik, add meg ezt a kódot az alkalmazás tulajdonosának.",
-"trend"
+"trend",
+"Adatvédelem",
+"Mit tárolunk, és ki láthatja"
 ]);

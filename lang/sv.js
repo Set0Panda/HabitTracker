@@ -703,5 +703,7 @@ addL("sv",[
 "Spela för den långa säsongen, inte en enda match.",
 "Att göra sitt bästa slår att vara bäst.",
 "Säkerhetskontrollen kunde inte köras{0}. Om det fortsätter, ge den här koden till appens ägare.",
-"trend"
+"trend",
+"Integritet",
+"Vad som sparas och vem som kan se det"
 ]);

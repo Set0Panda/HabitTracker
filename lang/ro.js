@@ -703,5 +703,7 @@ addL("ro",[
 "Joacă pentru sezonul lung, nu pentru un singur meci.",
 "Să dai tot ce poți valorează mai mult decât să fii cel mai bun.",
 "Verificarea de securitate nu a putut rula{0}. Dacă se repetă, comunică acest cod proprietarului aplicației.",
-"tendință"
+"tendință",
+"Confidențialitate",
+"Ce se salvează și cine poate vedea"
 ]);

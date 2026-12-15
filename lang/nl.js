@@ -703,5 +703,7 @@ addL("nl",[
 "Speel voor het lange seizoen, niet voor die ene wedstrijd.",
 "Je best doen is beter dan de beste zijn.",
 "De beveiligingscontrole kon niet worden uitgevoerd{0}. Blijft dit gebeuren, geef deze code dan door aan de beheerder van de app.",
-"trend"
+"trend",
+"Privacy",
+"Wat er wordt opgeslagen en wie het kan zien"
 ]);

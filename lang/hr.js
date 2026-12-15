@@ -703,5 +703,7 @@ addL("hr",[
 "Igrajte za dugu sezonu, ne za jednu utakmicu.",
 "Dati sve od sebe vrijedi više nego biti najbolji.",
 "Sigurnosnu provjeru nije bilo moguće pokrenuti{0}. Ako se to ponavlja, javite ovaj kôd vlasniku aplikacije.",
-"trend"
+"trend",
+"Privatnost",
+"Što se sprema i tko to može vidjeti"
 ]);

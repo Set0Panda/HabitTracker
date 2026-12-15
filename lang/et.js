@@ -703,5 +703,7 @@ addL("et",[
 "Mängi pika hooaja, mitte ühe mängu peale.",
 "Endast parima andmine on parem kui olla parim.",
 "Turvakontrolli ei saanud käivitada{0}. Kui see kordub, anna see kood rakenduse omanikule.",
-"trend"
+"trend",
+"Privaatsus",
+"Mida salvestatakse ja kes seda näeb"
 ]);
