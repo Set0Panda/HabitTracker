@@ -147,7 +147,9 @@ jobs:
           name: HabitTracker-apk
           path: android-app/HabitTracker.apk
 
+      # only builds of main replace the public download; a test branch's APK stays in this run's Artifacts
       - name: Publish to the Releases page
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest

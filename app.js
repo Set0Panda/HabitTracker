@@ -63,6 +63,177 @@ function cache(){_sk=undefined;try{localStorage.setItem(KEY,JSON.stringify(S))}c
 const peek=k=>S.days[k];
 const day=k=>S.days[k]||(S.days[k]={w:"",h:{},s:"",sc:"",m:"",_t:0});
 
+// ================= end-to-end encryption =================
+// Every day and the settings are encrypted on the device (AES-GCM) before they're uploaded, so the database only
+// holds scrambled data. The data key is random; journal_keys stores it locked with the person's password and, separately,
+// with a recovery key that is shown to them once. Neither is ever sent to the server, so the database owner can't unlock it.
+// This device keeps its own copy of the data key, next to the journal it already keeps in plain form for offline use.
+const E2E={st:"off",dek:null,raw:null,row:null,priv:null};   // st: off (no cloud) · check · none (not set up yet) · locked · ready · na (database not updated)
+const DEK_KEY=KEY+".dek",PW_ITER=310000,RC_ITER=100000,BOX_INFO="habit-tracker-inbox-v1";
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const e2eOn=()=>E2E.st==="ready";
+const syncBlocked=()=>!!user&&(E2E.st==="check"||E2E.st==="none"||E2E.st==="locked");
+async function aesKey(raw,use){return crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,use||["encrypt","decrypt"])}
+async function pwKey(secret,salt,iter){
+  const k=await crypto.subtle.importKey("raw",te.encode(secret),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:iter},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function seal(key,bytes,aad){const iv=rnd(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:te.encode(aad)},key,bytes));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64(o)}
+async function unseal(key,s,aad){const u=ub64(s);return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.subarray(0,12),additionalData:te.encode(aad)},key,u.subarray(12)))}
+async function squeeze(bytes,way){
+  const s=new Blob([bytes]).stream().pipeThrough(way==="z"?new CompressionStream("deflate-raw"):new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+const canZip=typeof CompressionStream==="function";
+// a value as it's stored on the server: {_t, e:"z:…"} (compressed then encrypted) or "r:…" (encrypted only, older browsers)
+async function encVal(obj,aad,t){
+  let b=te.encode(JSON.stringify(obj)),tag="r";
+  if(canZip){try{b=await squeeze(b,"z");tag="z"}catch(e){}}
+  return{_t:t||0,e:tag+":"+await seal(E2E.dek,b,aad)};
+}
+async function decVal(v,aad){
+  if(!v||typeof v.e!=="string")return v;          // not encrypted (written before encryption was switched on)
+  const tag=v.e[0];let b=await unseal(E2E.dek,v.e.slice(2),aad);
+  if(tag==="z")b=await squeeze(b,"u");
+  return JSON.parse(td.decode(b));
+}
+const isEnc=v=>!!v&&typeof v.e==="string";
+const aadDay=k=>user.id+"|day|"+k,aadCfg=()=>user.id+"|cfg";
+async function kidOf(raw){return b64(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)).subarray(0,9))}
+// recovery key: 20 random bytes written as 32 easy-to-copy letters and digits, in groups of four
+const RC_ABC="ABCDEFGHJKMNPQRSTVWXYZ0123456789";
+function newRecovery(){const b=rnd(20);let bits=0,v=0,s="";for(const x of b){v=(v<<8)|x;bits+=8;while(bits>=5){s+=RC_ABC[(v>>(bits-5))&31];bits-=5}}return s.match(/.{4}/g).join("-")}
+const normRc=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");
+const normPw=s=>String(s||"").normalize("NFKC");
+function saveDek(){try{localStorage.setItem(DEK_KEY,JSON.stringify({u:user.id,k:b64(E2E.raw)}))}catch(e){}}
+function forgetDek(){E2E.dek=E2E.raw=E2E.priv=E2E.row=null;E2E.st="off";try{localStorage.removeItem(DEK_KEY)}catch(e){}}
+async function useDek(raw,row){
+  E2E.raw=raw;E2E.dek=await aesKey(raw);E2E.row=row;
+  E2E.priv=null;
+  try{const pk=await unseal(E2E.dek,row.wpriv,user.id+"|priv");E2E.priv=await crypto.subtle.importKey("pkcs8",pk,{name:"ECDH",namedCurve:"P-256"},false,["deriveBits"])}catch(e){}
+  E2E.st="ready";saveDek();
+}
+// Look up this account's keys and decide: ready (this device has the key), locked (needs the password or recovery key),
+// none (encryption not set up yet) or na (the database hasn't been updated for it: sync carries on unencrypted).
+async function e2eCheck(){
+  if(!sb||!user){E2E.st="off";return E2E.st}
+  E2E.st="check";status();
+  const r=await sb.from("journal_keys").select("*").maybeSingle();
+  if(r.error){E2E.st=/journal_keys|schema cache|does not exist|PGRST205/i.test(r.error.message||"")?"na":"check";return E2E.st}
+  if(!r.data){E2E.st="none";return E2E.st}
+  let mine=null;try{mine=JSON.parse(localStorage.getItem(DEK_KEY)||"null")}catch(e){}
+  if(mine&&mine.u===user.id){const raw=ub64(mine.k);if(await kidOf(raw)===r.data.kid){await useDek(raw,r.data);return E2E.st}}
+  E2E.row=r.data;E2E.st="locked";return E2E.st;
+}
+async function lockWith(secret,salt,iter,aad){return seal(await pwKey(secret,salt,iter),E2E.raw,aad)}
+// First time: make the data key and the background-sync key pair, lock them, store them.
+async function e2eSetup(password){
+  const raw=rnd(32),rc=newRecovery(),salt=rnd(16),rsalt=rnd(16);
+  E2E.raw=raw;E2E.dek=await aesKey(raw);
+  const kp=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);
+  const pub=new Uint8Array(await crypto.subtle.exportKey("spki",kp.publicKey)),pk=new Uint8Array(await crypto.subtle.exportKey("pkcs8",kp.privateKey));
+  const row={user_id:user.id,v:1,kid:await kidOf(raw),salt:b64(salt),iter:PW_ITER,wpw:await lockWith(normPw(password),salt,PW_ITER,user.id+"|pw"),
+    rsalt:b64(rsalt),wrc:await lockWith(normRc(rc),rsalt,RC_ITER,user.id+"|rc"),pub:b64(pub),wpriv:await seal(E2E.dek,pk,user.id+"|priv"),updated_at:new Date().toISOString()};
+  const r=await sb.from("journal_keys").insert(row);
+  if(r.error){forgetDek();if(r.error.code==="23505"){await e2eCheck();return{again:true}}throw r.error}
+  await useDek(raw,row);
+  return{rc};
+}
+async function e2eUnlockPw(password){
+  const row=E2E.row;
+  try{const raw=await unseal(await pwKey(normPw(password),ub64(row.salt),row.iter),row.wpw,user.id+"|pw");await useDek(raw,row);return true}catch(e){return false}
+}
+async function e2eUnlockRc(rc){
+  const row=E2E.row;
+  try{const raw=await unseal(await pwKey(normRc(rc),ub64(row.rsalt),RC_ITER),row.wrc,user.id+"|rc");await useDek(raw,row);return true}catch(e){return false}
+}
+// lock the data key with a new password (after a password change, or after unlocking with the recovery key)
+async function e2eRelockPw(password){
+  if(!E2E.raw)return false;
+  const salt=rnd(16),wpw=await lockWith(normPw(password),salt,PW_ITER,user.id+"|pw");
+  const r=await sb.from("journal_keys").update({salt:b64(salt),iter:PW_ITER,wpw,updated_at:new Date().toISOString()}).eq("user_id",user.id);
+  if(r.error)return false;Object.assign(E2E.row,{salt:b64(salt),iter:PW_ITER,wpw});return true;
+}
+async function e2eNewRecovery(){
+  const rc=newRecovery(),rsalt=rnd(16),wrc=await lockWith(normRc(rc),rsalt,RC_ITER,user.id+"|rc");
+  const r=await sb.from("journal_keys").update({rsalt:b64(rsalt),wrc,updated_at:new Date().toISOString()}).eq("user_id",user.id);
+  if(r.error)throw r.error;Object.assign(E2E.row,{rsalt:b64(rsalt),wrc});return rc;
+}
+// Lost both the password lock and the recovery key: wipe the server copy and start a new encrypted journal from this device's copy.
+async function e2eStartOver(password){
+  for(const t of ["journal_inbox","journal_days","journal_config","journal_keys"]){const r=await sb.from(t).delete().eq("user_id",user.id);if(r.error&&t!=="journal_inbox")throw r.error}
+  E2E.row=null;const s=await e2eSetup(password);
+  if(s.rc){Object.keys(S.days).forEach(k=>markDirty(k));markDirty("cfg")}
+  return s;
+}
+// open a sealed box from the phone's background sync: ephemeral P-256 public key (SPKI) · IV · AES-GCM, key from ECDH + HKDF-SHA256
+async function openBox(s){
+  const u=ub64(s),n=u[0]*256+u[1],epk=u.subarray(2,2+n),iv=u.subarray(2+n,14+n),ct=u.subarray(14+n);
+  const pub=await crypto.subtle.importKey("spki",epk,{name:"ECDH",namedCurve:"P-256"},false,[]);
+  const bits=await crypto.subtle.deriveBits({name:"ECDH",public:pub},E2E.priv,256);
+  const hk=await crypto.subtle.importKey("raw",bits,"HKDF",false,["deriveKey"]);
+  const k=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:new Uint8Array(0),info:te.encode(BOX_INFO)},hk,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},k,ct)));
+}
+// The same rules the server used to apply when background sync wrote straight into the journal.
+function applyBgDays(days,today){
+  let n=0;
+  for(const k in days){
+    const v=days[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!isObj(v))continue;
+    const d=JSON.parse(JSON.stringify(peek(k)||{w:"",h:{},s:"",sc:"",m:""}));
+    if(!isObj(d.h))d.h={};
+    const hs=isObj(d.hs)?d.hs:{},str=x=>x==null?"":String(x);let ch=false;
+    const st=str(v.st);
+    if(/^\d{1,6}$/.test(st)&&+st>0&&str(d.st)!==st&&(str(hs.st)!=="2"||(k===today&&+st>(+d.st||0)))){d.st=+st;ch=true}
+    for(const f of ["s","w","sc"]){const x=str(v[f]);
+      if(/^\d{1,3}(\.\d{1,2})?$/.test(x)&&(str(d[f])===""||str(hs[f])==="1")&&str(d[f])!==x){d[f]=x;hs[f]=1;ch=true}}
+    if(isObj(v.h))for(const id in v.h){const nv=v.h[id];
+      if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)||typeof nv!=="number"||nv<1||nv>9999)continue;
+      const ov=typeof d.h[id]==="number"?d.h[id]:d.h[id]===true?1:0;
+      if(ov<nv){d.h[id]=nv;ch=true}}
+    if(ch){d.hs=hs;S.days[k]=d;pushDay(k);n++}
+  }
+  return n;
+}
+// a downloaded day, decrypted if needed (null if this device's key can't open it)
+async function openDay(r){if(!isEnc(r.data))return r.data;if(!E2E.dek)return null;try{const v=await decVal(r.data,aadDay(r.day));v._t=r.data._t;return v}catch(e){return null}}
+async function unpackAny(row){
+  if(!isEnc(row.mantras))return unpackCfg(row);
+  if(!E2E.dek)throw new Error("locked");
+  const p=await decVal(row.mantras,aadCfg());unpackCfg({habits:p.h,mantras:{...p.m,_t:row.mantras._t}});
+}
+// After signing in (or opening the app signed in): make sure the journal can be encrypted before anything syncs.
+// pw is the password just typed into Sign in, when there is one; it unlocks, or sets up, without asking again.
+async function e2eAfterUser(pw){
+  if(!user)return;
+  await e2eCheck();
+  if(E2E.st==="check"){status();setTimeout(()=>e2eAfterUser(pw),15000);return}   // couldn't reach the server: try again shortly
+  if(E2E.st==="none"&&pw){try{const s=await e2eSetup(pw);if(s.again)return e2eAfterUser(pw);if(s.rc)recoveryModal(s.rc,true)}catch(e){E2E.st="none"}}
+  else if(E2E.st==="locked"&&pw&&!(await e2eUnlockPw(pw))){if(!E2E.recov)setTimeout(()=>unlockModal("",pw),300)}
+  else if((E2E.st==="none"||E2E.st==="locked")&&!E2E.recov)setTimeout(()=>unlockModal(),300);
+  status();
+  if(e2eOn()||E2E.st==="na"){pull();bgRefresh()}
+}
+let inboxBusy=false;
+async function processInbox(){
+  if(!e2eOn()||!E2E.priv||inboxBusy)return 0;
+  inboxBusy=true;let n=0;
+  try{
+    const r=await sb.from("journal_inbox").select("id,box,created_at").order("id").limit(300);
+    if(r.error||!r.data||!r.data.length)return 0;
+    const done=[];
+    for(const row of r.data){
+      try{const p=await openBox(row.box);n+=applyBgDays(isObj(p.days)?p.days:{},dkDate(new Date(row.created_at)))}catch(e){}
+      done.push(row.id);   // a box that can't be opened (sealed for an older key) is dropped too
+    }
+    if(done.length)await sb.from("journal_inbox").delete().in("id",done);
+    if(n){cache();remoteChanged()}
+  }finally{inboxBusy=false}
+  return n;
+}
 // ================= sync (Supabase) =================
 const CFG=window.HT_CONFIG||{};
 let sb=null,user=null,chan=null,flushing=false,authErr="",failN=0;   // failN = consecutive failed syncs (drives the retry delay and the warning chip)
@@ -74,6 +245,7 @@ function setSync(t,kind,tip){const el=$("sync");el.textContent=t;el.dataset.s=ki
 function status(){
   if(!cloudConfigured)return setSync("● Local only","off","Saved on this device only");
   if(!user)return setSync("Sign in","cta","Sign in to sync your journal between devices");
+  if(E2E.st==="locked"||E2E.st==="none")return setSync("🔒 Locked","warn","Unlock your journal to sync it");
   if(!navigator.onLine)return setSync("◌ Offline","off","Offline. Changes sync when you're back online");
   if(dirty.length)return failN?setSync("⚠ Retry sync","warn","Couldn't sync. Tap to retry"):setSync("↻ Syncing…","busy","Syncing your changes");
   setSync("☁ Synced","ok","Everything is synced. Tap to sync now");
@@ -82,13 +254,15 @@ function markDirty(k){if(!dirty.includes(k)){dirty.push(k);saveDirty()}clearTime
 function pushDay(k){S.days[k]._t=Date.now();cache();markDirty(k);if(typeof remSoon==="function")remSoon()}
 function pushConfig(){S._t=Date.now();cache();markDirty("cfg")}
 async function flush(){
-  if(!sb||!user||flushing||!navigator.onLine||!dirty.length)return;
+  if(!sb||!user||flushing||!navigator.onLine||!dirty.length||syncBlocked())return;
   flushing=true;
   try{
     const keys=[...dirty].slice(0,300);   // upload in batches, so a big history import goes up in manageable pieces
     // remember which version of each day we sent: anything edited while the upload is on its way stays queued for the next one
     const verOf=k=>k==="cfg"?S._t:(S.days[k]&&S.days[k]._t),sent={};keys.forEach(k=>sent[k]=verOf(k));
-    const rows=keys.filter(k=>k!=="cfg"&&S.days[k]).map(k=>({user_id:user.id,day:k,data:S.days[k],updated_at:new Date().toISOString()}));
+    const rows=[];
+    for(const k of keys){if(k==="cfg"||!S.days[k])continue;
+      rows.push({user_id:user.id,day:k,data:e2eOn()?await encVal(S.days[k],aadDay(k),S.days[k]._t):S.days[k],updated_at:new Date().toISOString()})}
     if(rows.length){
       const r=await sb.from("journal_days").upsert(rows);
       if(r.error){
@@ -101,7 +275,7 @@ async function flush(){
         if(failed)throw r.error;
       }
     }
-    if(keys.includes("cfg")){const r=await sb.from("journal_config").upsert({user_id:user.id,habits:S.habits,mantras:packCfg(),updated_at:new Date().toISOString()});if(r.error)throw r.error}
+    if(keys.includes("cfg")){const r=await sb.from("journal_config").upsert(e2eOn()?{user_id:user.id,habits:[],mantras:await encVal({h:S.habits,m:packCfg()},aadCfg(),S._t),updated_at:new Date().toISOString()}:{user_id:user.id,habits:S.habits,mantras:packCfg(),updated_at:new Date().toISOString()});if(r.error)throw r.error}
     dirty=dirty.filter(k=>!(keys.includes(k)&&verOf(k)===sent[k]));saveDirty();failN=0;
   }catch(e){failN++;if(failN===1)toast("Couldn't sync — will keep retrying")}
   flushing=false;status();
@@ -109,6 +283,7 @@ async function flush(){
 }
 async function pull(){
   if(!sb||!user)return;
+  if(syncBlocked()){status();return}
   try{
     // the server hands back at most 1000 rows a request, so read the days in pages (years of imported history is well over that)
     const c=await sb.from("journal_config").select("*").maybeSingle(),d={data:[],error:null};
@@ -117,15 +292,18 @@ async function pull(){
     let changed=false;
     if(c.data){
       const rt=(c.data.mantras&&c.data.mantras._t)||0;
-      if(rt>(S._t||0)){unpackCfg(c.data);changed=true}
+      if(rt>(S._t||0)){await unpackAny(c.data);changed=true}
       else if((S._t||0)>rt)markDirty("cfg");
+      if(e2eOn()&&!isEnc(c.data.mantras))markDirty("cfg");   // written before encryption: upload it again, encrypted
       setObDone();
     }else markDirty("cfg");
     const remote={};
     for(const r of d.data){remote[r.day]=r.data;
-      if(!S.days[r.day]||(r.data._t||0)>(S.days[r.day]._t||0)){S.days[r.day]=r.data;changed=true}}
+      if(!S.days[r.day]||(r.data._t||0)>(S.days[r.day]._t||0)){const v=await openDay(r);if(v){S.days[r.day]=v;changed=true}}
+      if(e2eOn()&&!isEnc(r.data))markDirty(r.day)}
     for(const k in S.days)if(!remote[k]||(S.days[k]._t||0)>(remote[k]._t||0))markDirty(k);
     cache();if(changed)remoteChanged();
+    await processInbox();
   }catch(e){toast("Couldn't reach the cloud")}
   status();flush();
 }
@@ -135,10 +313,13 @@ function subscribe(){
   chan=sb.channel("journal-"+user.id)
    .on("postgres_changes",{event:"*",schema:"public",table:"journal_days",filter:`user_id=eq.${user.id}`},p=>{
       const r=p.new;if(!r||!r.day)return;
-      if(!S.days[r.day]||(r.data._t||0)>(S.days[r.day]._t||0)){S.days[r.day]=r.data;cache();remoteChanged()}})
+      if(syncBlocked())return;
+      if(!S.days[r.day]||(r.data._t||0)>(S.days[r.day]._t||0))openDay(r).then(v=>{if(v&&(!S.days[r.day]||(v._t||0)>(S.days[r.day]._t||0))){S.days[r.day]=v;cache();remoteChanged()}})})
    .on("postgres_changes",{event:"*",schema:"public",table:"journal_config",filter:`user_id=eq.${user.id}`},p=>{
       const r=p.new;if(!r)return;const rt=(r.mantras&&r.mantras._t)||0;
-      if(rt>(S._t||0)){unpackCfg(r);cache();remoteChanged()}})
+      if(syncBlocked())return;
+      if(rt>(S._t||0))unpackAny(r).then(()=>{cache();remoteChanged()}).catch(()=>{})})
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"journal_inbox",filter:`user_id=eq.${user.id}`},()=>{processInbox()})
    .subscribe();
 }
 let linkErr=false;
@@ -153,12 +334,13 @@ async function initSync(){
   user=data.session?data.session.user:null;
   sb.auth.onAuthStateChange((ev,session)=>{
     const u=session?session.user:null;const changed=(u&&u.id)!==(user&&user.id);user=u;
-    if(changed){subscribe();status();if(user)setTimeout(pull,0)}
+    if(changed){subscribe();if(user)setTimeout(()=>{const p=E2E.pw;E2E.pw=null;e2eAfterUser(p)},0);else forgetDek();status()}
     // the "forgot password" email link signs the person in; let them choose a new password right away
-    if(ev==="PASSWORD_RECOVERY")setTimeout(()=>passwordModal(),400);
+    if(ev==="PASSWORD_RECOVERY"){E2E.recov=true;setTimeout(()=>passwordModal(),400)}
   });
   subscribe();status();
-  if(user){setObDone();pull();bgRefresh()}else{maybeOnboard();if(isNativeApp()&&bgOn())bgDisable()}
+  if(recov)E2E.recov=true;
+  if(user){setObDone();e2eAfterUser()}else{maybeOnboard();if(isNativeApp()&&bgOn())bgDisable()}
   // the recovery event can fire before the listener above is attached, so also check the link itself
   if(recov&&user&&!(document.getElementById("np1")))setTimeout(()=>{if(!document.getElementById("np1"))passwordModal()},500);
   else if(recov&&!user&&!linkErr)setTimeout(()=>accountModal("That reset link didn't sign you in. It may have been used already: tap “Forgot password” for a fresh one.","in"),500);
@@ -1015,15 +1197,17 @@ function privacyModal(){
   openModal(`<h2>Privacy</h2><div class="priv">
    <h3>What's stored</h3>
    <ul><li>Your email and password. Sign-in is handled by Supabase, which keeps the password scrambled, so nobody can read it.</li>
-   <li>Your habits, ticks, rest days, notes and mantras, plus weight, sleep, sleep score and steps.</li>
-   <li>Your settings, so they match on all your devices.</li>
+   <li>Your habits, ticks, rest days, notes and mantras, plus weight, sleep, sleep score and steps, and your settings. All of it is <b>encrypted on your device</b> before it's uploaded, locked with your password.</li>
+   <li>A recovery key, shown to you once, can also unlock it. Neither your password nor the recovery key is stored anywhere.</li>
    <li>A copy on this device, so the app works offline.</li></ul>
    <h3>Watch data (Android app)</h3>
    <ul><li>Only daily totals are uploaded: steps, sleep hours, sleep score and weight. No heart rate, location, workouts or minute-by-minute records.</li>
-   <li>Background sync uses a device key that can only add these totals to your own journal. Signing out or turning it off removes the key.</li></ul>
+   <li>Background sync seals these totals on your phone so only your own devices can open them. Its device key can do nothing else, and signing out or turning it off removes it.</li></ul>
    <h3>Who can see it</h3>
    <ul><li>Other users can't. Each account can only read and change its own data.</li>
-   <li>The app's owner can see stored data in the database dashboard. It isn't looked at, shared or used for anything except running the app.</li></ul>
+   <li>The app's owner can't either. The database only holds your journal encrypted. The owner can see your email, which days have entries and when they changed, but not what's in them.</li>
+   <li>That also means nobody can rescue your journal if you forget your password <b>and</b> lose your recovery key.</li>
+   <li>As with any web app, this relies on the app's code doing what it says. The code is public on GitHub for anyone to check.</li></ul>
    <h3>What the app doesn't do</h3>
    <ul><li>No ads, no tracking or analytics, no selling or sharing of your data.</li></ul>
    <h3>Outside services</h3>
@@ -1453,6 +1637,7 @@ function confirmDelete(kind,msg){
       if(!sb||!user)throw new Error("not signed in");
       if(kind==="cloud"){
         const a=await sb.from("journal_days").delete().eq("user_id",user.id),b=await sb.from("journal_config").delete().eq("user_id",user.id);
+        try{await sb.from("journal_inbox").delete().eq("user_id",user.id)}catch(e){}
         if(a.error||b.error)throw(a.error||b.error);
         dirty=[];saveDirty();toast("Cloud data deleted");dataModal("Cloud data deleted.");return}
       if(kind==="acct"){
@@ -1503,15 +1688,17 @@ function accountModal(msg,mode){
     $("aclose").onclick=closeModal;return;
   }
   if(user){
-    openModal(`<h2>Account</h2><p>Signed in as <b>${esc(user.email)}</b>.<br>Your journal syncs between your devices and only you can read it.</p><div class="err" id="aerr">${esc(msg||"")}</div>
+    openModal(`<h2>Account</h2><p>Signed in as <b>${esc(user.email)}</b>.<br>${e2eOn()?"🔒 End-to-end encrypted: your journal is locked with your password before it leaves this device, so only you can read it.":E2E.st==="na"?"Your journal syncs between your devices. Encryption isn't switched on for this database yet.":"🔒 Your journal is locked on this device. Unlock it to sync."}</p><div class="err" id="aerr">${esc(msg||"")}</div>
     <div class="rowm sp"><button class="btn" id="anow">Sync now</button><button class="btn" id="aout">Sign out</button></div>
-    <div class="rowm sp"><button class="btn" id="achg">Change password</button><span></span></div>
+    <div class="rowm sp"><button class="btn" id="achg">Change password</button>${e2eOn()?'<button class="btn" id="arc">New recovery key</button>':syncBlocked()?'<button class="btn pri" id="aunl">Unlock</button>':"<span></span>"}</div>
     <div class="rowm sp" style="margin-top:20px"><button class="btn danger" id="adel">Delete data…</button><button class="btn pri" id="aclose">Close</button></div>
     <p>Want a copy first? Export it, or delete your data or account, from More → Your data.</p>`);
     $("aclose").onclick=closeModal;
     $("anow").onclick=async()=>{await pull();toast("Synced")};
     $("achg").onclick=()=>passwordModal();
-    $("aout").onclick=async()=>{await flush();if(isNativeApp())await bgDisable();await sb.auth.signOut();S=freshState();cache();dirty=[];saveDirty();user=null;closeModal();status();toast("Signed out")};
+    if($("arc"))$("arc").onclick=()=>newRecoveryModal();
+    if($("aunl"))$("aunl").onclick=()=>unlockModal();
+    $("aout").onclick=async()=>{await flush();if(isNativeApp())await bgDisable();await sb.auth.signOut();forgetDek();S=freshState();cache();dirty=[];saveDirty();user=null;closeModal();status();toast("Signed out")};
     $("adel").onclick=()=>deleteModal();
     return;
   }
@@ -1532,8 +1719,9 @@ function accountModal(msg,mode){
     if(capNeeded()){$("aerr").textContent="Please complete the security check first.";return}
     $("ago").disabled=true;$("aerr").textContent="Working…";
     const captchaToken=capToken||undefined;
+    E2E.pw=password;   // used once, right after signing in, to unlock (or set up) the journal's encryption
     const r=up?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,captchaToken}}):await sb.auth.signInWithPassword({email,password,options:{captchaToken}});
-    if(r.error){accountModal(r.error.message,mode);return}
+    if(r.error){E2E.pw=null;accountModal(r.error.message,mode);return}
     if(up&&!r.data.session){accountModal("Check your email to confirm your account, then sign in.","in");return}
     closeModal();toast("Signed in");
   };
@@ -1567,11 +1755,98 @@ function passwordModal(msg){
     $("npgo").disabled=true;$("aerr").textContent="Saving…";
     const r=await sb.auth.updateUser({password:a});
     if(r.error){passwordModal(r.error.message);return}
-    closeModal();toast("Password updated ✅");
+    const wasRecov=E2E.recov;E2E.recov=false;
+    if(e2eOn()){if(!(await e2eRelockPw(a))){passwordModal("Your password changed, but the journal's lock couldn't be updated. Check your connection and save it again.");return}}
+    else if(E2E.st==="locked"){closeModal();toast("Password updated ✅");unlockModal(wasRecov?"Now enter your recovery key to open your journal.":"",a);return}
+    else if(E2E.st==="none"){try{const s=await e2eSetup(a);closeModal();toast("Password updated ✅");if(s.rc)recoveryModal(s.rc,true);pull();return}catch(e){}}
+    closeModal();toast("Password updated ✅");if(e2eOn())pull();
   };
   $("npgo").onclick=go;$("np2").onkeydown=e=>{if(e.key==="Enter")go()};
 }
 
+
+// ================= encryption screens =================
+// Unlock (locked) or switch on (none). pw: a password already known (just signed in or just changed) to lock the journal with.
+function unlockModal(msg,pw,useRc){
+  if(!sb||!user)return;
+  const setup=E2E.st==="none";
+  if(!setup&&E2E.st!=="locked"){closeModal();return}
+  const rc=!setup&&!!useRc;
+  openModal(`<h2>${setup?"Encrypt your journal":"Unlock your journal"}</h2>
+   <p>${setup?"Your journal will be locked with your password before it leaves this device, so only you can read it, not even the app's owner. You'll also get a recovery key, in case you forget your password."
+      :rc?"Enter the recovery key you saved when you set up encryption."+(pw?"":" Then enter your current password, so you can unlock with it next time.")
+      :"Enter your password to open your journal on this device."}</p>
+   ${rc?`<input id="ulrc" class="fld" type="text" placeholder="Recovery key (XXXX-XXXX-…)" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Recovery key">`:""}
+   ${pw?"":`<input id="ulpw" class="fld" type="password" placeholder="${rc?"Current password":"Your account password"}" autocomplete="current-password" aria-label="Password">`}
+   ${setup&&!pw?`<input id="ulpw2" class="fld" type="password" placeholder="Repeat it" autocomplete="current-password" aria-label="Repeat password">`:""}
+   <div class="err" id="ulerr">${esc(msg||"")}</div>
+   <div class="rowm sp"><button class="btn" id="ulno">Not now</button><button class="btn pri" id="ulgo">${setup?"Encrypt":"Unlock"}</button></div>
+   ${setup?"":`<div class="rowm sp">${rc?'<button class="btn" id="ulpwb">Use password</button>':'<button class="btn" id="ulrcb">Use recovery key</button>'}<button class="btn danger" id="ulover">Start over…</button></div>`}
+   <p class="note">${setup?"Until it's encrypted, nothing syncs. Your journal stays on this device.":"Until it's unlocked, nothing syncs on this device. Your journal here is still safe and usable."}</p>`);
+  $("ulno").onclick=closeModal;
+  if($("ulrcb"))$("ulrcb").onclick=()=>unlockModal("",pw,true);
+  if($("ulpwb"))$("ulpwb").onclick=()=>unlockModal("",pw,false);
+  if($("ulover"))$("ulover").onclick=()=>startOverModal(pw);
+  const err=t=>{$("ulerr").textContent=t;$("ulgo").disabled=false};
+  const go=async()=>{
+    const p=pw||($("ulpw")?$("ulpw").value:"");
+    if(!rc&&!p)return err("Enter your password.");
+    if(setup&&!pw&&p!==$("ulpw2").value)return err("The two passwords don't match.");
+    if(rc&&normRc($("ulrc").value).length!==32)return err("A recovery key is 32 letters and digits.");
+    if(rc&&!p)return err("Enter your current password too.");
+    $("ulgo").disabled=true;$("ulerr").textContent=setup?"Encrypting…":"Unlocking…";
+    try{
+      if(setup){
+        const s=await e2eSetup(p);
+        if(s.again)return unlockModal("Encryption was just switched on from another device. Unlock with your password.",pw);
+        closeModal();recoveryModal(s.rc,true);
+      }else if(rc){
+        if(!(await e2eUnlockRc($("ulrc").value)))return err("That recovery key doesn't match. Check it and try again.");
+        await e2eRelockPw(p);closeModal();toast("🔓 Unlocked");
+      }else{
+        if(!(await e2eUnlockPw(p)))return err("That password doesn't open this journal. If you changed your password, use your recovery key.");
+        closeModal();toast("🔓 Unlocked");
+      }
+      status();pull();bgRefresh();
+    }catch(e){err("Couldn't reach the server. Check your connection and try again.")}
+  };
+  $("ulgo").onclick=go;
+  for(const id of ["ulpw","ulpw2","ulrc"])if($(id))$(id).onkeydown=e=>{if(e.key==="Enter")go()};
+  const f=$("ulrc")||$("ulpw");if(f)setTimeout(()=>f.focus(),50);
+}
+function startOverModal(pw){
+  openModal(`<h2>Start over?</h2>
+   <p>Without your password lock or your recovery key, nobody can open the journal stored in your account. Starting over <b>permanently deletes</b> it from the server and uploads this device's copy instead, encrypted with a new key.</p>
+   <p>Anything only in your account (not on this device) will be lost. This can't be undone.</p>
+   ${pw?"":`<input id="sopw" class="fld" type="password" placeholder="Your account password" autocomplete="current-password" aria-label="Password">`}
+   <div class="err" id="soerr"></div>
+   <div class="rowm sp"><button class="btn" id="sono">Back</button><button class="btn danger" id="sogo">Delete and start over</button></div>`);
+  $("sono").onclick=()=>unlockModal("",pw);
+  $("sogo").onclick=async()=>{
+    const p=pw||$("sopw").value;if(!p){$("soerr").textContent="Enter your password.";return}
+    $("sogo").disabled=true;$("soerr").textContent="Starting over…";
+    try{const s=await e2eStartOver(p);closeModal();if(s.rc)recoveryModal(s.rc,true);status();pull()}
+    catch(e){$("sogo").disabled=false;$("soerr").textContent="Couldn't start over — nothing was changed. Check your connection and try again."}
+  };
+}
+function recoveryModal(rc,first){
+  openModal(`<h2>${first?"🔒 Your journal is encrypted":"Your new recovery key"}</h2>
+   <p>${first?"Save this recovery key somewhere safe, like a password manager or on paper. ":""}If you forget your password, it's the <b>only</b> way to open your journal. Nobody else can recover it, not even the app's owner.</p>
+   <div class="rckey" id="rck">${esc(rc)}</div>
+   <div class="rowm sp"><button class="btn" id="rccopy">Copy</button><button class="btn" id="rcsave">Download</button></div>
+   <label class="rcok"><input type="checkbox" id="rcok"> I've saved my recovery key</label>
+   <div class="rowm"><button class="btn pri" id="rcdone" disabled>Done</button></div>`);
+  $("rccopy").onclick=()=>{try{navigator.clipboard.writeText(rc).then(()=>toast("Copied"),()=>toast("Select the key and copy it"))}catch(e){toast("Select the key and copy it")}};
+  $("rcsave").onclick=async()=>{const r=await saveFile("habit-tracker-recovery-key.txt",`Habit Tracker recovery key\n\n${rc}\n\nAccount: ${user?user.email:""}\nKeep this safe. It opens your encrypted journal if you forget your password.\n`,"text/plain");if(saveMsg(r))toast(saveMsg(r))};
+  $("rcok").onchange=()=>{$("rcdone").disabled=!$("rcok").checked};
+  $("rcdone").onclick=closeModal;
+}
+function newRecoveryModal(){
+  openModal(`<h2>New recovery key</h2><p>This makes a new recovery key. Your old one will stop working.</p><div class="err" id="nrerr"></div>
+   <div class="rowm sp"><button class="btn" id="nrno">Cancel</button><button class="btn pri" id="nrgo">Make a new key</button></div>`);
+  $("nrno").onclick=closeModal;
+  $("nrgo").onclick=async()=>{$("nrgo").disabled=true;try{const rc=await e2eNewRecovery();recoveryModal(rc,false)}catch(e){$("nrgo").disabled=false;$("nrerr").textContent="Couldn't reach the server. Try again."}};
+}
 // ================= first-run setup =================
 const PRESETS=[
  ["Move",[["ex","Workout (30+ min)","💪"],["steps","10,000 steps","👟"],["gym","Gym session","🏋️"],["run","Run","🏃"],["str","Stretch (10 min)","🤸"],["yoga","Yoga","🧘‍♀️"],["cycle","Bike ride","🚴"],["swim","Swim","🏊"]]],
@@ -2108,7 +2383,8 @@ const bgOn=()=>localStorage.getItem(BG_KEY)==="1";
 function bgSettings(){
   const k=dkDate(new Date()),O=opts();
   const ticks=habitsForDay(k).map(h=>({id:h.id,val:tgtOf(h),target:stepsTarget(h)})).filter(t=>t.target>0);
-  return{url:CFG.SUPABASE_URL,anonKey:CFG.SUPABASE_ANON_KEY,unit:O.unit,goal:+O.goal||7,ticks};
+  // pub: an encrypted journal's public key; the phone seals what it uploads with it (see bg_sync_box)
+  return{url:CFG.SUPABASE_URL,anonKey:CFG.SUPABASE_ANON_KEY,unit:O.unit,goal:+O.goal||7,ticks,pub:e2eOn()&&E2E.row?E2E.row.pub:""};
 }
 const bgUnsupported=m=>/not implemented|UNIMPLEMENTED|not available|no way|not found/i.test(String(m||""));
 async function bgEnable(){
@@ -2118,6 +2394,7 @@ async function bgEnable(){
   catch(e){return{msg:bgUnsupported(e&&e.message||e)?"This version of the Android app doesn't include background sync. Install the latest app from the download page, then try again.":"Couldn't ask Health Connect: "+(e&&e.message||e)}}
   if(!st.bgAvailable)return{msg:"Health Connect on this phone can't share data in the background yet. Update Health Connect (or Android), then try again."};
   if(!st.bgGranted)return{msg:"Background access wasn't allowed. Switch it on again and allow “Access data in the background”, or turn it on in Health Connect settings → App permissions → Habit Tracker."};
+  if(e2eOn()&&!st.e2e)return{msg:"Your journal is encrypted, and this version of the Android app can't seal watch data for it yet. Install the latest app from the download page, then try again."};
   const r=await sb.rpc("bg_key_create");
   if(r.error)return{msg:/bg_key_create|function|schema cache/i.test(r.error.message)?"The database isn't set up for background sync yet. Run supabase/schema.sql again in the Supabase SQL Editor, then switch this on.":"Couldn't create the device key: "+r.error.message};
   try{await bgs().configure({enabled:true,key:r.data,...bgSettings()});await bgs().runNow()}
@@ -2257,6 +2534,7 @@ $("tMore").onclick=moreModal;
 // signed out: open sign-in. Signed in: tap = sync right now (the account sheet is still under More)
 $("sync").onclick=async()=>{
   if(!user)return accountModal("",cloudConfigured?"in":null);
+  if(E2E.st==="locked"||E2E.st==="none")return unlockModal();
   if(!navigator.onLine){toast("You're offline — it will sync when you're back");return}
   setSync("↻ Syncing…","busy");failN=0;
   try{await flush();await pull()}catch(e){}

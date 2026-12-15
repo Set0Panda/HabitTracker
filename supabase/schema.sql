@@ -119,6 +119,8 @@ begin
   if p_key is null or p_key !~ '^[0-9a-f]{64}$' then raise exception 'bad key'; end if;
   select b.user_id into uid from bg_keys b where b.key_hash = encode(sha256(convert_to(p_key,'UTF8')),'hex');
   if uid is null then raise exception 'unknown key'; end if;
+  -- an encrypted journal can't be read by the server, so it can't merge into it: newer apps use bg_sync_box below
+  if exists (select 1 from journal_keys j where j.user_id = uid) then raise exception 'encrypted journal: update the Android app'; end if;
   if jsonb_typeof(p_days) is distinct from 'object' or (select count(*) from jsonb_object_keys(p_days)) > 8 then
     raise exception 'bad input';
   end if;
@@ -175,3 +177,65 @@ revoke all on function public.bg_sync(text, jsonb) from public;
 grant execute on function public.bg_key_create() to authenticated;
 grant execute on function public.bg_key_revoke() to authenticated;
 grant execute on function public.bg_sync(text, jsonb) to anon, authenticated;
+
+
+-- 7. End-to-end encryption -----------------------------------------------
+-- The app encrypts every day and its settings on the device before uploading, so the database only ever holds
+-- scrambled data. journal_keys holds that account's data key, itself locked twice: once with the person's password
+-- and once with their recovery key. Neither the password nor the recovery key is ever stored, so whoever runs this
+-- database can't unlock it.
+create table if not exists public.journal_keys (
+  user_id    uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  v          int  not null default 1,
+  kid        text not null,          -- short fingerprint of the data key, so a device can tell its copy is current
+  salt       text not null,          -- password lock
+  iter       int  not null,
+  wpw        text not null,
+  rsalt      text not null,          -- recovery-key lock
+  wrc        text not null,
+  pub        text not null,          -- public key: lets the phone's background sync seal watch data for this journal
+  wpriv      text not null,          -- matching private key, locked with the data key
+  updated_at timestamptz not null default now(),
+  constraint journal_keys_size check (octet_length(salt||wpw||rsalt||wrc||pub||wpriv||kid) <= 4000)
+);
+alter table public.journal_keys enable row level security;
+drop policy if exists "own keys" on public.journal_keys;
+create policy "own keys" on public.journal_keys
+  for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Background sync on an encrypted journal: the phone seals each batch of watch data with the journal's public key
+-- and drops it here. Only the person's own devices can open it; the app merges it in and deletes it.
+create table if not exists public.journal_inbox (
+  id         bigserial primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  box        text not null check (octet_length(box) <= 12000),
+  created_at timestamptz not null default now()
+);
+create index if not exists journal_inbox_user on public.journal_inbox(user_id, id);
+alter table public.journal_inbox enable row level security;
+drop policy if exists "own inbox read" on public.journal_inbox;
+create policy "own inbox read" on public.journal_inbox for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "own inbox delete" on public.journal_inbox;
+create policy "own inbox delete" on public.journal_inbox for delete to authenticated using (auth.uid() = user_id);
+
+create or replace function public.bg_sync_box(p_key text, p_box text)
+returns int language plpgsql security definer set search_path = public as $$
+declare uid uuid;
+begin
+  if p_key is null or p_key !~ '^[0-9a-f]{64}$' then raise exception 'bad key'; end if;
+  select b.user_id into uid from bg_keys b where b.key_hash = encode(sha256(convert_to(p_key,'UTF8')),'hex');
+  if uid is null then raise exception 'unknown key'; end if;
+  if p_box is null or p_box !~ '^[A-Za-z0-9+/=]{40,12000}$' then raise exception 'bad input'; end if;
+  insert into journal_inbox(user_id, box) values (uid, p_box);
+  -- a phone that never opens the app again can't fill the database: keep the newest 300
+  delete from journal_inbox where user_id = uid and id not in
+    (select id from journal_inbox where user_id = uid order by id desc limit 300);
+  return 1;
+end $$;
+revoke all on function public.bg_sync_box(text, text) from public;
+grant execute on function public.bg_sync_box(text, text) to anon, authenticated;
+
+do $$ begin
+  begin alter publication supabase_realtime add table public.journal_inbox; exception when duplicate_object then null; end;
+end $$;

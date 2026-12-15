@@ -35,6 +35,7 @@ class BgSyncPlugin : Plugin() {
         o.put("lastRun", p.getLong("lastRun", 0L))
         o.put("lastOk", p.getBoolean("lastOk", false))
         o.put("lastResult", p.getString("lastResult", "") ?: "")
+        o.put("e2e", true)   // this build can seal uploads for an encrypted journal (bg_sync_box)
         return o
     }
 
@@ -63,7 +64,7 @@ class BgSyncPlugin : Plugin() {
     fun configure(call: PluginCall) {
         val p = BgSync.prefs(context)
         if (call.getBoolean("enabled") != true) {
-            p.edit().remove("key").putString("lastResult", "").putLong("lastRun", 0L).apply()
+            p.edit().remove("key").remove("pub").putString("lastResult", "").putLong("lastRun", 0L).apply()
             BgSync.cancel(context)
             call.resolve(base()); return
         }
@@ -78,6 +79,7 @@ class BgSyncPlugin : Plugin() {
             .putString("unit", call.getString("unit") ?: "kg")
             .putFloat("goal", (call.getDouble("goal") ?: 7.0).toFloat())
             .putString("ticks", (call.getArray("ticks") ?: com.getcapacitor.JSArray()).toString())
+            .putString("pub", call.getString("pub") ?: "")
             .apply()
         BgSync.schedule(context)
         call.resolve(base())

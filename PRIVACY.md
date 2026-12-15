@@ -7,18 +7,21 @@ Habit Tracker is a small personal project, not a company. This page explains in 
 - **Your account:** your email address and password. Sign-in is handled by Supabase, which stores the password in scrambled (hashed) form, so nobody, including the app's owner, can read it.
 - **Your journal:** your habits, ticks, rest days, notes and mantras, plus weight, sleep hours, sleep score and steps.
 - **Your settings:** theme, font, language, units and goals, so they match on all your devices.
+- **All of it is encrypted on your device before it's uploaded** (AES-256), locked with your password. A recovery key, shown to you once, can also unlock it. Neither your password nor your recovery key is stored anywhere.
 - **On your device:** a copy of all of the above is kept on your phone or computer, so the app works offline.
 
 ## Watch and health data (Android app only)
 
 The Android app reads steps, sleep and weight from Health Connect or Samsung Health on your phone. It uploads only **daily totals**: steps, sleep hours, sleep score and weight. It does not upload heart rate, location, workouts or minute-by-minute records.
 
-If you turn on background sync, your phone keeps a device key that can do one thing only: add these daily totals to your own journal. The server stores only a scrambled copy (a hash) of that key. Signing out or turning background sync off removes the key.
+If you turn on background sync, your phone seals these daily totals before uploading them, so only your own devices can open them. It uses a device key that can do one thing only: drop off sealed totals for your journal. The server stores only a scrambled copy (a hash) of that key. Signing out or turning background sync off removes it.
 
 ## Who can see it
 
 - **Other users can't.** The database only lets each account read and change its own data.
-- **The app's owner can.** Whoever runs the Supabase project can see the stored data in its dashboard. Your data isn't looked at, shared or used for anything except running the app.
+- **The app's owner can't either.** The database only holds your journal in encrypted form. Whoever runs it can see your email address, which days have entries, when they were changed and how big they are, but not what's in them.
+- **Nobody can rescue a lost journal.** If you forget your password *and* lose your recovery key, your journal can't be unlocked by anyone. You can start over, which deletes the locked copy.
+- **It relies on honest code.** As with any web app, encryption only works if the app's code does what it says. The code is public on GitHub for anyone to check.
 
 ## What the app doesn't do
 

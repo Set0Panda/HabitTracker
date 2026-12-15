@@ -203,13 +203,48 @@ object BgSync {
         return out
     }
 
+    /**
+     * Seals text for the journal's public key (P-256, SPKI, base64): a fresh key pair for each box, ECDH, HKDF-SHA256
+     * (empty salt, info "habit-tracker-inbox-v1") and AES-256-GCM. Box = [2-byte length][our public key][12-byte IV][ciphertext],
+     * base64. The app opens it in openBox (app.js).
+     */
+    fun sealBox(pubB64: String, text: String): String {
+        val kf = java.security.KeyFactory.getInstance("EC")
+        val their = kf.generatePublic(java.security.spec.X509EncodedKeySpec(java.util.Base64.getDecoder().decode(pubB64)))
+        val gen = java.security.KeyPairGenerator.getInstance("EC")
+        gen.initialize(java.security.spec.ECGenParameterSpec("secp256r1"))
+        val mine = gen.generateKeyPair()
+        val ka = javax.crypto.KeyAgreement.getInstance("ECDH")
+        ka.init(mine.private); ka.doPhase(their, true)
+        val secret = ka.generateSecret()
+        // HKDF-SHA256 with an empty salt (= 32 zero bytes), one 32-byte block
+        val mac = javax.crypto.Mac.getInstance("HmacSHA256")
+        mac.init(javax.crypto.spec.SecretKeySpec(ByteArray(32), "HmacSHA256"))
+        val prk = mac.doFinal(secret)
+        mac.init(javax.crypto.spec.SecretKeySpec(prk, "HmacSHA256"))
+        val okm = mac.doFinal("habit-tracker-inbox-v1".toByteArray(Charsets.UTF_8) + byteArrayOf(1))
+        val iv = ByteArray(12).also { java.security.SecureRandom().nextBytes(it) }
+        val c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(javax.crypto.Cipher.ENCRYPT_MODE, javax.crypto.spec.SecretKeySpec(okm, "AES"), javax.crypto.spec.GCMParameterSpec(128, iv))
+        val ct = c.doFinal(text.toByteArray(Charsets.UTF_8))
+        val epk = mine.public.encoded
+        val out = java.io.ByteArrayOutputStream()
+        out.write(epk.size shr 8); out.write(epk.size and 0xff); out.write(epk); out.write(iv); out.write(ct)
+        return java.util.Base64.getEncoder().encodeToString(out.toByteArray())
+    }
+
     /** Sends the days to the journal. Returns how many days changed. */
     fun post(c: Context, days: JSONObject): Int {
         val p = prefs(c)
         val key = p.getString("key", null) ?: throw IllegalStateException("Background sync is off")
         val base = (p.getString("url", "") ?: "").trimEnd('/')
         val anon = p.getString("anon", "") ?: ""
-        val conn = URL("$base/rest/v1/rpc/bg_sync").openConnection() as HttpURLConnection
+        // An encrypted journal: seal the days with its public key, so only the person's own devices can read them.
+        val pub = p.getString("pub", "") ?: ""
+        val fn = if (pub.isNotEmpty()) "bg_sync_box" else "bg_sync"
+        val payload = if (pub.isNotEmpty()) JSONObject().put("p_key", key).put("p_box", sealBox(pub, JSONObject().put("days", days).toString()))
+                      else JSONObject().put("p_key", key).put("p_days", days)
+        val conn = URL("$base/rest/v1/rpc/$fn").openConnection() as HttpURLConnection
         try {
             conn.requestMethod = "POST"
             conn.connectTimeout = 20000
@@ -218,11 +253,12 @@ object BgSync {
             conn.setRequestProperty("apikey", anon)
             conn.setRequestProperty("Authorization", "Bearer $anon")
             conn.setRequestProperty("Content-Type", "application/json")
-            conn.outputStream.use { it.write(JSONObject().put("p_key", key).put("p_days", days).toString().toByteArray(Charsets.UTF_8)) }
+            conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
             val code = conn.responseCode
             val body = (if (code < 400) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
             if (code >= 500) throw IOException("server error $code")
             if (code >= 400) {
+                if (body.contains("encrypted journal")) throw IllegalStateException("Your journal is encrypted. Open the app once so background sync can pick up its key.")
                 if (body.contains("unknown key")) throw IllegalStateException("This phone's background sync key was removed. Switch background sync off and on again in the app.")
                 if (body.contains("bg_sync") && (code == 404 || body.contains("Could not find"))) throw IllegalStateException("The database isn't set up for background sync yet (run supabase/schema.sql).")
                 throw IllegalStateException("Server answered $code: ${body.take(160)}")
