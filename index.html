@@ -17,7 +17,7 @@
 <style>
 @font-face{font-family:"HT Rounded";src:url(fonts/nunito-latin-wght.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}   /* Nunito, SIL OFL (see fonts/NUNITO-LICENSE.txt) */
 :root{
-  --bg:#efe4d0;--card:#fffdf8;--ink:#23211d;--muted:#696358;--line:#e6dfd0;--accent:#e67e22;--accent2:#f6c445;
+  --bg:#efe4d0;--card:#fffdf8;--ink:#23211d;--muted:#696358;--line:#e6dfd0;--boxa:65%;--accent:#e67e22;--accent2:#f6c445;
   --red:#c0392b;--good:#2e7d32;--shadow:0 6px 22px #4a361a22;--r:18px;
   --yel:#e0a800;--yel-t:#7a5800;--red-t:#c0392b;--good-t:#236327;--accent-t:#99500f;--hl:.2;   /* text-safe versions of red / green / orange (fills keep the brighter ones) */
   --paper:#fbf8f0;--pink:#23211d;
@@ -25,10 +25,10 @@
   --row:25px;--fs:1;
 }
 :root[data-theme=dark]{
-  --bg:#14120e;--card:#211e18;--ink:#f1ebdf;--muted:#a1998a;--line:#38332a;--shadow:0 6px 22px #0008;--yel-t:#e8c15a;--red-t:#d98980;--good-t:#79ac7c;--accent-t:#e67e22;--hl:.09;
+  --bg:#14120e;--card:#211e18;--ink:#f1ebdf;--muted:#a1998a;--line:#38332a;--boxa:45%;--shadow:0 6px 22px #0008;--yel-t:#e8c15a;--red-t:#d98980;--good-t:#79ac7c;--accent-t:#e67e22;--hl:.09;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#14120e;--card:#211e18;--ink:#f1ebdf;--muted:#a1998a;--line:#38332a;--shadow:0 6px 22px #0008;--yel-t:#e8c15a;--red-t:#d98980;--good-t:#79ac7c;--accent-t:#e67e22;--hl:.09;
+  --bg:#14120e;--card:#211e18;--ink:#f1ebdf;--muted:#a1998a;--line:#38332a;--boxa:45%;--shadow:0 6px 22px #0008;--yel-t:#e8c15a;--red-t:#d98980;--good-t:#79ac7c;--accent-t:#e67e22;--hl:.09;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{overscroll-behavior-y:contain}
@@ -282,7 +282,7 @@ td.stc.hit{color:var(--good-t);font-weight:700}
 td.num input{display:block;width:100%;height:calc(var(--row) - 1px);border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:center;outline:none;padding:0}
 thead tr.line th{height:6px;border-bottom:2px solid var(--line)}
 tfoot td{font-size:11px;font-family:var(--ui);height:30px;border:0;cursor:default;color:var(--muted)}
-td.x::after{content:"✕";font-weight:700;display:block;height:calc(var(--row) - 1px);line-height:calc(var(--row) - 1px);overflow:hidden}
+td.x::after{content:"✕";font-weight:700;font-size:15px;position:relative;display:block;height:calc(var(--row) - 1px);line-height:calc(var(--row) - 1px);overflow:hidden}
 .wrap{display:flex;align-items:flex-start}
 .wrap table{flex:none}
 .sleep{flex:0 0 180px;margin-left:6px}
@@ -335,7 +335,7 @@ td.x::after{content:"✕";font-weight:700;display:block;height:calc(var(--row) -
 .page td.nd:not(.x){background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 5px)}
 td .cv{display:block;font-size:calc(10px*var(--fs));color:var(--muted);text-align:center;line-height:calc(var(--row) - 1px)}
 td[data-h]{position:relative}
-td[data-h]::before{content:"";position:absolute;left:50%;top:50%;width:19px;height:19px;transform:translate(-50%,-50%);border:1.5px solid color-mix(in srgb,var(--muted) 45%,transparent);border-radius:3px;box-sizing:border-box;pointer-events:none}
+td[data-h]::before{content:"";position:absolute;left:50%;top:50%;width:19px;height:19px;transform:translate(-50%,-50%);border:1.5px solid color-mix(in srgb,var(--muted) var(--boxa,45%),transparent);border-radius:3px;box-sizing:border-box;pointer-events:none}
 td[data-h].nd:not(.x)::before{border-style:dashed;opacity:.6}
 /* planner: how often / how much */
 .hopt{display:inline-flex;align-items:center;margin:-4px 0 12px 64px;border:0;background:none;color:var(--muted);font-size:calc(12px*var(--fs));padding:6px 8px;border-radius:10px;min-height:32px}
