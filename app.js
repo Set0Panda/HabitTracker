@@ -1121,22 +1121,27 @@ function setFace(pc,perfect,logged,last){
 let lastFocus=null;
 // While a sheet or the setup wizard is open, everything behind it is inert: Tab and screen readers stay inside it.
 function setBackdrop(on){for(const s of [".hud","main",".nav"]){const e=document.querySelector(s);if(e)e.inert=on}}
+// Sheets opened from More get a "‹ More" button, and the phone's Back returns to More; Done still closes everything.
+let modalParent=null;
 function openModal(html){
+  if(modalParent)html=`<button class="mback" id="mback" aria-label="Back to More">${ic("back")}<span>More</span></button>`+html;
   if(typeof closeEmoji==="function")closeEmoji();
   // one history entry per open sheet, so the phone's Back button closes the sheet instead of leaving the app
   if(!modalOpen()){lastFocus=document.activeElement;try{history.pushState({m:1},"")}catch(e){}}
   $("modal").innerHTML=html;$("ov").classList.add("show");setBackdrop(true);
   const mh=$("modal").querySelector("h2");if(mh){mh.id="modaltitle";$("modal").setAttribute("aria-labelledby","modaltitle")}else $("modal").removeAttribute("aria-labelledby");
+  if($("mback"))$("mback").onclick=()=>{const p=modalParent;if(p)p()};
   const f=$("modal").querySelector("input,button");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus();
 }
-function doClose(){setTimeout(rcGuard,0);if(typeof closeEmoji==="function")closeEmoji();$("ov").classList.remove("show");setBackdrop(typeof obOpen==="function"&&!!obOpen());pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
+function doClose(){modalParent=null;setTimeout(rcGuard,0);if(typeof closeEmoji==="function")closeEmoji();$("ov").classList.remove("show");setBackdrop(typeof obOpen==="function"&&!!obOpen());pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
 function rcGuard(){if(E2E.rcShow)setTimeout(()=>{if(E2E.rcShow&&!modalOpen())recoveryModal(E2E.rcShow.rc,E2E.rcShow.first)},80)}
-function closeModal(){if(history.state&&history.state.m)history.back();else doClose()}
+function closeModal(){modalParent=null;if(history.state&&history.state.m)history.back();else doClose()}
 // History stack: [root] [home = Home screen] [today/month/year view] [sheet]. So Back closes a sheet, then returns to Home,
 // and from Home asks once more before leaving the app (the phone's Back otherwise just closes it).
 let navBack=false,exitArmed=0;
 window.addEventListener("popstate",()=>{
   if(navBack){navBack=false;return}
+  if(modalOpen()&&modalParent){const p=modalParent;try{history.pushState({m:1},"")}catch(e){}p();return}   // phone Back inside a sheet from More: back to More
   if(modalOpen()){doClose();return}
   if(typeof ob!=="undefined"&&ob&&ob.step>0&&obOpen()){ob.step--;obRender();$("ob").scrollTo(0,0);return}
   if(typeof ob!=="undefined"&&obOpen())return;
@@ -1167,6 +1172,7 @@ $("ov").onclick=e=>{if(e.target===$("ov"))closeModal()};
 const viewMonthKey=()=>view==="month"?`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`:mkOf(view==="today"?dkDate(sel):dkDate(new Date()));
 
 function moreModal(){
+  modalParent=null;
   const th=localStorage.getItem(KEY+".theme")||"auto",rem=remCfg();
   // one row: icon, label, current value on the right, chevron
   const row=(id,icon,label,val)=>`<button id="${id}"><span>${ic(icon)}</span><b>${label}</b>${val?`<i>${val}</i>`:""}${ic("chev","chv")}</button>`;
@@ -1191,17 +1197,18 @@ function moreModal(){
    </div>
    <div class="rowm"><button class="btn pri" id="mc">Close</button></div>`);
   $("mc").onclick=closeModal;
-  $("mh").onclick=()=>habitsModal(viewMonthKey());
-  $("mp").onclick=()=>prefsModal();
+  const sub=f=>()=>{modalParent=moreModal;f()};
+  $("mh").onclick=sub(()=>habitsModal(viewMonthKey()));
+  $("mp").onclick=sub(()=>prefsModal());
   if($("mi"))$("mi").onclick=doInstall;
-  $("ma").onclick=()=>accountModal("",user?null:"in");
-  $("mb").onclick=()=>dataModal();
-  $("mv").onclick=()=>privacyModal();
-  $("mn").onclick=()=>whatsNewModal();
-  $("mw").onclick=()=>watchModal();
-  $("ml").onclick=()=>lookModal();
-  $("mg").onclick=()=>langModal();
-  $("mr").onclick=()=>reminderModal();
+  $("ma").onclick=sub(()=>accountModal("",user?null:"in"));
+  $("mb").onclick=sub(()=>dataModal());
+  $("mv").onclick=sub(()=>privacyModal());
+  $("mn").onclick=sub(()=>whatsNewModal());
+  $("mw").onclick=sub(()=>watchModal());
+  $("ml").onclick=sub(()=>lookModal());
+  $("mg").onclick=sub(()=>langModal());
+  $("mr").onclick=sub(()=>reminderModal());
   document.querySelectorAll(".seg [data-th]").forEach(b=>b.onclick=()=>{
     const n=b.dataset.th;try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();setUi("th",n);
     document.querySelectorAll(".seg [data-th]").forEach(x=>x.setAttribute("aria-pressed",x===b));
