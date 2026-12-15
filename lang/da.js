@@ -716,5 +716,11 @@ addL("da",[
 "Du bliver bedt om din adgangskode én gang for at slå det til, og derefter får du en gendannelsesnøgle. Gem den et sikkert sted: den er den eneste vej tilbage, hvis du glemmer din adgangskode.",
 "Android: installer den nyeste app fra download-siden, så synkronisering med uret i baggrunden bliver ved med at virke.",
 "Send den til mig på mail",
-"Mail åbner din egen mailapp, så nøglen går direkte fra denne enhed til dig. Den kommer aldrig forbi appens server."
+"Mail åbner din egen mailapp, så nøglen går direkte fra denne enhed til dig. Den kommer aldrig forbi appens server.",
+"Dine vaner",
+"Udseende",
+"Om",
+"Tema",
+"Lyst",
+"Mørkt"
 ]);

@@ -716,5 +716,11 @@ addL("sk",[
 "Na zapnutie vás raz požiadame o heslo a potom uvidíte kľúč na obnovenie. Uložte si ho na bezpečné miesto: je to jediná cesta späť, ak heslo zabudnete.",
 "Android: nainštalujte si najnovšiu aplikáciu zo stránky na stiahnutie, aby synchronizácia hodiniek na pozadí naďalej fungovala.",
 "Poslať mi e-mailom",
-"E-mail sa otvorí vo vašej vlastnej poštovej aplikácii, takže kľúč ide priamo z tohto zariadenia k vám. Nikdy neprechádza serverom aplikácie."
+"E-mail sa otvorí vo vašej vlastnej poštovej aplikácii, takže kľúč ide priamo z tohto zariadenia k vám. Nikdy neprechádza serverom aplikácie.",
+"Vaše návyky",
+"Vzhľad",
+"O aplikácii",
+"Motív",
+"Svetlý",
+"Tmavý"
 ]);

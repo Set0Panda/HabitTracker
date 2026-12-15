@@ -716,5 +716,11 @@ addL("ro",[
 "Îți vom cere parola o singură dată ca să o activezi, apoi vei vedea o cheie de recuperare. Păstreaz-o într-un loc sigur: este singura cale de a intra din nou dacă îți uiți parola.",
 "Android: instalează cea mai nouă aplicație de pe pagina de descărcare ca sincronizarea ceasului în fundal să funcționeze în continuare.",
 "Trimite-mi-o pe email",
-"Emailul se deschide în propria ta aplicație de email, așa că cheia merge direct de pe acest dispozitiv la tine. Nu trece niciodată prin serverul aplicației."
+"Emailul se deschide în propria ta aplicație de email, așa că cheia merge direct de pe acest dispozitiv la tine. Nu trece niciodată prin serverul aplicației.",
+"Obiceiurile tale",
+"Aspect",
+"Despre",
+"Temă",
+"Luminoasă",
+"Întunecată"
 ]);

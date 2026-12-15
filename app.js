@@ -43,6 +43,7 @@ const ICONS={
   spark:'<path d="M12 4.5 13.6 10.4 19.5 12 13.6 13.6 12 19.5 10.4 13.6 4.5 12 10.4 10.4z"/>',
   moon:'<path d="M18.8 14.2A7.2 7.2 0 0 1 9.8 5.2a7.2 7.2 0 1 0 9 9z"/>',
   lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  chev:'<path d="m9.5 6 6 6-6 6"/>',
   globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/>'
 };
 const ic=(n,cls="")=>`<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
@@ -1166,20 +1167,28 @@ $("ov").onclick=e=>{if(e.target===$("ov"))closeModal()};
 const viewMonthKey=()=>view==="month"?`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`:mkOf(view==="today"?dkDate(sel):dkDate(new Date()));
 
 function moreModal(){
-  const th=localStorage.getItem(KEY+".theme")||"auto";
-  openModal(`<h2>More</h2><div class="menu">
-   <button id="mh"><span>${ic("cal")}</span><div>Plan habits<small>Set habits for this month or any other month</small></div></button>
-   <button id="mp"><span>${ic("prefs")}</span><div>Preferences<small>Units, sleep goal, what to track</small></div></button>
-   ${!isStandalone()&&(deferredInstall||isIOS())?`<button id="mi"><span>${ic("phone")}</span><div>Install app<small>Add it to your home screen</small></div></button>`:""}
-   <button id="ma"><span>${ic("cloud")}</span><div>${user?"Account & sync":"Sign in & sync"}<small>${user?esc(user.email):cloudConfigured?"Keep your journal on all your devices":"Sync isn't set up on this copy"}</small></div></button>
-   <button id="mr"><span>${ic("bell")}</span><div>Daily reminder<small>${remCfg().on?"On, every day at "+esc(remCfg().t):"Get a nudge to log your day"}</small></div></button>
-   <button id="ml"><span>${ic("font")}</span><div>Fonts &amp; size<small>Pick a font and make the text bigger or smaller</small></div></button>
-   <button id="mg"><span>${ic("globe")}</span><div>Language<small>${langPref()==="auto"?esc(tf("Auto ({0})",LANGS[LANG])):esc(LANGS[LANG])}</small></div></button>
-   <button id="mw"><span>${ic("watch")}</span><div>Watch sync<small>${isNativeApp()?"Steps, sleep and weight from Health Connect":"Samsung watch & Health Connect (Android app)"}</small></div></button>
-   <button id="mt"><span>${ic(th==="dark"?"moon":"theme")}</span><div>Theme: ${th[0].toUpperCase()+th.slice(1)}<small>Tap to switch auto → light → dark</small></div></button>
-   <button id="mb"><span>${ic("data")}</span><div>Your data<small>Export, restore or delete</small></div></button>
-   <button id="mv"><span>${ic("lock")}</span><div>Privacy<small>What's stored and who can see it</small></div></button>
-   <button id="mn"><span>${ic("spark")}</span><div>What's new<small>Recent changes to the app</small></div></button></div>
+  const th=localStorage.getItem(KEY+".theme")||"auto",rem=remCfg();
+  // one row: icon, label, current value on the right, chevron
+  const row=(id,icon,label,val)=>`<button id="${id}"><span>${ic(icon)}</span><b>${label}</b>${val?`<i>${val}</i>`:""}${ic("chev","chv")}</button>`;
+  const grp=(title,rows)=>`<h3 class="mgh">${title}</h3><div class="mgl">${rows}</div>`;
+  openModal(`<h2>More</h2><div class="mg">
+   ${grp("Your habits",
+     row("mh","cal","Plan habits","")+
+     row("mp","prefs","Preferences","")+
+     row("mr","bell","Daily reminder",rem.on?esc(rem.t):""))}
+   ${grp("Sync",
+     row("ma","cloud",user?"Account & sync":"Sign in & sync",user?esc(user.email):"")+
+     row("mw","watch","Watch sync","")+
+     (!isStandalone()&&(deferredInstall||isIOS())?row("mi","phone","Install app",""):""))}
+   ${grp("Appearance",
+     `<div class="mrow"><span>${ic(th==="dark"?"moon":"theme")}</span><b>Theme</b><div class="seg" role="group" aria-label="Theme">${["auto","light","dark"].map(k=>`<button data-th="${k}" aria-pressed="${k===th}">${{auto:"Auto",light:"Light",dark:"Dark"}[k]}</button>`).join("")}</div></div>`+
+     row("ml","font","Fonts & size","")+
+     row("mg","globe","Language",langPref()==="auto"?esc(tf("Auto ({0})",LANGS[LANG])):esc(LANGS[LANG])))}
+   ${grp("About",
+     row("mb","data","Your data","")+
+     row("mv","lock","Privacy","")+
+     row("mn","spark","What's new",""))}
+   </div>
    <div class="rowm"><button class="btn pri" id="mc">Close</button></div>`);
   $("mc").onclick=closeModal;
   $("mh").onclick=()=>habitsModal(viewMonthKey());
@@ -1193,7 +1202,11 @@ function moreModal(){
   $("ml").onclick=()=>lookModal();
   $("mg").onclick=()=>langModal();
   $("mr").onclick=()=>reminderModal();
-  $("mt").onclick=()=>{const n={auto:"light",light:"dark",dark:"auto"}[th];try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();setUi("th",n);moreModal()};
+  document.querySelectorAll(".seg [data-th]").forEach(b=>b.onclick=()=>{
+    const n=b.dataset.th;try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();setUi("th",n);
+    document.querySelectorAll(".seg [data-th]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    b.closest(".mrow").querySelector("span").innerHTML=ic(n==="dark"?"moon":"theme");
+  });
 }
 // Plain-English privacy notice; the same text is in PRIVACY.md in the repo.
 function privacyModal(){

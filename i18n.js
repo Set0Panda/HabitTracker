@@ -846,4 +846,10 @@ addT([
 ["Android: install the latest app from the download page to keep background watch sync working.","Android: instala la última versión de la app desde la página de descarga para que la sincronización del reloj en segundo plano siga funcionando.","Android : installez la dernière version de l'appli depuis la page de téléchargement pour que la synchronisation de la montre en arrière-plan continue de fonctionner.","Android: Installiere die neueste App von der Download-Seite, damit die Uhr-Synchronisierung im Hintergrund weiter funktioniert.","Android: instale a versão mais recente do app pela página de download para que a sincronização do relógio em segundo plano continue funcionando."],
 ["Email it to me","Enviármela por correo","Me l'envoyer par e-mail","Per E-Mail an mich senden","Enviar para meu e-mail"],
 ["Email opens your own email app, so the key goes straight from this device to you. It never passes through the app's server.","El correo se abre en tu propia app de correo, así que la clave va directamente de este dispositivo a ti. Nunca pasa por el servidor de la app.","L'e-mail s'ouvre dans votre propre appli de messagerie, donc la clé va directement de cet appareil à vous. Elle ne passe jamais par le serveur de l'appli.","Die E-Mail öffnet sich in deiner eigenen Mail-App, der Schlüssel geht also direkt von diesem Gerät an dich. Er läuft nie über den Server der App.","O e-mail abre no seu próprio app de e-mail, então a chave vai direto deste aparelho para você. Ela nunca passa pelo servidor do app."],
+["Your habits","Tus hábitos","Vos habitudes","Deine Gewohnheiten","Seus hábitos"],
+["Appearance","Apariencia","Apparence","Darstellung","Aparência"],
+["About","Acerca de","À propos","Info","Sobre"],
+["Theme","Tema","Thème","Design","Tema"],
+["Light","Claro","Clair","Hell","Claro"],
+["Dark","Oscuro","Sombre","Dunkel","Escuro"],
 ]);

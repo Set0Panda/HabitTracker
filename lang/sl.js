@@ -716,5 +716,11 @@ addL("sl",[
 "Za vklop vas bomo enkrat vprašali za geslo, nato boste videli obnovitveni ključ. Shranite ga na varno: je edina pot nazaj, če pozabite geslo.",
 "Android: namestite najnovejšo aplikacijo s strani za prenos, da bo sinhronizacija ure v ozadju še naprej delovala.",
 "Pošlji mi po e-pošti",
-"E-pošta se odpre v vaši aplikaciji za pošto, zato ključ potuje neposredno s te naprave do vas. Nikoli ne gre prek strežnika aplikacije."
+"E-pošta se odpre v vaši aplikaciji za pošto, zato ključ potuje neposredno s te naprave do vas. Nikoli ne gre prek strežnika aplikacije.",
+"Vaše navade",
+"Videz",
+"O aplikaciji",
+"Tema",
+"Svetla",
+"Temna"
 ]);

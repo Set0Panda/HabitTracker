@@ -716,5 +716,11 @@ addL("hu",[
 "A bekapcsoláshoz egyszer megkérdezzük a jelszavadat, majd megjelenik egy helyreállítási kulcs. Tartsd biztonságos helyen: ha elfelejted a jelszavad, csak ezzel jutsz vissza.",
 "Android: telepítsd a legújabb alkalmazást a letöltési oldalról, hogy az óra háttérben történő szinkronizálása továbbra is működjön.",
 "Küldd el nekem e-mailben",
-"Az e-mail a saját levelezőalkalmazásodban nyílik meg, így a kulcs közvetlenül erről az eszközről jut el hozzád. Soha nem halad át az alkalmazás szerverén."
+"Az e-mail a saját levelezőalkalmazásodban nyílik meg, így a kulcs közvetlenül erről az eszközről jut el hozzád. Soha nem halad át az alkalmazás szerverén.",
+"Szokásaid",
+"Megjelenés",
+"Névjegy",
+"Téma",
+"Világos",
+"Sötét"
 ]);

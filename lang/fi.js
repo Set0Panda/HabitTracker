@@ -716,5 +716,11 @@ addL("fi",[
 "Sinulta kysytään salasanaa kerran sen käyttöönottoon, ja sitten näet palautusavaimen. Tallenna se turvalliseen paikkaan: se on ainoa tapa päästä takaisin, jos unohdat salasanasi.",
 "Android: asenna uusin sovellus lataussivulta, jotta kellon taustasynkronointi toimii edelleen.",
 "Lähetä se minulle sähköpostilla",
-"Sähköposti avautuu omassa sähköpostisovelluksessasi, joten avain kulkee suoraan tältä laitteelta sinulle. Se ei koskaan kulje sovelluksen palvelimen kautta."
+"Sähköposti avautuu omassa sähköpostisovelluksessasi, joten avain kulkee suoraan tältä laitteelta sinulle. Se ei koskaan kulje sovelluksen palvelimen kautta.",
+"Tottumuksesi",
+"Ulkoasu",
+"Tietoja",
+"Teema",
+"Vaalea",
+"Tumma"
 ]);

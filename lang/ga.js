@@ -716,5 +716,11 @@ addL("ga",[
 "Iarrfar do phasfhocal ort uair amháin chun é a chur ar siúl, agus ansin feicfidh tú eochair aisghabhála. Coinnigh in áit shábháilte í: is í an t-aon bhealach ar ais isteach má dhéanann tú dearmad ar do phasfhocal.",
 "Android: suiteáil an aip is déanaí ón leathanach íoslódála chun go leanfaidh sioncrónú na huaireadóra sa chúlra ag obair.",
 "Seol chugam é ar ríomhphost",
-"Osclaíonn an ríomhphost i d'aip ríomhphoist féin, mar sin téann an eochair díreach ón ngléas seo chugat. Ní théann sí trí fhreastalaí na haipe riamh."
+"Osclaíonn an ríomhphost i d'aip ríomhphoist féin, mar sin téann an eochair díreach ón ngléas seo chugat. Ní théann sí trí fhreastalaí na haipe riamh.",
+"Do nósanna",
+"Cuma",
+"Faoi",
+"Téama",
+"Geal",
+"Dorcha"
 ]);

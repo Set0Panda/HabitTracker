@@ -716,5 +716,11 @@ addL("hr",[
 "Jednom ćemo vas pitati lozinku da ga uključite, a zatim ćete vidjeti ključ za oporavak. Spremite ga na sigurno: to je jedini put natrag ako zaboravite lozinku.",
 "Android: instalirajte najnoviju aplikaciju sa stranice za preuzimanje kako bi sinkronizacija sata u pozadini nastavila raditi.",
 "Pošalji mi e-poštom",
-"E-pošta se otvara u vašoj aplikaciji za poštu, pa ključ ide izravno s ovog uređaja vama. Nikad ne prolazi kroz poslužitelj aplikacije."
+"E-pošta se otvara u vašoj aplikaciji za poštu, pa ključ ide izravno s ovog uređaja vama. Nikad ne prolazi kroz poslužitelj aplikacije.",
+"Vaše navike",
+"Izgled",
+"O aplikaciji",
+"Tema",
+"Svijetla",
+"Tamna"
 ]);

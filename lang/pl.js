@@ -716,5 +716,11 @@ addL("pl",[
 "Aby to włączyć, raz poprosimy o hasło, a potem zobaczysz klucz odzyskiwania. Zapisz go w bezpiecznym miejscu: to jedyny sposób na powrót, jeśli zapomnisz hasła.",
 "Android: zainstaluj najnowszą aplikację ze strony pobierania, aby synchronizacja zegarka w tle dalej działała.",
 "Wyślij mi e-mailem",
-"E-mail otworzy się w Twojej własnej aplikacji pocztowej, więc klucz trafia prosto z tego urządzenia do Ciebie. Nigdy nie przechodzi przez serwer aplikacji."
+"E-mail otworzy się w Twojej własnej aplikacji pocztowej, więc klucz trafia prosto z tego urządzenia do Ciebie. Nigdy nie przechodzi przez serwer aplikacji.",
+"Twoje nawyki",
+"Wygląd",
+"Informacje",
+"Motyw",
+"Jasny",
+"Ciemny"
 ]);

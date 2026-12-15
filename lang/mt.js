@@ -716,5 +716,11 @@ addL("mt",[
 "Se nitolbuk il-password tiegħek darba biex tixgħelu, imbagħad tara ċavetta tal-irkupru. Żommha f'post sigur: hija l-uniku mod kif terġa' tidħol jekk tinsa l-password.",
 "Android: installa l-aħħar app mill-paġna tat-tniżżil biex is-sinkronizzazzjoni tal-arloġġ fl-isfond tibqa' taħdem.",
 "Ibagħathieli bl-email",
-"L-email tiftaħ fl-app tal-email tiegħek stess, allura ċ-ċavetta tmur dritt minn dan l-apparat għandek. Qatt ma tgħaddi mis-server tal-app."
+"L-email tiftaħ fl-app tal-email tiegħek stess, allura ċ-ċavetta tmur dritt minn dan l-apparat għandek. Qatt ma tgħaddi mis-server tal-app.",
+"Id-drawwiet tiegħek",
+"Dehra",
+"Dwar",
+"Tema",
+"Ċar",
+"Skur"
 ]);

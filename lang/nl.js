@@ -716,5 +716,11 @@ addL("nl",[
 "Je wordt één keer om je wachtwoord gevraagd om het aan te zetten, daarna zie je een herstelsleutel. Bewaar die op een veilige plek: het is de enige weg terug als je je wachtwoord vergeet.",
 "Android: installeer de nieuwste app via de downloadpagina zodat het synchroniseren van je horloge op de achtergrond blijft werken.",
 "Mail hem naar mij",
-"De e-mail opent in je eigen mailapp, dus de sleutel gaat rechtstreeks van dit apparaat naar jou. Hij komt nooit langs de server van de app."
+"De e-mail opent in je eigen mailapp, dus de sleutel gaat rechtstreeks van dit apparaat naar jou. Hij komt nooit langs de server van de app.",
+"Je gewoontes",
+"Weergave",
+"Over",
+"Thema",
+"Licht",
+"Donker"
 ]);

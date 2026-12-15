@@ -716,5 +716,11 @@ addL("sv",[
 "Du får ange ditt lösenord en gång för att slå på det och ser sedan en återställningsnyckel. Spara den på ett säkert ställe: den är enda vägen tillbaka om du glömmer ditt lösenord.",
 "Android: installera den senaste appen från nedladdningssidan så att klocksynkningen i bakgrunden fortsätter att fungera.",
 "Mejla den till mig",
-"Mejlet öppnas i din egen mejlapp, så nyckeln går direkt från den här enheten till dig. Den passerar aldrig appens server."
+"Mejlet öppnas i din egen mejlapp, så nyckeln går direkt från den här enheten till dig. Den passerar aldrig appens server.",
+"Dina vanor",
+"Utseende",
+"Om",
+"Tema",
+"Ljust",
+"Mörkt"
 ]);

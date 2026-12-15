@@ -716,5 +716,11 @@ addL("lt",[
 "Norint jį įjungti, vieną kartą paprašysime slaptažodžio, tada pamatysite atkūrimo raktą. Laikykite jį saugioje vietoje: tai vienintelis būdas grįžti, jei pamiršite slaptažodį.",
 "Android: įdiekite naujausią programėlę iš atsisiuntimo puslapio, kad laikrodžio sinchronizavimas fone toliau veiktų.",
 "Atsiųsti man el. paštu",
-"El. laiškas atsidaro jūsų pačių pašto programėlėje, todėl raktas keliauja tiesiai iš šio įrenginio jums. Jis niekada nepereina per programėlės serverį."
+"El. laiškas atsidaro jūsų pačių pašto programėlėje, todėl raktas keliauja tiesiai iš šio įrenginio jums. Jis niekada nepereina per programėlės serverį.",
+"Jūsų įpročiai",
+"Išvaizda",
+"Apie",
+"Tema",
+"Šviesi",
+"Tamsi"
 ]);

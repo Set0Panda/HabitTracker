@@ -716,5 +716,11 @@ addL("it",[
 "Ti verrà chiesta la password una volta per attivarlo, poi vedrai una chiave di recupero. Conservala in un posto sicuro: è l'unico modo per rientrare se dimentichi la password.",
 "Android: installa l'app più recente dalla pagina di download perché la sincronizzazione dell'orologio in background continui a funzionare.",
 "Mandamela per email",
-"L'email si apre nella tua app di posta, quindi la chiave va direttamente da questo dispositivo a te. Non passa mai dal server dell'app."
+"L'email si apre nella tua app di posta, quindi la chiave va direttamente da questo dispositivo a te. Non passa mai dal server dell'app.",
+"Le tue abitudini",
+"Aspetto",
+"Info",
+"Tema",
+"Chiaro",
+"Scuro"
 ]);

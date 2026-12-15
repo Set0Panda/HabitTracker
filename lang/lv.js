@@ -716,5 +716,11 @@ addL("lv",[
 "Lai to ieslēgtu, vienreiz pajautāsim tavu paroli, un tad tu redzēsi atkopšanas atslēgu. Glabā to drošā vietā: tas ir vienīgais veids, kā tikt atpakaļ, ja aizmirsti paroli.",
 "Android: instalē jaunāko lietotni no lejupielādes lapas, lai pulksteņa sinhronizācija fonā turpinātu darboties.",
 "Nosūtīt man e-pastā",
-"E-pasts atveras tavā paša pasta lietotnē, tāpēc atslēga nonāk tieši no šīs ierīces pie tevis. Tā nekad neiet caur lietotnes serveri."
+"E-pasts atveras tavā paša pasta lietotnē, tāpēc atslēga nonāk tieši no šīs ierīces pie tevis. Tā nekad neiet caur lietotnes serveri.",
+"Tavi ieradumi",
+"Izskats",
+"Par",
+"Motīvs",
+"Gaišs",
+"Tumšs"
 ]);

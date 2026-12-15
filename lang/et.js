@@ -716,5 +716,11 @@ addL("et",[
 "Selle sisselülitamiseks küsitakse sinult üks kord parooli ja seejärel näed taastevõtit. Hoia seda kindlas kohas: see on ainus viis tagasi pääseda, kui unustad parooli.",
 "Android: paigalda allalaadimislehelt uusim rakendus, et kella taustasünkroonimine edasi töötaks.",
 "Saada see mulle e-postiga",
-"E-kiri avaneb sinu enda e-posti rakenduses, nii et võti liigub otse sellest seadmest sinuni. See ei läbi kunagi rakenduse serverit."
+"E-kiri avaneb sinu enda e-posti rakenduses, nii et võti liigub otse sellest seadmest sinuni. See ei läbi kunagi rakenduse serverit.",
+"Sinu harjumused",
+"Välimus",
+"Teave",
+"Teema",
+"Hele",
+"Tume"
 ]);
