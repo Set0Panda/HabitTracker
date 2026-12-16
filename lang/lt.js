@@ -763,5 +763,6 @@ addL("lt",[
 "Nauja savaitė, švarus lapas. Pradėkite nuo mažo ir auginkite.",
 "Įžvalgos: ryšiai tarp jūsų įpročių, miego ir žingsnių, Pradžioje ir Metų puslapyje. Rodomi tik dėsningumai, kurie vargu ar atsitiktiniai.",
 "Savaitės apžvalga: kiekvieną sekmadienį pažiūrėkite, kaip sekėsi, ir suplanuokite kitą savaitę. Ji yra ir skiltyje Daugiau.",
-"Niekada dukart: praleidus vieną dieną serija tęsiasi, praleidus dvi iš eilės – baigiasi."
+"Niekada dukart: praleidus vieną dieną serija tęsiasi, praleidus dvi iš eilės – baigiasi.",
+"Mėnesio citata Mėnesio puslapyje atrodo švelniau ir tvarkingiau."
 ]);

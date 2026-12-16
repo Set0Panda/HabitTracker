@@ -763,5 +763,6 @@ addL("ro",[
 "Săptămână nouă, pagină curată. Începe cu pași mici.",
 "Observații: legături între obiceiurile, somnul și pașii tăi, pe Acasă și pe pagina An. Apar doar tipare care cu greu sunt întâmplătoare.",
 "Rezumatul săptămânii: în fiecare duminică vezi cum a fost săptămâna și o planifici pe următoarea. Îl găsești și în Mai mult.",
-"Niciodată de două ori: o zi ratată păstrează seria, două la rând o încheie."
+"Niciodată de două ori: o zi ratată păstrează seria, două la rând o încheie.",
+"Citatul lunii de pe pagina Lună are un aspect mai blând și mai curat."
 ]);

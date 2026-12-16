@@ -763,5 +763,6 @@ addL("sk",[
 "Nový týždeň, čistý list. Začnite zľahka a budujte.",
 "Postrehy: súvislosti medzi návykmi, spánkom a krokmi, na Domov a na stránke Rok. Zobrazia sa len vzorce, ktoré asi nie sú náhoda.",
 "Týždenný prehľad: každú nedeľu uvidíte, ako sa týždeň vydaril, a naplánujete ďalší. Nájdete ho aj vo Viac.",
-"Nikdy dvakrát: jeden vynechaný deň sériu udrží, dva po sebe ju ukončia."
+"Nikdy dvakrát: jeden vynechaný deň sériu udrží, dva po sebe ju ukončia.",
+"Citát mesiaca na stránke Mesiac má jemnejší a čistejší vzhľad."
 ]);

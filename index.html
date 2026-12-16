@@ -262,7 +262,8 @@ button.emo.none{opacity:.5;filter:grayscale(1)}
 .title #mtitle .mt{display:inline-block;white-space:nowrap}
 .title button{flex:none;width:40px;height:40px;padding:0;font-size:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font-family:var(--ui)}
 .mantra{display:flex;align-items:center;gap:10px;margin:10px 0 8px}
-.bubble{flex:1;min-width:0;border:2px solid var(--ink);border-radius:26px;padding:9px 14px;text-align:center;font-size:17px;background:var(--bg);color:var(--ink);outline:none}
+.bubble{flex:1;min-width:0;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:10px 14px;text-align:left;font-size:17px;line-height:1.35;background:var(--bg);color:var(--ink);outline:none}
+.bubble:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
 .face{font-size:38px;flex:none;cursor:pointer;user-select:none}
 .qline{font-family:var(--hand);font-size:14px;color:var(--muted);text-align:center;margin:-2px 8px 12px;line-height:1.4}
 .page h3{margin:6px 0 4px;font-family:var(--ui);font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}

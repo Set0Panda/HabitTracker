@@ -763,5 +763,6 @@ addL("pl",[
 "Nowy tydzień, czysta karta. Zacznij od małych kroków.",
 "Spostrzeżenia: zależności między nawykami, snem i krokami, na Start i stronie Rok. Pokazywane są tylko wzorce, które raczej nie są przypadkiem.",
 "Podsumowanie tygodnia: w każdą niedzielę zobacz, jak minął tydzień, i zaplanuj kolejny. Jest też w menu Więcej.",
-"Nigdy dwa razy: opuszczenie jednego dnia utrzymuje serię, dwóch z rzędu ją kończy."
+"Nigdy dwa razy: opuszczenie jednego dnia utrzymuje serię, dwóch z rzędu ją kończy.",
+"Cytat miesiąca na stronie Miesiąc wygląda teraz łagodniej i czyściej."
 ]);

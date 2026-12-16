@@ -763,5 +763,6 @@ addL("it",[
 "Nuova settimana, pagina bianca. Parti in piccolo e costruisci.",
 "Approfondimenti: legami tra abitudini, sonno e passi, nella Home e nella pagina Anno. Vengono mostrati solo schemi difficilmente casuali.",
 "Riepilogo settimanale: ogni domenica vedi com'è andata la settimana e pianifica la prossima. Lo trovi anche in Altro.",
-"Mai due volte: saltare un giorno mantiene la serie, saltarne due di fila la interrompe."
+"Mai due volte: saltare un giorno mantiene la serie, saltarne due di fila la interrompe.",
+"La frase del mese nella pagina Mese ha un aspetto più morbido e pulito."
 ]);

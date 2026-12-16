@@ -763,5 +763,6 @@ addL("lv",[
 "Jauna nedēļa, tīra lapa. Sāc ar mazumiņu un būvē.",
 "Atziņas: sakarības starp taviem ieradumiem, miegu un soļiem, Sākumā un Gada lapā. Tiek rādītas tikai likumsakarības, kas diez vai ir nejaušība.",
 "Nedēļas pārskats: katru svētdienu redzi, kā gāja nedēļa, un plāno nākamo. Tas ir arī sadaļā Vairāk.",
-"Nekad divreiz: izlaižot vienu dienu, sērija turpinās, izlaižot divas pēc kārtas – beidzas."
+"Nekad divreiz: izlaižot vienu dienu, sērija turpinās, izlaižot divas pēc kārtas – beidzas.",
+"Mēneša citāts Mēneša lapā tagad izskatās maigāks un tīrāks."
 ]);

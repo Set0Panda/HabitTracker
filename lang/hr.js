@@ -763,5 +763,6 @@ addL("hr",[
 "Novi tjedan, nova stranica. Počnite malo i gradite.",
 "Uvidi: obrasci između vaših navika, sna i koraka, na Početnoj i stranici Godina. Prikazuju se samo obrasci koji teško mogu biti slučajni.",
 "Tjedni pregled: svake nedjelje pogledajte kako je prošao tjedan i isplanirajte sljedeći. Ima ga i pod Više.",
-"Nikad dvaput: propustiti jedan dan čuva niz, dva zaredom ga prekidaju."
+"Nikad dvaput: propustiti jedan dan čuva niz, dva zaredom ga prekidaju.",
+"Citat mjeseca na stranici Mjesec ima mekši i čišći izgled."
 ]);

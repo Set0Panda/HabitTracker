@@ -763,5 +763,6 @@ addL("cs",[
 "Nový týden, čistý list. Začněte zlehka a stavějte.",
 "Postřehy: souvislosti mezi návyky, spánkem a kroky, na Domů a na stránce Rok. Zobrazí se jen vzorce, které nejspíš nejsou náhoda.",
 "Týdenní přehled: každou neděli uvidíte, jak se týden vydařil, a naplánujete další. Najdete ho i v Další.",
-"Nikdy dvakrát: jeden vynechaný den sérii udrží, dva po sobě ji ukončí."
+"Nikdy dvakrát: jeden vynechaný den sérii udrží, dva po sobě ji ukončí.",
+"Citát měsíce na stránce Měsíc má jemnější a čistší vzhled."
 ]);

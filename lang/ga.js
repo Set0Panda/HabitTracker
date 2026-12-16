@@ -763,5 +763,6 @@ addL("ga",[
 "Seachtain nua, leathanach glan. Tosaigh beag agus tóg air.",
 "Léargais: patrúin idir do nósanna, do chodladh agus do chéimeanna, ar an mBaile agus ar leathanach na Bliana. Ní thaispeántar ach patrúin nach dócha gur de thaisme iad.",
 "Athbhreithniú seachtaine: gach Domhnach, féach conas a d'éirigh le do sheachtain agus pleanáil an chéad cheann eile. Tá sé faoi Tuilleadh freisin.",
-"Ná caill faoi dhó choíche: coinníonn lá amháin a chailleann tú do shraith, cuireann dhá lá as a chéile deireadh léi."
+"Ná caill faoi dhó choíche: coinníonn lá amháin a chailleann tú do shraith, cuireann dhá lá as a chéile deireadh léi.",
+"Tá cuma níos boige agus níos glaine ar shliocht na míosa ar leathanach na Míosa."
 ]);

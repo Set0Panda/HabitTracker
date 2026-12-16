@@ -763,5 +763,6 @@ addL("sv",[
 "Ny vecka, nytt blad. Börja smått och bygg vidare.",
 "Insikter: mönster mellan dina vanor, sömn och steg, på Hem och sidan År. Bara mönster som knappast är slump visas.",
 "Veckoöversikt: se varje söndag hur veckan gick och planera nästa. Finns också under Mer.",
-"Aldrig två gånger: att missa en dag håller sviten vid liv, två i rad avslutar den."
+"Aldrig två gånger: att missa en dag håller sviten vid liv, två i rad avslutar den.",
+"Månadens citat på sidan Månad har fått ett mjukare och renare utseende."
 ]);

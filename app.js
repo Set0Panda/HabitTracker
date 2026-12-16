@@ -1044,7 +1044,7 @@ function renderJournal(){
     else perfect=toggle(k,x.id);
     c.classList.toggle("x",hitOf(peek(k),x));renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
-  $("planm").innerHTML=ic("cal")+esc("Plan "+MON[m]+" habits"+(S.plans[mk]?" ·":""));
+  $("planm").innerHTML=ic("cal")+esc("Plan "+MON[m]+" habits");
   { const n=new Date();$("mnow").hidden=(n.getFullYear()===y&&n.getMonth()===m);$("mrecap").hidden=!(y<n.getFullYear()||(y===n.getFullYear()&&m<n.getMonth()))||!monthStats(`${y}-${pad(m+1)}`); }
   drawSleep();renderQuests();alignSleep();
   // on a phone the table is its own scroll pane: start it at today, once per visit, so you don't begin at the 1st
@@ -1276,6 +1276,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.5",items:[
+  "The monthly quote on the Month page has a softer, cleaner look.",
+ ]},
  {v:"2026-12-16.4",items:[
   "Insights: patterns between your habits, sleep and steps, on Home and the Year page. Only patterns that are unlikely to be chance are shown.",
   "Weekly review: every Sunday, see how your week went and plan the next one. It's also under More.",

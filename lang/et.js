@@ -763,5 +763,6 @@ addL("et",[
 "Uus nädal, puhas leht. Alusta väikselt ja ehita.",
 "Ülevaated: mustrid sinu harjumuste, une ja sammude vahel, avalehel ja aasta lehel. Näidatakse ainult mustreid, mis tõenäoliselt pole juhus.",
 "Nädala ülevaade: igal pühapäeval näed, kuidas nädal läks, ja saad järgmise planeerida. Leiad selle ka menüüst Veel.",
-"Mitte kunagi kaks korda: üks vahele jäänud päev hoiab seeria alles, kaks järjest lõpetavad selle."
+"Mitte kunagi kaks korda: üks vahele jäänud päev hoiab seeria alles, kaks järjest lõpetavad selle.",
+"Kuu tsitaat kuu lehel näeb nüüd pehmem ja puhtam välja."
 ]);

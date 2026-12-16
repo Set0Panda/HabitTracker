@@ -763,5 +763,6 @@ addL("mt",[
 "Ġimgħa ġdida, paġna nadifa. Ibda żgħir u ibni.",
 "Osservazzjonijiet: xejriet bejn id-drawwiet, l-irqad u l-passi tiegħek, fid-Dar u fil-paġna tas-Sena. Jintwerew biss xejriet li x'aktarx mhumiex kumbinazzjoni.",
 "Reviżjoni tal-ġimgħa: kull nhar ta' Ħadd, ara kif marret il-ġimgħa u ippjana l-oħra. Tinsabu wkoll f'Aktar.",
-"Qatt darbtejn: tlifa ta' jum wieħed iżżomm is-sensiela, tnejn wara xulxin itemmuha."
+"Qatt darbtejn: tlifa ta' jum wieħed iżżomm is-sensiela, tnejn wara xulxin itemmuha.",
+"Il-kwotazzjoni tax-xahar fil-paġna tax-Xahar għandha dehra aktar ratba u nadifa."
 ]);

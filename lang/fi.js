@@ -763,5 +763,6 @@ addL("fi",[
 "Uusi viikko, puhdas sivu. Aloita pienestä ja rakenna.",
 "Havainnot: yhteyksiä tottumustesi, unesi ja askeltesi välillä, Kotisivulla ja Vuosi-sivulla. Vain kuviot, jotka tuskin ovat sattumaa, näytetään.",
 "Viikkokatsaus: näe joka sunnuntai, miten viikkosi meni, ja suunnittele seuraava. Löytyy myös kohdasta Lisää.",
-"Älä koskaan kahdesti: yhden päivän väliin jättäminen pitää putken, kaksi peräkkäin katkaisee sen."
+"Älä koskaan kahdesti: yhden päivän väliin jättäminen pitää putken, kaksi peräkkäin katkaisee sen.",
+"Kuukauden lainaus Kuukausi-sivulla näyttää nyt pehmeämmältä ja selkeämmältä."
 ]);

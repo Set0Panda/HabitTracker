@@ -763,5 +763,6 @@ addL("hu",[
 "Új hét, tiszta lap. Kezdd kicsiben, és építkezz.",
 "Megfigyelések: összefüggések a szokásaid, az alvásod és a lépéseid között, a Kezdőlapon és az Év oldalon. Csak olyan minták jelennek meg, amelyek aligha véletlenek.",
 "Heti összegzés: minden vasárnap megnézheted, hogyan alakult a heted, és megtervezheted a következőt. A Több menüben is megtalálod.",
-"Soha kétszer: egy kihagyott nap megtartja a sorozatot, két egymást követő véget vet neki."
+"Soha kétszer: egy kihagyott nap megtartja a sorozatot, két egymást követő véget vet neki.",
+"A hónap idézete a Hónap oldalon lágyabb, letisztultabb megjelenést kapott."
 ]);

@@ -763,5 +763,6 @@ addL("nl",[
 "Nieuwe week, schone lei. Begin klein en bouw op.",
 "Inzichten: verbanden tussen je gewoontes, slaap en stappen, op Start en de Jaar-pagina. Alleen patronen die waarschijnlijk geen toeval zijn, worden getoond.",
 "Weekoverzicht: zie elke zondag hoe je week ging en plan de volgende. Ook te vinden onder Meer.",
-"Nooit twee keer: één dag missen houdt je reeks in stand, twee op rij beëindigen hem."
+"Nooit twee keer: één dag missen houdt je reeks in stand, twee op rij beëindigen hem.",
+"Het maandcitaat op de Maand-pagina ziet er zachter en strakker uit."
 ]);

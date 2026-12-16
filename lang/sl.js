@@ -763,5 +763,6 @@ addL("sl",[
 "Nov teden, čista stran. Začnite po malem in gradite.",
 "Vpogledi: povezave med vašimi navadami, spanjem in koraki, na Domov in strani Leto. Prikazani so le vzorci, ki skoraj gotovo niso naključje.",
 "Tedenski pregled: vsako nedeljo poglejte, kako je šel teden, in načrtujte naslednjega. Najdete ga tudi pod Več.",
-"Nikoli dvakrat: en izpuščen dan ohrani niz, dva zapored ga končata."
+"Nikoli dvakrat: en izpuščen dan ohrani niz, dva zapored ga končata.",
+"Citat meseca na strani Mesec ima mehkejši in čistejši videz."
 ]);

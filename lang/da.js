@@ -763,5 +763,6 @@ addL("da",[
 "Ny uge, nyt blad. Start småt og byg op.",
 "Indsigter: mønstre mellem dine vaner, søvn og skridt, på Hjem og siden År. Kun mønstre, der næppe er tilfældige, vises.",
 "Ugeoversigt: se hver søndag, hvordan ugen gik, og planlæg den næste. Findes også under Mere.",
-"Aldrig to gange: at misse én dag holder din stime, to i træk afslutter den."
+"Aldrig to gange: at misse én dag holder din stime, to i træk afslutter den.",
+"Månedens citat på siden Måned har fået et blødere og renere udseende."
 ]);
