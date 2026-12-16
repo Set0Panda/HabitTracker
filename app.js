@@ -884,7 +884,7 @@ function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(r
 // the line over a chart: a 7-day average when there are enough readings; with fewer (and always on 7D) weight gets a straight trend line through them instead
 function lineMode(kind,s){const tK=dkDate(new Date()),ap=kind==="steps"?s.pts.filter(p=>p.k!==tK):s.pts;if(ap.length>=5&&s.days>8)return "avg";return kind==="weight"&&ap.length>=2?"trend":""}
 function fitLine(a){const n=a.length,mx=a.reduce((t,p)=>t+p.i,0)/n,my=a.reduce((t,p)=>t+p.v,0)/n;let sxy=0,sxx=0;for(const p of a){sxy+=(p.i-mx)*(p.v-my);sxx+=(p.i-mx)*(p.i-mx)}const b=sxx?sxy/sxx:0;return x=>my+b*(x-mx)}
-const keyLine=(kind,s)=>{const m=lineMode(kind,s);return m==="avg"?`<i class="k-av"></i>7-day average`:m==="trend"?`<i class="k-av"></i>trend`:""};
+const keyLine=(kind,s)=>{const m=lineMode(kind,s);return m==="avg"?`<span class="kk"><i class="k-av"></i>7-day average</span>`:m==="trend"?`<span class="kk"><i class="k-av"></i>trend</span>`:""};
 function chartSVG(kind,s){
   // drawn at its real on-screen width, so text and lines stay the same size on a phone and on a big monitor
   const W=Math.round(trendW||340),H=W>520?200:170,L=kind==="steps"?38:34,R=10,T=10,B=24,pw=W-L-R,ph=H-T-B,O=opts(),goal=kind==="steps"?stepGoal():O.goal;
@@ -937,7 +937,7 @@ function trendsHTML(){
       const v=w.pts.map(p=>p.v),first=v[0],last=v[v.length-1],ch=last-first;
       wh=`<div class="read" id="rd-w">Tap a point to see its value</div><div class="tchart">${chartSVG("weight",w)}</div>
        <div class="tstats"><div><b>${last.toFixed(1)}</b><span>latest ${O.unit}</span></div><div><b>${ch>0?"+":""}${ch.toFixed(1)}</b><span>change</span></div><div><b>${Math.min(...v).toFixed(1)}</b><span>lowest</span></div><div><b>${Math.max(...v).toFixed(1)}</b><span>highest</span></div></div>
-       <div class="key"><i class="k-ln"></i>daily ${keyLine("weight",w)}</div>`;
+       <div class="key"><span class="kk"><i class="k-ln"></i>daily</span> ${keyLine("weight",w)}</div>`;
     }
     wh=`<div class="tsec"><h3 class="th">⚖️ Weight</h3>${wh}</div>`;
   }
@@ -947,7 +947,7 @@ function trendsHTML(){
       const v=s.pts.map(p=>p.v),good=v.filter(x=>x>=O.goal).length;
       sh=`<div class="read" id="rd-s">Tap a bar to see its value</div><div class="tchart">${chartSVG("sleep",s)}</div>
        <div class="tstats"><div><b>${avg(v).toFixed(1)}h</b><span>average</span></div><div><b>${Math.round(good/v.length*100)}%</b><span>nights ≥ ${O.goal}h</span></div><div><b>${Math.max(...v)}h</b><span>longest</span></div><div><b>${Math.min(...v)}h</b><span>shortest</span></div></div>
-       <div class="key"><i class="k-bg"></i>${O.goal}h+ <i class="k-bn"></i>${O.goal-1}–${O.goal}h <i class="k-br"></i>under ${O.goal-1}h ${keyLine("sleep",s)}</div>`;
+       <div class="key"><span class="kk"><i class="k-bg"></i>${O.goal}h+</span> <span class="kk"><i class="k-bn"></i>${O.goal-1}–${O.goal}h</span> <span class="kk"><i class="k-br"></i>under ${O.goal-1}h</span> ${keyLine("sleep",s)}</div>`;
     }
     sh=`<div class="tsec"><h3 class="th">😴 Sleep</h3>${sh}</div>`;
   }
@@ -957,7 +957,7 @@ function trendsHTML(){
     th=`<div class="tsec"><h3 class="th">👟 Steps</h3>
       <div class="read" id="rd-t">Tap a bar to see its value</div><div class="tchart">${chartSVG("steps",st)}</div>
       <div class="tstats"><div><b>${Math.round(avg(v)).toLocaleString(LOC)}</b><span>daily average</span></div><div><b>${Math.round(hit/v.length*100)}%</b><span>days ≥ ${g.toLocaleString(LOC)}</span></div><div><b>${Math.max(...v).toLocaleString(LOC)}</b><span>best day</span></div><div><b>${Math.round(v.reduce((a,b)=>a+b,0)).toLocaleString(LOC)}</b><span>total</span></div></div>
-      <div class="key"><i class="k-bg"></i>${g.toLocaleString(LOC)}+ <i class="k-bn"></i>70%+ <i class="k-br"></i>under 70% <i class="k-bt"></i>today so far ${keyLine("steps",st)}</div></div>`;
+      <div class="key"><span class="kk"><i class="k-bg"></i>${g.toLocaleString(LOC)}+</span> <span class="kk"><i class="k-bn"></i>70%+</span> <span class="kk"><i class="k-br"></i>under 70%</span> <span class="kk"><i class="k-bt"></i>today so far</span> ${keyLine("steps",st)}</div></div>`;
   }
   return `<div class="card"><h2>Trends</h2>${chips}<div class="tgrid">${wh}${sh}${th}</div></div>`;
 }
