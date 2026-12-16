@@ -124,6 +124,26 @@ jobs:
       - name: Sync web assets and plugins
         run: npx cap sync android 2>&1 | tee -a ../build-log.txt
 
+      - name: Fetch libraries from Google's mirror of Maven Central first (Maven Central sometimes rate-limits GitHub's machines)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'GRADLE'
+          // every Maven Central repository is pointed at Google's mirror of it (same files)
+          def toMirror = { RepositoryHandler rh ->
+            rh.withType(MavenArtifactRepository).configureEach { r ->
+              if (r.url.toString().contains("repo.maven.apache.org")) r.url = "https://maven-central.storage-download.googleapis.com/maven2/"
+            }
+          }
+          settingsEvaluated { s ->
+            toMirror(s.pluginManagement.repositories)
+            toMirror(s.dependencyResolutionManagement.repositories)
+          }
+          allprojects {
+            toMirror(buildscript.repositories)
+            toMirror(repositories)
+          }
+          GRADLE
+
       - name: Build the APK
         working-directory: android-app/android
         run: ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee -a ../../build-log.txt
