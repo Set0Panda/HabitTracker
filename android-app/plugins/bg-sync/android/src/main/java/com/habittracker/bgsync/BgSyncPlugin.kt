@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
  *   status() -> {enabled, lastRun, lastOk, lastResult, bgAvailable, bgGranted, readGranted}
  *   requestAccess() -> status, after asking Health Connect for steps, sleep, weight and background access
  *   runNow() -> runs the background job once, soon (watch status() for the result)
+ *   widgetSet({data, synced}) / widgetTake() -> {days}: the home-screen widget (see HabitWidget.kt)
  */
 @CapacitorPlugin(name = "BgSync")
 class BgSyncPlugin : Plugin() {
@@ -110,6 +111,33 @@ class BgSyncPlugin : Plugin() {
         if (BgSync.prefs(context).getString("key", null) == null) { call.reject("Background sync is off"); return }
         BgSync.runNow(context)
         call.resolve(base())
+    }
+
+    // ---- home-screen widget ----
+
+    /** Save what the widget shows: {title, open, none, allDone, more, days:{date:{list:[{id,t,num,done,v}]}}}.
+     *  synced: the app has caught up with everything (taken the queue, pulled from the server), so ticks the widget kept
+     *  showing on its own can go: the snapshot has them now, or they were unticked in the app on purpose. */
+    @PluginMethod
+    fun widgetSet(call: PluginCall) {
+        val data = call.getObject("data") ?: run { call.reject("no data"); return }
+        val e = BgSync.prefs(context).edit().putString("widget", data.toString())
+        if (call.getBoolean("synced") == true && Widget.queue(context).length() == 0) e.remove("wdone")
+        e.apply()
+        Widget.refresh(context)
+        call.resolve()
+    }
+
+    /** Hand over ticks made on the widget that haven't reached the server yet: {days:{date:{h:{id:1}}}}, and forget them. */
+    @PluginMethod
+    fun widgetTake(call: PluginCall) {
+        val q = Widget.prune(Widget.queue(context))
+        val days = JSObject()
+        val it = q.keys()
+        while (it.hasNext()) { val d = it.next(); val o = q.optJSONObject(d) ?: continue; if (o.length() > 0) { val h = JSObject(); h.put("h", o); days.put(d, h) } }
+        BgSync.prefs(context).edit().remove("wq").apply()
+        val r = JSObject(); r.put("days", days)
+        call.resolve(r)
     }
 
     override fun handleOnDestroy() {

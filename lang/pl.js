@@ -764,5 +764,8 @@ addL("pl",[
 "Spostrzeżenia: zależności między nawykami, snem i krokami, na Start i stronie Rok. Pokazywane są tylko wzorce, które raczej nie są przypadkiem.",
 "Podsumowanie tygodnia: w każdą niedzielę zobacz, jak minął tydzień, i zaplanuj kolejny. Jest też w menu Więcej.",
 "Nigdy dwa razy: opuszczenie jednego dnia utrzymuje serię, dwóch z rzędu ją kończy.",
-"Cytat miesiąca na stronie Miesiąc wygląda teraz łagodniej i czyściej."
+"Cytat miesiąca na stronie Miesiąc wygląda teraz łagodniej i czyściej.",
+"Otwórz Habit Tracker, aby wczytać dzisiejsze nawyki",
+"+{0} więcej",
+"Aplikacja na Androida: widżet na ekranie głównym pokazuje dzisiejsze nawyki. Dotknij nawyku, aby go odhaczyć bez otwierania aplikacji. Zainstaluj nową aplikację na Androida, a potem dodaj widżet z listy widżetów ekranu głównego."
 ]);

@@ -764,5 +764,8 @@ addL("da",[
 "Indsigter: mønstre mellem dine vaner, søvn og skridt, på Hjem og siden År. Kun mønstre, der næppe er tilfældige, vises.",
 "Ugeoversigt: se hver søndag, hvordan ugen gik, og planlæg den næste. Findes også under Mere.",
 "Aldrig to gange: at misse én dag holder din stime, to i træk afslutter den.",
-"Månedens citat på siden Måned har fået et blødere og renere udseende."
+"Månedens citat på siden Måned har fået et blødere og renere udseende.",
+"Åbn Habit Tracker for at hente dagens vaner",
+"+{0} mere",
+"Android-app: en widget på startskærmen viser dagens vaner. Tryk på en for at krydse den af uden at åbne appen. Installer den nye Android-app, og tilføj den fra startskærmens liste over widgets."
 ]);

@@ -764,5 +764,8 @@ addL("et",[
 "Ülevaated: mustrid sinu harjumuste, une ja sammude vahel, avalehel ja aasta lehel. Näidatakse ainult mustreid, mis tõenäoliselt pole juhus.",
 "Nädala ülevaade: igal pühapäeval näed, kuidas nädal läks, ja saad järgmise planeerida. Leiad selle ka menüüst Veel.",
 "Mitte kunagi kaks korda: üks vahele jäänud päev hoiab seeria alles, kaks järjest lõpetavad selle.",
-"Kuu tsitaat kuu lehel näeb nüüd pehmem ja puhtam välja."
+"Kuu tsitaat kuu lehel näeb nüüd pehmem ja puhtam välja.",
+"Ava Habit Tracker, et laadida tänased harjumused",
+"+{0} veel",
+"Androidi rakendus: avakuva vidin näitab tänaseid harjumusi. Puuduta ühte, et see linnukesega märkida ilma rakendust avamata. Paigalda uus Androidi rakendus ja lisa vidin avakuva vidinate loendist."
 ]);

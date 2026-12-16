@@ -764,5 +764,8 @@ addL("nl",[
 "Inzichten: verbanden tussen je gewoontes, slaap en stappen, op Start en de Jaar-pagina. Alleen patronen die waarschijnlijk geen toeval zijn, worden getoond.",
 "Weekoverzicht: zie elke zondag hoe je week ging en plan de volgende. Ook te vinden onder Meer.",
 "Nooit twee keer: één dag missen houdt je reeks in stand, twee op rij beëindigen hem.",
-"Het maandcitaat op de Maand-pagina ziet er zachter en strakker uit."
+"Het maandcitaat op de Maand-pagina ziet er zachter en strakker uit.",
+"Open Habit Tracker om de gewoontes van vandaag te laden",
+"+{0} meer",
+"Android-app: een widget op je startscherm toont de gewoontes van vandaag. Tik er een aan om hem af te vinken zonder de app te openen. Installeer de nieuwe Android-app en voeg hem toe via de widgetlijst van je startscherm."
 ]);

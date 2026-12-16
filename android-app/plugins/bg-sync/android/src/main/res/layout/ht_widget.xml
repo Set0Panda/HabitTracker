@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ht_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@drawable/ht_bg">
+
+    <LinearLayout
+        android:id="@+id/ht_head"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="6dp">
+        <TextView
+            android:id="@+id/ht_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Today"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/ht_ink"
+            android:singleLine="true" />
+        <TextView
+            android:id="@+id/ht_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/ht_accent" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/ht_r0" style="@style/HtRow" />
+    <TextView android:id="@+id/ht_r1" style="@style/HtRow" />
+    <TextView android:id="@+id/ht_r2" style="@style/HtRow" />
+    <TextView android:id="@+id/ht_r3" style="@style/HtRow" />
+    <TextView android:id="@+id/ht_r4" style="@style/HtRow" />
+    <TextView android:id="@+id/ht_r5" style="@style/HtRow" />
+
+    <TextView
+        android:id="@+id/ht_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:gravity="center"
+        android:textSize="13sp"
+        android:textColor="@color/ht_muted"
+        android:text="Open Habit Tracker to load today's habits" />
+</LinearLayout>

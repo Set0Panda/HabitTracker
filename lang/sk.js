@@ -764,5 +764,8 @@ addL("sk",[
 "Postrehy: súvislosti medzi návykmi, spánkom a krokmi, na Domov a na stránke Rok. Zobrazia sa len vzorce, ktoré asi nie sú náhoda.",
 "Týždenný prehľad: každú nedeľu uvidíte, ako sa týždeň vydaril, a naplánujete ďalší. Nájdete ho aj vo Viac.",
 "Nikdy dvakrát: jeden vynechaný deň sériu udrží, dva po sebe ju ukončia.",
-"Citát mesiaca na stránke Mesiac má jemnejší a čistejší vzhľad."
+"Citát mesiaca na stránke Mesiac má jemnejší a čistejší vzhľad.",
+"Otvorte Habit Tracker a načítajte dnešné návyky",
+"+{0} ďalšie",
+"Aplikácia pre Android: miniaplikácia na ploche ukazuje dnešné návyky. Ťuknutím návyk odškrtnete bez otvorenia aplikácie. Nainštalujte novú aplikáciu pre Android a pridajte ju zo zoznamu miniaplikácií na ploche."
 ]);

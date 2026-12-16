@@ -1,0 +1,185 @@
+package com.habittracker.bgsync
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.view.View
+import android.widget.RemoteViews
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.time.LocalDate
+
+/**
+ * Home-screen widget: today's habits, tap one to tick it without opening the app.
+ *
+ * The app writes a snapshot (prefs "widget"): labels in the person's language and, for the next few days, the habits due
+ * with whether each is done. A tap marks the habit done here at once and adds it to a queue (prefs "wq": {date:{id:1}}).
+ * The queue reaches the journal two ways, whichever comes first:
+ *  - with background sync on, a one-off job sends it through the same bg_sync route the watch data uses (sealed for an
+ *    encrypted journal), so the computer sees it without the phone app being opened;
+ *  - the app takes whatever is left in the queue the next time it opens (widgetTake).
+ * The widget only ticks: unticking, and number habits, open the app.
+ */
+object Widget {
+    const val TICK = "com.habittracker.bgsync.WIDGET_TICK"
+    private const val POST = "widget-post"
+    private val ROWS = intArrayOf(R.id.ht_r0, R.id.ht_r1, R.id.ht_r2, R.id.ht_r3, R.id.ht_r4, R.id.ht_r5)
+
+    private fun obj(s: String?): JSONObject = try { JSONObject(s ?: "{}") } catch (e: Exception) { JSONObject() }
+    fun snapshot(c: Context) = obj(BgSync.prefs(c).getString("widget", null))
+    fun queue(c: Context) = obj(BgSync.prefs(c).getString("wq", null))
+    /** Ticks made on the widget, kept so it keeps showing them until the app has caught up: {date:[ids]} */
+    fun ticked(c: Context) = obj(BgSync.prefs(c).getString("wdone", null))
+
+    private fun has(o: JSONObject, date: String, id: String): Boolean {
+        val a = o.optJSONArray(date) ?: return false
+        for (i in 0 until a.length()) if (a.optString(i) == id) return true
+        return false
+    }
+
+    /** Drop dates more than a week old, so nothing grows for ever. */
+    fun prune(o: JSONObject): JSONObject {
+        val min = LocalDate.now().minusDays(7).toString()
+        val it = o.keys(); val old = mutableListOf<String>()
+        while (it.hasNext()) { val k = it.next(); if (k < min) old.add(k) }
+        old.forEach { o.remove(it) }
+        return o
+    }
+
+    fun refresh(c: Context) {
+        val mgr = AppWidgetManager.getInstance(c)
+        val ids = mgr.getAppWidgetIds(ComponentName(c, HabitWidget::class.java))
+        if (ids.isEmpty()) return
+        val v = views(c)
+        for (id in ids) mgr.updateAppWidget(id, v)
+    }
+
+    private fun openApp(c: Context, req: Int): PendingIntent? {
+        val i = c.packageManager.getLaunchIntentForPackage(c.packageName) ?: return null
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    private fun views(c: Context): RemoteViews {
+        val rv = RemoteViews(c.packageName, R.layout.ht_widget)
+        val snap = snapshot(c)
+        val today = LocalDate.now().toString()
+        val wd = ticked(c)
+        val day = snap.optJSONObject("days")?.optJSONObject(today)
+        val list = day?.optJSONArray("list") ?: JSONArray()
+        openApp(c, 0)?.let { rv.setOnClickPendingIntent(R.id.ht_head, it); rv.setOnClickPendingIntent(R.id.ht_note, it) }
+        rv.setTextViewText(R.id.ht_title, snap.optString("title", "Today"))
+        if (day == null || list.length() == 0) {
+            ROWS.forEach { rv.setViewVisibility(it, View.GONE) }
+            rv.setTextViewText(R.id.ht_count, "")
+            rv.setViewVisibility(R.id.ht_note, View.VISIBLE)
+            rv.setTextViewText(R.id.ht_note, if (day == null) snap.optString("open", "Open Habit Tracker to load today's habits")
+                                             else snap.optString("none", "Nothing due today"))
+            return rv
+        }
+        // undone first, so what's left is always visible
+        class Item(val id: String, val text: String, val num: Boolean, val done: Boolean, val value: String)
+        val items = (0 until list.length()).mapNotNull { i ->
+            val o = list.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("id")
+            Item(id, o.optString("t"), o.optInt("num") == 1, o.optInt("done") == 1 || has(wd, today, id), o.optString("v"))
+        }
+        val done = items.count { it.done }
+        rv.setTextViewText(R.id.ht_count, "$done/${items.size}")
+        val shown = items.sortedBy { if (it.done) 1 else 0 }.take(ROWS.size)
+        ROWS.forEachIndexed { i, row ->
+            val it = shown.getOrNull(i)
+            if (it == null) { rv.setViewVisibility(row, View.GONE); return@forEachIndexed }
+            rv.setViewVisibility(row, View.VISIBLE)
+            val mark = if (it.done) "✓" else if (it.num) "◔" else "○"
+            rv.setTextViewText(row, "$mark   ${it.text}" + if (it.num && it.value.isNotEmpty()) "  ·  ${it.value}" else "")
+            rv.setInt(row, "setBackgroundResource", if (it.done) R.drawable.ht_row_done else R.drawable.ht_row)
+            rv.setTextColor(row, c.getColor(if (it.done) R.color.ht_muted else R.color.ht_ink))
+            val pi = if (it.done || it.num) openApp(c, 100 + i) else {
+                val t = Intent(c, HabitWidget::class.java).setAction(TICK).putExtra("id", it.id).putExtra("date", today)
+                PendingIntent.getBroadcast(c, 200 + i, t, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            }
+            pi?.let { p -> rv.setOnClickPendingIntent(row, p) }
+        }
+        val more = items.size - shown.size
+        if (done == items.size) {
+            rv.setViewVisibility(R.id.ht_note, View.VISIBLE); rv.setTextViewText(R.id.ht_note, snap.optString("allDone", "All done today"))
+        } else if (more > 0) {
+            rv.setViewVisibility(R.id.ht_note, View.VISIBLE); rv.setTextViewText(R.id.ht_note, snap.optString("more", "+{0} more").replace("{0}", "$more"))
+        } else rv.setViewVisibility(R.id.ht_note, View.GONE)
+        return rv
+    }
+
+    fun tick(c: Context, id: String, date: String) {
+        if (!Regex("^[A-Za-z0-9_-]{1,40}$").matches(id) || !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(date)) return
+        val p = BgSync.prefs(c)
+        val q = prune(queue(c)); val d = q.optJSONObject(date) ?: JSONObject(); d.put(id, 1); q.put(date, d)
+        val wd = prune(ticked(c)); val a = wd.optJSONArray(date) ?: JSONArray(); if (!has(wd, date, id)) a.put(id); wd.put(date, a)
+        p.edit().putString("wq", q.toString()).putString("wdone", wd.toString()).apply()
+        refresh(c)
+        if (p.getString("key", null) != null) {
+            val req = OneTimeWorkRequestBuilder<WidgetPostWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
+            WorkManager.getInstance(c).enqueueUniqueWork(POST, ExistingWorkPolicy.REPLACE, req)
+        }
+    }
+
+    /** Remove from the queue exactly what was sent (more taps may have come in meanwhile). */
+    @Synchronized fun forget(c: Context, sent: JSONObject) {
+        val q = queue(c)
+        val it = sent.keys()
+        while (it.hasNext()) {
+            val date = it.next(); val ids = sent.optJSONObject(date)?.optJSONObject("h") ?: continue
+            val d = q.optJSONObject(date) ?: continue
+            val k = ids.keys(); while (k.hasNext()) d.remove(k.next())
+            if (d.length() == 0) q.remove(date)
+        }
+        BgSync.prefs(c).edit().putString("wq", q.toString()).apply()
+    }
+}
+
+class HabitWidget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, mgr: AppWidgetManager, ids: IntArray) = Widget.refresh(c)
+
+    override fun onReceive(c: Context, intent: Intent) {
+        if (intent.action == Widget.TICK) {
+            Widget.tick(c, intent.getStringExtra("id") ?: return, intent.getStringExtra("date") ?: return)
+            return
+        }
+        super.onReceive(c, intent)
+    }
+}
+
+class WidgetPostWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val c = applicationContext
+        if (BgSync.prefs(c).getString("key", null) == null) return Result.success()   // the app picks the queue up instead
+        val q = Widget.prune(Widget.queue(c))
+        val days = JSONObject()
+        val it = q.keys()
+        while (it.hasNext()) { val date = it.next(); val d = q.optJSONObject(date) ?: continue; if (d.length() > 0) days.put(date, JSONObject().put("h", d)) }
+        if (days.length() == 0) return Result.success()
+        return try {
+            BgSync.post(c, days)
+            Widget.forget(c, days)
+            Result.success()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            Result.retry()
+        } catch (e: Exception) {
+            Result.success()   // e.g. background sync switched off on the server: the app takes the queue on next open
+        }
+    }
+}

@@ -5,7 +5,7 @@ const DEF_HABITS=[
  {id:"read",name:"Read 5+",red:0},{id:"spk",name:"Speak to stranger",red:0},
  {id:"cof",name:"Coffee",red:1},{id:"sau",name:"Sauna",red:1},{id:"med",name:"Meditation",red:1}];
 const freshState=()=>({habits:structuredClone(DEF_HABITS),plans:{},opts:null,mantras:{},days:{},_t:0});
-let _sk,_skS,_ins=null,_insK="",_insS=null;   // startK() and insights() memos, reset by cache()
+let _sk,_skS,_ins=null,_insK="",_insS=null,pulledAt=0,_wT=0,wTaking=false;   // startK() and insights() memos, reset by cache()
 let S=load();
 let view="home", cur=new Date(), sel=new Date();
 cur.setDate(1);
@@ -60,7 +60,7 @@ function cleanBackup(d){
   return{habits,days,plans,opts:isObj(d.opts)?d.opts:null,mantras:isObj(d.mantras)?d.mantras:{}};
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.habits)){s.plans=isObj(s.plans)?s.plans:{};s.days=isObj(s.days)?s.days:{};s.mantras=isObj(s.mantras)?s.mantras:{};return s}}catch(e){}return freshState()}
-function cache(){_sk=undefined;_ins=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function cache(){_sk=undefined;_ins=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}widgetSync()}
 const peek=k=>S.days[k];
 const day=k=>S.days[k]||(S.days[k]={w:"",h:{},s:"",sc:"",m:"",_t:0});
 
@@ -304,7 +304,7 @@ async function pull(){
       if(e2eOn()&&!isEnc(r.data))markDirty(r.day)}
     for(const k in S.days)if(!remote[k]||(S.days[k]._t||0)>(remote[k]._t||0))markDirty(k);
     cache();if(changed)remoteChanged();
-    await processInbox();
+    await processInbox();pulledAt=Date.now();
   }catch(e){toast("Couldn't reach the cloud")}
   status();flush();
 }
@@ -1276,6 +1276,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.6",items:[
+  "Android app: a home-screen widget shows today's habits. Tap one to tick it off without opening the app. Install the new Android app, then add it from your home screen's widget list.",
+ ]},
  {v:"2026-12-16.5",items:[
   "The monthly quote on the Month page has a softer, cleaner look.",
  ]},
@@ -2609,6 +2612,39 @@ function bgs(){
   if(typeof C.registerPlugin==="function")return _bg=guardPlugin("BgSync",C.registerPlugin("BgSync"));
   throw new Error("native bridge has no way to call plugins");
 }
+// ---- home-screen widget (Android app) ----
+// The widget can't run this page, so the app hands it a snapshot: the habits due today and the next week, and labels in
+// the person's language. Ticks made on the widget come back through widgetTake() (or, with background sync on, the
+// encrypted inbox), and are applied like watch data: they can only add ticks, never remove them.
+
+function widgetData(){
+  const days={},d=new Date();
+  for(let i=0;i<8;i++){
+    const k=dkDate(d),e=peek(k);
+    days[k]={list:habitsForDay(k).filter(x=>dueOn(x,k)).map(x=>{const num=x.n>1;
+      return{id:x.id,t:(x.e?x.e+" ":"")+x.name,num:num?1:0,done:hitOf(e,x)?1:0,
+             v:num?`${valOf(e,x).toLocaleString(LOC)} / ${tgtOf(x).toLocaleString(LOC)}${x.u?" "+x.u:""}`:""}})};
+    d.setDate(d.getDate()+1)}
+  return{title:tr("Today"),open:tr("Open Habit Tracker to load today's habits"),none:tr("Nothing due today"),
+         allDone:tr("Perfect day!"),more:tr("+{0} more"),days};
+}
+function widgetSync(){
+  clearTimeout(_wT);
+  _wT=setTimeout(()=>{try{
+    if(!isNativeApp()||wTaking)return;const B=bgs();if(!B||typeof B.widgetSet!=="function")return;
+    // "synced": everything the widget ticked has reached this app, so its own record of them can go
+    B.widgetSet({data:widgetData(),synced:!user||pulledAt>0}).catch(()=>{});
+  }catch(e){}},800);
+}
+async function widgetTake(){
+  try{
+    if(!isNativeApp()||wTaking)return;const B=bgs();if(!B||typeof B.widgetTake!=="function")return;
+    wTaking=true;
+    const r=await B.widgetTake();
+    const days=r&&isObj(r.days)?r.days:{};
+    if(Object.keys(days).length&&applyBgDays(days,dkDate(new Date()))){cache();remoteChanged()}
+  }catch(e){}finally{wTaking=false;widgetSync()}
+}
 const BG_KEY=KEY+".bg";   // "1" while background sync is on for this phone
 const bgOn=()=>localStorage.getItem(BG_KEY)==="1";
 function bgSettings(){
@@ -2657,6 +2693,8 @@ function autoWatch(){
   watchSync(false).then(r=>{if(r&&r.ok&&(r.steps||r.sleep||r.weight||r.ticks)){toast("⌚ Synced from your watch");if(!busy()&&!modalOpen())render()}});
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoWatch()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)widgetTake()});
+setTimeout(widgetTake,1200);   // ticks made on the widget while the app was closed
 
 // ================= daily check-in reminder =================
 // In the Android app: local notifications scheduled on the phone itself (no server, works offline).

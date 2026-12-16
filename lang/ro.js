@@ -764,5 +764,8 @@ addL("ro",[
 "Observații: legături între obiceiurile, somnul și pașii tăi, pe Acasă și pe pagina An. Apar doar tipare care cu greu sunt întâmplătoare.",
 "Rezumatul săptămânii: în fiecare duminică vezi cum a fost săptămâna și o planifici pe următoarea. Îl găsești și în Mai mult.",
 "Niciodată de două ori: o zi ratată păstrează seria, două la rând o încheie.",
-"Citatul lunii de pe pagina Lună are un aspect mai blând și mai curat."
+"Citatul lunii de pe pagina Lună are un aspect mai blând și mai curat.",
+"Deschide Habit Tracker ca să încarci obiceiurile de azi",
+"+{0} în plus",
+"Aplicația Android: un widget pe ecranul de pornire arată obiceiurile de azi. Atinge unul ca să-l bifezi fără să deschizi aplicația. Instalează noua aplicație Android, apoi adaugă-l din lista de widgeturi a ecranului de pornire."
 ]);

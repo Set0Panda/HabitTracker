@@ -764,5 +764,8 @@ addL("sv",[
 "Insikter: mönster mellan dina vanor, sömn och steg, på Hem och sidan År. Bara mönster som knappast är slump visas.",
 "Veckoöversikt: se varje söndag hur veckan gick och planera nästa. Finns också under Mer.",
 "Aldrig två gånger: att missa en dag håller sviten vid liv, två i rad avslutar den.",
-"Månadens citat på sidan Månad har fått ett mjukare och renare utseende."
+"Månadens citat på sidan Månad har fått ett mjukare och renare utseende.",
+"Öppna Habit Tracker för att läsa in dagens vanor",
+"+{0} till",
+"Android-appen: en widget på hemskärmen visar dagens vanor. Tryck på en för att bocka av den utan att öppna appen. Installera den nya Android-appen och lägg sedan till den från hemskärmens widgetlista."
 ]);

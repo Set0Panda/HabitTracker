@@ -1,4 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <application>
+        <!-- Home-screen widget: today's habits, tap to tick -->
+        <receiver
+            android:name="com.habittracker.bgsync.HabitWidget"
+            android:label="Habit Tracker"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ht_widget_info" />
+        </receiver>
+    </application>
 </manifest>

@@ -764,5 +764,8 @@ addL("fi",[
 "Havainnot: yhteyksiä tottumustesi, unesi ja askeltesi välillä, Kotisivulla ja Vuosi-sivulla. Vain kuviot, jotka tuskin ovat sattumaa, näytetään.",
 "Viikkokatsaus: näe joka sunnuntai, miten viikkosi meni, ja suunnittele seuraava. Löytyy myös kohdasta Lisää.",
 "Älä koskaan kahdesti: yhden päivän väliin jättäminen pitää putken, kaksi peräkkäin katkaisee sen.",
-"Kuukauden lainaus Kuukausi-sivulla näyttää nyt pehmeämmältä ja selkeämmältä."
+"Kuukauden lainaus Kuukausi-sivulla näyttää nyt pehmeämmältä ja selkeämmältä.",
+"Avaa Habit Tracker ladataksesi tämän päivän tottumukset",
+"+{0} lisää",
+"Android-sovellus: aloitusnäytön widget näyttää tämän päivän tottumukset. Napauta yhtä merkitäksesi sen tehdyksi avaamatta sovellusta. Asenna uusi Android-sovellus ja lisää widget aloitusnäytön widget-luettelosta."
 ]);

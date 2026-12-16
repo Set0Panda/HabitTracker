@@ -764,5 +764,8 @@ addL("ga",[
 "Léargais: patrúin idir do nósanna, do chodladh agus do chéimeanna, ar an mBaile agus ar leathanach na Bliana. Ní thaispeántar ach patrúin nach dócha gur de thaisme iad.",
 "Athbhreithniú seachtaine: gach Domhnach, féach conas a d'éirigh le do sheachtain agus pleanáil an chéad cheann eile. Tá sé faoi Tuilleadh freisin.",
 "Ná caill faoi dhó choíche: coinníonn lá amháin a chailleann tú do shraith, cuireann dhá lá as a chéile deireadh léi.",
-"Tá cuma níos boige agus níos glaine ar shliocht na míosa ar leathanach na Míosa."
+"Tá cuma níos boige agus níos glaine ar shliocht na míosa ar leathanach na Míosa.",
+"Oscail Habit Tracker chun nósanna an lae inniu a lódáil",
+"+{0} eile",
+"Aip Android: taispeánann giuirléid ar an scáileán baile nósanna an lae inniu. Tapáil ceann chun tic a chur leis gan an aip a oscailt. Suiteáil an aip Android nua, ansin cuir leis é ó liosta giuirléidí do scáileáin bhaile."
 ]);

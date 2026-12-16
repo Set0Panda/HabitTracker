@@ -764,5 +764,8 @@ addL("mt",[
 "Osservazzjonijiet: xejriet bejn id-drawwiet, l-irqad u l-passi tiegħek, fid-Dar u fil-paġna tas-Sena. Jintwerew biss xejriet li x'aktarx mhumiex kumbinazzjoni.",
 "Reviżjoni tal-ġimgħa: kull nhar ta' Ħadd, ara kif marret il-ġimgħa u ippjana l-oħra. Tinsabu wkoll f'Aktar.",
 "Qatt darbtejn: tlifa ta' jum wieħed iżżomm is-sensiela, tnejn wara xulxin itemmuha.",
-"Il-kwotazzjoni tax-xahar fil-paġna tax-Xahar għandha dehra aktar ratba u nadifa."
+"Il-kwotazzjoni tax-xahar fil-paġna tax-Xahar għandha dehra aktar ratba u nadifa.",
+"Iftaħ Habit Tracker biex ittella' d-drawwiet tal-lum",
+"+{0} oħra",
+"App tal-Android: widget fuq l-iskrin ewlieni juri d-drawwiet tal-lum. Agħfas waħda biex timmarkaha mingħajr ma tiftaħ l-app. Installa l-app il-ġdida tal-Android, imbagħad żidu mil-lista tal-widgets tal-iskrin ewlieni."
 ]);

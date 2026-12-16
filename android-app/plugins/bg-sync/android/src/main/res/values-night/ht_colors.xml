@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ht_bg">#211F1B</color>
+    <color name="ht_row">#2E2B26</color>
+    <color name="ht_row_done">#26241F</color>
+    <color name="ht_ink">#F1EBDF</color>
+    <color name="ht_muted">#A59D8E</color>
+    <color name="ht_accent">#F0A050</color>
+</resources>

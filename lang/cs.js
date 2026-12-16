@@ -764,5 +764,8 @@ addL("cs",[
 "Postřehy: souvislosti mezi návyky, spánkem a kroky, na Domů a na stránce Rok. Zobrazí se jen vzorce, které nejspíš nejsou náhoda.",
 "Týdenní přehled: každou neděli uvidíte, jak se týden vydařil, a naplánujete další. Najdete ho i v Další.",
 "Nikdy dvakrát: jeden vynechaný den sérii udrží, dva po sobě ji ukončí.",
-"Citát měsíce na stránce Měsíc má jemnější a čistší vzhled."
+"Citát měsíce na stránce Měsíc má jemnější a čistší vzhled.",
+"Otevřete Habit Tracker a načtěte dnešní návyky",
+"+{0} další",
+"Aplikace pro Android: widget na ploše ukazuje dnešní návyky. Klepnutím návyk odškrtnete bez otevření aplikace. Nainstalujte novou aplikaci pro Android a přidejte ho ze seznamu widgetů na ploše."
 ]);

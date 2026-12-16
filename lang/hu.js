@@ -764,5 +764,8 @@ addL("hu",[
 "Megfigyelések: összefüggések a szokásaid, az alvásod és a lépéseid között, a Kezdőlapon és az Év oldalon. Csak olyan minták jelennek meg, amelyek aligha véletlenek.",
 "Heti összegzés: minden vasárnap megnézheted, hogyan alakult a heted, és megtervezheted a következőt. A Több menüben is megtalálod.",
 "Soha kétszer: egy kihagyott nap megtartja a sorozatot, két egymást követő véget vet neki.",
-"A hónap idézete a Hónap oldalon lágyabb, letisztultabb megjelenést kapott."
+"A hónap idézete a Hónap oldalon lágyabb, letisztultabb megjelenést kapott.",
+"Nyisd meg a Habit Trackert a mai szokások betöltéséhez",
+"+{0} további",
+"Android-alkalmazás: egy kezdőképernyő-widget mutatja a mai szokásokat. Koppints egyre, hogy az alkalmazás megnyitása nélkül kipipáld. Telepítsd az új Android-alkalmazást, majd add hozzá a kezdőképernyő widgetlistájából."
 ]);

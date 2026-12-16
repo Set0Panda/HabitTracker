@@ -764,5 +764,8 @@ addL("lt",[
 "Įžvalgos: ryšiai tarp jūsų įpročių, miego ir žingsnių, Pradžioje ir Metų puslapyje. Rodomi tik dėsningumai, kurie vargu ar atsitiktiniai.",
 "Savaitės apžvalga: kiekvieną sekmadienį pažiūrėkite, kaip sekėsi, ir suplanuokite kitą savaitę. Ji yra ir skiltyje Daugiau.",
 "Niekada dukart: praleidus vieną dieną serija tęsiasi, praleidus dvi iš eilės – baigiasi.",
-"Mėnesio citata Mėnesio puslapyje atrodo švelniau ir tvarkingiau."
+"Mėnesio citata Mėnesio puslapyje atrodo švelniau ir tvarkingiau.",
+"Atidarykite Habit Tracker, kad įkeltumėte šiandienos įpročius",
+"+{0} daugiau",
+"„Android“ programėlė: pradžios ekrano valdiklis rodo šiandienos įpročius. Bakstelėkite vieną, kad pažymėtumėte jį neatidarę programėlės. Įdiekite naują „Android“ programėlę ir pridėkite valdiklį iš pradžios ekrano valdiklių sąrašo."
 ]);
