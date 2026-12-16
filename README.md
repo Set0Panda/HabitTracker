@@ -59,3 +59,11 @@ You're storing people's weight and sleep. Keep Supabase email confirmation on, a
 `android-app/` wraps this web app in a native Android shell (Capacitor) and adds **More → Watch sync**: steps, sleep and weight are read from Health Connect, which a Samsung watch fills through Samsung Health. Values you type are never overwritten, and a habit named like "10,000 steps" ticks itself when you reach that number.
 
 GitHub builds the APK for you (`.github/workflows/android.yml`). After a successful run, download **HabitTracker.apk** from the Releases page (tag `android-latest`), open it on the phone and allow "install unknown apps". The shell loads the hosted web app, so web updates reach it without a new APK. `android-app/debug.keystore` is a throwaway key that keeps updates installable over older builds.
+
+## Shipping an update
+
+Every change people will notice goes out with a note in What's new, in every language:
+
+1. Add an entry at the top of `WHATS_NEW` in `app.js` (`v:"YYYY-MM-DD"`, newest first). It pops up once after the update and stays under More → What's new.
+2. Put the same lines in a tab-separated file, one line per language code (`en` first), and run `perl tools/add-strings.pl that-file.tsv`. The script refuses to run if a language is missing.
+3. Bump the cache version in `sw.js` so phones fetch the new files.
