@@ -5,7 +5,7 @@ const DEF_HABITS=[
  {id:"read",name:"Read 5+",red:0},{id:"spk",name:"Speak to stranger",red:0},
  {id:"cof",name:"Coffee",red:1},{id:"sau",name:"Sauna",red:1},{id:"med",name:"Meditation",red:1}];
 const freshState=()=>({habits:structuredClone(DEF_HABITS),plans:{},opts:null,mantras:{},days:{},_t:0});
-let _sk,_skS;   // startK() memo, reset by cache()
+let _sk,_skS,_ins=null,_insK="",_insS=null;   // startK() and insights() memos, reset by cache()
 let S=load();
 let view="home", cur=new Date(), sel=new Date();
 cur.setDate(1);
@@ -60,7 +60,7 @@ function cleanBackup(d){
   return{habits,days,plans,opts:isObj(d.opts)?d.opts:null,mantras:isObj(d.mantras)?d.mantras:{}};
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.habits)){s.plans=isObj(s.plans)?s.plans:{};s.days=isObj(s.days)?s.days:{};s.mantras=isObj(s.mantras)?s.mantras:{};return s}}catch(e){}return freshState()}
-function cache(){_sk=undefined;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function cache(){_sk=undefined;_ins=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const peek=k=>S.days[k];
 const day=k=>S.days[k]||(S.days[k]={w:"",h:{},s:"",sc:"",m:"",_t:0});
 
@@ -489,25 +489,41 @@ $("xpwrap").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$(
 // days a habit isn't due (Mon/Wed/Fri habits on a Tuesday) are skipped the same way.
 // Weekly-target habits count weeks: this week joins the streak once it's met, and an unfinished week never breaks it.
 function habitById(id){return habitsForDay(dkDate(new Date())).find(x=>x.id===id)||allHabits().find(x=>x.id===id)||{id}}
-function streak(id){
+// Streaks follow "never miss twice": one missed day (or week, for weekly habits) keeps the streak but adds
+// nothing to it; a second miss in a row ends it. Rest days, paused days and days a habit isn't due are skipped.
+// streakInfo(x) -> {n: days (or weeks) done in the streak, risk: the last due day was missed, so today ends it if missed too}
+function streakInfo(id){
   const x=typeof id==="object"?id:habitById(id);
   if(isWk(x)){
-    const m=monOf(dkDate(new Date()));let n=weekHits(x,dkDate(m))>=x.f.w?1:0;
-    for(let i=0;i<520;i++){m.setDate(m.getDate()-7);if(weekHits(x,dkDate(m))>=x.f.w)n++;else if(weekPaused(x,dkDate(m))){}else break}   // a paused week is skipped
-    return n;
+    const m=monOf(dkDate(new Date()));let n=weekHits(x,dkDate(m))>=x.f.w?1:0,miss=false,risk=false,first=true;
+    for(let i=0;i<520;i++){
+      m.setDate(m.getDate()-7);const mk=dkDate(m);
+      if(mk<dkDate(monOf(startK()||mk)))break;
+      if(weekHits(x,mk)>=x.f.w){n++;miss=false}
+      else if(weekPaused(x,mk)){}
+      else{if(miss)break;miss=true;if(first)risk=true}
+      first=false;
+    }
+    if(miss&&n===0)risk=false;
+    return{n,risk:risk&&n>0&&!(weekHits(x,dkDate(new Date()))>=x.f.w)};
   }
-  const d=new Date();
-  if(!hitOf(peek(dkDate(d)),x))d.setDate(d.getDate()-1);
-  let n=0;
+  const d=new Date(),todayK=dkDate(d),doneToday=hitOf(peek(todayK),x);
+  if(!doneToday)d.setDate(d.getDate()-1);
+  let n=0,miss=false,risk=false,seenDue=false;
   for(let i=0;i<4000;i++){
     const k=dkDate(d),e=peek(k);
     if(k<startK())break;
-    if(hitOf(e,x))n++;else if((e&&e.rest)||!dueOn(x,k)){}else break;
+    if(hitOf(e,x)){n++;miss=false;seenDue=true}
+    else if((e&&e.rest)||!dueOn(x,k)){}
+    else{if(miss)break;miss=true;if(!seenDue&&!doneToday)risk=true;seenDue=true}
     d.setDate(d.getDate()-1);
   }
-  return n;
+  return{n,risk:risk&&n>0};
 }
-const streakTxt=x=>{const n=streak(x),u=isWk(x)?"week":"day";return n?`🔥 ${n} ${u}${n>1?"s":""}`:"No streak yet"};
+const streak=id=>streakInfo(id).n;
+const streakTxt=x=>{const s=streakInfo(x),u=isWk(x)?"week":"day";return s.n?`🔥 ${s.n} ${u}${s.n>1?"s":""}`+(s.risk?" · "+tr(isWk(x)?"⚠ don't miss this week":"⚠ don't miss today"):""):"No streak yet"};
+// the same rule over a list of days in order: longest streak. on(k): 1 done, 0 missed, null skipped (rest, not due)
+function graceBest(keys,on){let run=0,best=0,miss=false;for(const k of keys){const v=on(k);if(v===1){run++;miss=false;best=Math.max(best,run)}else if(v===0){if(miss)run=0;miss=true}}return best}
 function toast(t,label,fn,ms){
   const e=$("toast");e.textContent=t;e.classList.toggle("act",!!fn);
   if(fn){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{e.classList.remove("show");fn()};e.appendChild(b)}
@@ -708,6 +724,9 @@ function renderHome(){
   // in the first week of a month: last month's recap, until it's been opened or dismissed
   const pmk=mkShift(mkOf(todayK),-1);
   if(now.getDate()<=7&&localStorage.getItem(KEY+".recap")!==pmk&&startK()&&startK()<=pmk+"-31"&&monthStats(pmk))h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:24px;color:var(--accent-t)">${ic("flag")}</span><div style="flex:1"><b>Your ${esc(mkLabel(pmk))} recap is ready</b><br><small style="color:var(--muted)">How last month went, in one card</small></div><button class="btn pri" id="hrecap">See it</button><button class="btn" id="hrecapx" aria-label="Dismiss recap">✕</button></div>`;
+  // weekly review: Sundays (this week) and Mondays (the week just gone), until it's been opened or dismissed
+  const rw=reviewWeek(),wd=now.getDay();
+  if((wd===0||wd===1)&&localStorage.getItem(KEY+".wrev")!==rw&&startK()&&startK()<=weekKeys(rw)[6]&&rangeStats(weekKeys(rw),3))h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:24px;color:var(--accent-t)">${ic("spark")}</span><div style="flex:1"><b>Your week in review</b><br><small style="color:var(--muted)">${esc(weekLabel(rw))}</small></div><button class="btn pri" id="hweek">See it</button><button class="btn" id="hweekx" aria-label="Dismiss weekly review">✕</button></div>`;
   const rc=remCfg();
   if(total&&rc.on&&pastRemTime(rc)&&!loggedToday())h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:22px;color:var(--accent-t)">${ic("bell")}</span><div><b>Daily check-in</b><br><small style="color:var(--muted)">You haven't logged today yet. Tick what you've done below.</small></div></div>`;
   const yd=new Date(now);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
@@ -724,7 +743,8 @@ function renderHome(){
   }else h+=`<div class="card" style="text-align:center"><b>${rest&&!done?"Rest day. Nothing to do":!total?"Nothing due today":"All "+total+" habits done. Nice work."}</b></div>`;
   // best streaks right now
   const ss=hs.map(x=>[x,streak(x)]).filter(([x,n])=>n>=(isWk(x)?1:2)).sort((a,b)=>(b[1]*(isWk(b[0])?7:1))-(a[1]*(isWk(a[0])?7:1))).slice(0,3);
-  if(ss.length)h+=`<div class="card"><div class="chead"><h2>Streaks</h2></div><div class="chips">${ss.map(([x])=>`<span class="chip">${streakTxt(x)} · ${esc(x.name)}</span>`).join("")}</div></div>`;
+  if(ss.length)h+=`<div class="card"><div class="chead"><h2>Streaks</h2></div><div class="chips">${ss.map(([x])=>`<span class="chip">${streakTxt(x)} · ${esc(x.name)}</span>`).join("")}</div><p class="note" style="margin:8px 0 0">${esc(tr("Never miss twice: one missed day keeps a streak going, two in a row ends it."))}</p></div>`;
+  h+=insightsCard(2,"home");
   // snapshot of the latest weight, sleep and steps
   const tiles=[],lw=O.f.w?latestVal("w"):null,ls=O.f.s?latestVal("s"):null,lst=latestVal("st");
   if(lw){const d=weightDelta(lw[0],lw[1]);tiles.push(`<div><b>${lw[1]} ${O.unit}</b><span>weight · ${d==null?agoText(lw[0]):(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(1)+" in a week"}</span></div>`)}
@@ -740,6 +760,8 @@ function renderHome(){
   if($("hlog"))$("hlog").onclick=()=>{sel=new Date();setView("today")};
   if($("hmonth"))$("hmonth").onclick=()=>{cur=new Date();cur.setDate(1);setView("month")};
   if($("hfill"))$("hfill").onclick=()=>{sel=yd;setView("today")};
+  if($("hweek")){$("hweek").onclick=()=>weekReviewModal(rw);$("hweekx").onclick=()=>{try{localStorage.setItem(KEY+".wrev",rw)}catch(e){}renderHome()}}
+  if($("hins"))$("hins").onclick=()=>{setView("year");setTimeout(()=>{const c=document.querySelector("#vYear .ins");if(c)c.closest(".card").scrollIntoView({behavior:"smooth",block:"start"})},60)};
   if($("hrecap")){$("hrecap").onclick=()=>recapModal(pmk);$("hrecapx").onclick=()=>{try{localStorage.setItem(KEY+".recap",pmk)}catch(e){}renderHome()}}
   $("vHome").querySelectorAll(".hb").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id,x=hs.find(q=>q.id===id)||{id},nm=x.name||"Habit",r=b.getBoundingClientRect();
@@ -771,17 +793,17 @@ function renderYear(){
     const rs=isRest(k)&&!isOn(k);
     cells+=`<button class="cell l${level(k)} ${rs?"rest":""} ${k>todayK?"fut":""} ${k===todayK?"tdy":""}" data-k="${k}" aria-label="${esc(d.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}${isOn(k)?", done":rs?", rest day":""}"></button>`;
   }
-  let ticks=0,active=0,best=0,run=0,perfect=0,elapsed=0;
+  let ticks=0,active=0,best=0,run=0,perfect=0,elapsed=0,miss=false;   // streaks: never miss twice (see streakInfo)
   for(const d=new Date(jan1);d<=dec31;d.setDate(d.getDate()+1)){
     const k=dkDate(d);if(k>todayK)break;if(k>=startK())elapsed++;
     const e=peek(k),hs=habitsForDay(k);
     if(e)ticks+=yx?(hitOf(e,yx)?1:0):hs.filter(h=>hitOf(e,h)).length;
-    if(isOn(k)){active++;run++;best=Math.max(best,run)}else if(!isRest(k)&&!(yx&&!dueOn(yx,k)))run=0;
+    if(isOn(k)){active++;run++;miss=false;best=Math.max(best,run)}else if(k>=startK()&&!isRest(k)&&!(yx&&!dueOn(yx,k))){if(miss)run=0;miss=true}
     if(!yx&&isPerfect(k))perfect++;
   }
   let cur2=0;{const d=new Date();if(!isOn(dkDate(d)))d.setDate(d.getDate()-1);
-    for(let i=0;i<4000;i++){const k=dkDate(d);if(isOn(k))cur2++;else if(!isRest(k)&&!(yx&&!dueOn(yx,k)))break;d.setDate(d.getDate()-1)}}
-  if(yx&&isWk(yx))cur2=streak(yx);
+    let ms=false;for(let i=0;i<4000;i++){const k=dkDate(d);if(k<startK())break;if(isOn(k)){cur2++;ms=false}else if(!isRest(k)&&!(yx&&!dueOn(yx,k))){if(ms)break;ms=true}d.setDate(d.getDate()-1)}}
+  if(yx)cur2=streak(yx);
   const daysInYear=Math.round((dec31-jan1)/864e5)+1,den=yr<now.getFullYear()?daysInYear:yr>now.getFullYear()?1:elapsed;
   const AH=allHabits();
   const nowY=new Date().getFullYear();let h=`<div class="ynav"><button class="ibtn" id="yp" aria-label="Previous year">‹</button><b>${yr}</b><button class="ibtn" id="yn" aria-label="Next year">›</button></div>${yr!==nowY?`<div style="text-align:center;margin:-4px 0 10px"><button class="planbtn" id="ynow">↩ Back to ${nowY}</button></div>`:""}
@@ -789,6 +811,7 @@ function renderYear(){
    <div class="card"><div class="heat" id="heat"><div class="mrow">${months}</div><div class="grid">${cells}</div></div>
    <div class="legend"><span class="cell rest"></span> <span>rest day</span> &nbsp; <span>Less</span> <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> <span>More</span></div></div>
    ${trendsHTML()}
+   ${yHabit==="all"?insightsCard(8,"year"):""}
    <div class="card"><h2>${yHabit==="all"?"The year so far":"Habit stats"}</h2><div class="stats">
     <div class="stat"><b>${ticks}</b><span>✕ marked</span></div>
     <div class="stat"><b>${active}</b><span>days active (${Math.round(active/den*100)}%)</span></div>
@@ -1185,7 +1208,8 @@ function moreModal(){
    ${grp("Your habits",
      row("mh","cal","Plan habits","")+
      row("mp","prefs","Preferences","")+
-     row("mr","bell","Daily reminder",rem.on?esc(rem.t):""))}
+     row("mr","bell","Daily reminder",rem.on?esc(rem.t):"")+
+     row("mwr","history","Weekly review",esc(weekLabel(reviewWeek()))))}
    ${grp("Sync",
      row("ma","cloud",user?"Account & sync":"Sign in & sync",user?esc(user.email):"")+
      row("mw","watch","Watch sync","")+
@@ -1213,6 +1237,7 @@ function moreModal(){
   $("ml").onclick=sub(()=>lookModal());
   $("mg").onclick=sub(()=>langModal());
   $("mr").onclick=sub(()=>reminderModal());
+  $("mwr").onclick=sub(()=>weekReviewModal());
   document.querySelectorAll(".seg [data-th]").forEach(b=>b.onclick=()=>{
     const n=b.dataset.th;try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();setUi("th",n);
     document.querySelectorAll(".seg [data-th]").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -1253,6 +1278,11 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.4",items:[
+  "Insights: patterns between your habits, sleep and steps, on Home and the Year page. Only patterns that are unlikely to be chance are shown.",
+  "Weekly review: every Sunday, see how your week went and plan the next one. It's also under More.",
+  "Never miss twice: missing one day keeps your streak going, missing two in a row ends it.",
+ ]},
  {v:"2026-12-16.3",items:[
   "\"A new version is ready\" now only appears when your app really is out of date, and What's new stays until you close it, even if you reload."]},
  {v:"2026-12-16.2",items:[
@@ -1488,14 +1518,144 @@ function resumeHabit(id){
   if(!S.pz[id].length)delete S.pz[id];
   pushConfig();render();
 }
+// ================= weekly review =================
+// Each Sunday (and on Monday for the week just gone): how the week went, your top streak and an insight,
+// with a shortcut to adjust next week's habits. Also under More at any time.
+const weekKeys=monK=>{const m=dateOfK(monK);return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return dkDate(d)})};
+function reviewWeek(){const t=new Date(),m=monOf(dkDate(t));if(t.getDay()!==0)m.setDate(m.getDate()-7);return dkDate(m)}   // Sunday: this week; other days: last week
+const weekLabel=monK=>{const ks=weekKeys(monK),a=dateOfK(ks[0]),b=dateOfK(ks[6]);
+  return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.toLocaleDateString(LOC,{day:"numeric",month:"long"})}`:`${a.toLocaleDateString(LOC,{day:"numeric",month:"short"})} – ${b.toLocaleDateString(LOC,{day:"numeric",month:"short"})}`};
+function weekRows(s,p){
+  const O=opts(),nm=x=>(x.e?x.e+" ":"")+x.name,rows=[];
+  const d=s.pct!=null&&p&&p.pct!=null?s.pct-p.pct:null;
+  if(s.pct!=null)rows.push(["Completion",s.pct+"%",d==null?"":tf(d>=0?"▲ {0} pts vs last week":"▼ {0} pts vs last week",Math.abs(d))]);
+  rows.push(["Perfect days",String(s.perf),s.logged+" days logged"]);
+  rows.push(["XP earned",s.xp.toLocaleString(LOC),""]);
+  if(s.best)rows.push(["Best habit",nm(s.best.x),Math.round(s.best.pct*100)+"% of due days"]);
+  if(s.worst)rows.push(["Needs work",nm(s.worst.x),Math.round(s.worst.pct*100)+"% of due days"]);
+  const top=habitsForDay(dkDate(new Date())).map(x=>[x,streakInfo(x)]).filter(([,i])=>i.n>=2).sort((a,b)=>b[1].n*(isWk(b[0])?7:1)-a[1].n*(isWk(a[0])?7:1))[0];
+  if(top)rows.push(["Top streak",nm(top[0]),streakTxt(top[0])]);
+  if(s.sleep!=null)rows.push(["Average sleep",s.sleep.toFixed(1)+"h",""]);
+  if(s.steps!=null)rows.push(["Average steps",Math.round(s.steps).toLocaleString(LOC),"a day"]);
+  if(s.wn>=2){const c=s.w1-s.w0;rows.push(["Weight",(c>0?"+":"")+c.toFixed(1)+" "+O.unit,s.w0.toFixed(1)+" → "+s.w1.toFixed(1)])}
+  return rows;
+}
+function weekLine(s){
+  if(s.pct==null)return"Every bit you logged counts.";
+  return s.pct>=90?"Outstanding week. Keep that rhythm going.":s.pct>=70?"Strong week. A couple of habits away from great.":s.pct>=50?"Solid week. Pick one habit to lift next week.":"New week, fresh page. Start small and build.";
+}
+function weekReviewModal(monK){
+  monK=monK||reviewWeek();
+  const s=rangeStats(weekKeys(monK),3);if(!s){toast("Nothing logged that week");return}
+  const pm=dateOfK(monK);pm.setDate(pm.getDate()-7);
+  const p=rangeStats(weekKeys(dkDate(pm)),3),rows=weekRows(s,p),label=weekLabel(monK),ins=insights().list[0];
+  try{localStorage.setItem(KEY+".wrev",monK)}catch(e){}
+  const nm=dateOfK(monK);nm.setDate(nm.getDate()+7);const nextMk=mkOf(dkDate(nm));
+  openModal(`<h2>Your week</h2><p class="note" style="margin:-6px 0 10px">${esc(label)}</p>
+   <div class="recap">${rows.map(([l,v,sub])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>
+   ${ins?`<div class="card" style="margin:12px 0 0;padding:12px 14px"><h2 style="margin-bottom:6px">Insight of the week</h2><div class="ins1">${ic("spark")}<span>${esc(ins.text)}</span></div></div>`:""}
+   <p class="note">${esc(tr(weekLine(s)))}</p>
+   <div class="rowm sp"><button class="btn" id="wimg">${ic("image")}Save as image</button><button class="btn" id="wplan">${ic("cal")}Plan next week</button><button class="btn pri" id="wclose">Close</button></div>
+   <div id="wout"></div>`);
+  $("wclose").onclick=closeModal;
+  $("wplan").onclick=()=>habitsModal(nextMk);
+  $("wimg").onclick=async()=>{
+    const title=tf("Week of {0}",label),im=await recapImage(title,rows,tr(weekLine(s))),f=new File([im.blob],`habit-week-${monK}.png`,{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title});return}}catch(e){if(e&&e.name==="AbortError")return}
+    $("wout").innerHTML=`<img src="${im.url}" alt="${esc(title)}" style="width:100%;border-radius:12px;margin-top:10px"><p class="note">Press and hold the picture to save it, <a href="${im.url}" download="habit-week-${monK}.png">download it</a>, or take a screenshot.</p>`;
+  };
+}
+// ================= insights =================
+// Patterns between your habits, sleep and steps over the last 90 days (up to yesterday). Each one needs enough days
+// on both sides and a difference too big to be likely chance: a two-sample test with a higher bar the more
+// comparisons of that kind are made (many habit pairs and weekdays get checked, so each needs a bigger effect).
+// Worked out on this device only, from the same data the rest of the app shows.
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const tStat=(a,b)=>{const ma=mean(a),mb=mean(b),va=a.reduce((s,v)=>s+(v-ma)**2,0)/Math.max(1,a.length-1),vb=b.reduce((s,v)=>s+(v-mb)**2,0)/Math.max(1,b.length-1),se=Math.sqrt(va/a.length+vb/b.length);return se?(ma-mb)/se:(ma===mb?0:99)};
+const zStat=(h1,n1,h2,n2)=>{const p=(h1+h2)/(n1+n2),se=Math.sqrt(p*(1-p)*(1/n1+1/n2));return se?(h1/n1-h2/n2)/se:0};
+const pc=v=>Math.round(v*100);
+function insights(){
+  const todayK=dkDate(new Date()),sig=todayK;
+  if(_ins&&_insK===sig&&_insS===S)return _ins;_insS=S;
+  const keys=[],d=new Date();
+  for(let i=1;i<=90;i++){d.setDate(d.getDate()-1);const k=dkDate(d);if(startK()&&k<startK())break;keys.push(k)}
+  keys.reverse();
+  const out=[],O=opts();
+  const pctDay=k=>{const n=countedFor(k).length,c=doneCount(k);if(!n||(isRest(k)&&!c))return null;return c/n};
+  const days=keys.filter(k=>pctDay(k)!=null);
+  const res={enough:days.length>=14,list:out,days:days.length};
+  if(!res.enough){_insK=sig;return _ins=res}
+  const nextK=k=>{const t=dateOfK(k);t.setDate(t.getDate()+1);return dkDate(t)};
+  const sleep=k=>{const e=peek(k);return e&&+e.s>0?+e.s:null},steps=k=>{const e=peek(k);return e&&+e.st>0?+e.st:null};
+  const add=(score,kind,text)=>out.push({score:Math.abs(score),kind,text});
+  // 1. sleep and the next day's habits
+  {const a=[],b=[];for(const k of days){const s=sleep(k);if(s==null)continue;(s>=O.goal?a:b).push(pctDay(k))}
+   if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(Math.abs(t)>=3&&Math.abs(dd)>=.1)add(t/3,"sleep",tf("On days after {0}h+ of sleep you complete {1}% of your habits, vs {2}% after less.",O.goal,pc(mean(a)),pc(mean(b))))}}
+  // 2. weekday: the strongest day overall
+  {const by=[[],[],[],[],[],[],[]];for(const k of days)by[wdOf(k)].push(pctDay(k));
+   let best=null;for(let w=0;w<7;w++){if(by[w].length<4)continue;const rest=by.filter((_,j)=>j!==w).flat();if(rest.length<8)continue;const t=tStat(by[w],rest),dd=mean(by[w])-mean(rest);if(t>=3&&dd>=.15&&(!best||t>best.t))best={w,t,a:mean(by[w]),b:mean(rest)}}
+   if(best)add(best.t/3,"wday",tf("Your strongest day is {0}: {1}% of habits done, vs {2}% on other days.",cap1(new Date(2026,0,4+best.w).toLocaleDateString(LOC,{weekday:"long"})),pc(best.a),pc(best.b)))}
+  // 3. the last 4 weeks against the 4 before
+  {const a=days.filter(k=>k>=dkDate(new Date(Date.now()-28*864e5))).map(pctDay),b=days.filter(k=>k<dkDate(new Date(Date.now()-28*864e5))&&k>=dkDate(new Date(Date.now()-56*864e5))).map(pctDay);
+   if(a.length>=10&&b.length>=10){const t=tStat(a,b),dd=pc(mean(a))-pc(mean(b));if(Math.abs(t)>=2.5&&Math.abs(dd)>=8)add(t/2.5*.8,"trend",tf(dd>0?"Over the last 4 weeks you've done {0}% of your habits, up {1} points on the 4 weeks before.":"Over the last 4 weeks you've done {0}% of your habits, down {1} points on the 4 weeks before.",pc(mean(a)),Math.abs(dd)))}}
+  // per habit
+  const hs=new Map();for(const k of days)for(const x of habitsForDay(k))if(!hs.has(x.id))hs.set(x.id,x);
+  const nm=x=>(x.e?x.e+" ":"")+x.name,daily=[...hs.values()].filter(x=>!isWk(x));
+  const doneOn=(x,k)=>hitOf(peek(k),x);
+  const dueDays=x=>days.filter(k=>habitsForDay(k).some(h=>h.id===x.id)&&dueOn(x,k)&&!isRest(k));
+  for(const x of hs.values()){
+    const dk=isWk(x)?days.filter(k=>habitsForDay(k).some(h=>h.id===x.id)):dueDays(x);
+    // 4. steps on days you do it (not for habits that are about steps)
+    if(!stepsTarget(x)){const a=[],b=[];for(const k of dk){const s=steps(k);if(s!=null)(doneOn(x,k)?a:b).push(s)}
+      if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(Math.abs(t)>=3&&Math.abs(dd)>=1000&&Math.abs(dd)/mean(b)>=.15)
+        add(t/3,"steps",tf(dd>0?"On days you do {0}, you walk {1} more steps on average.":"On days you do {0}, you walk {1} fewer steps on average.",nm(x),(Math.round(Math.abs(dd)/100)*100).toLocaleString(LOC)))}}
+    // 5. sleep the night after
+    {const a=[],b=[];for(const k of dk){const s=sleep(nextK(k));if(s!=null)(doneOn(x,k)?a:b).push(s)}
+      if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(Math.abs(t)>=3&&Math.abs(dd)>=.4)
+        add(t/3,"night",tf(dd>0?"On days you do {0}, you sleep {1}h longer that night.":"On days you do {0}, you sleep {1}h less that night.",nm(x),Math.abs(dd).toFixed(1)))}}
+    if(isWk(x))continue;
+    // 6. the weekday it slips most
+    {let worst=null;for(let w=0;w<7;w++){const on=dk.filter(k=>wdOf(k)===w),off=dk.filter(k=>wdOf(k)!==w);if(on.length<4||off.length<8)continue;
+       const h1=on.filter(k=>doneOn(x,k)).length,h2=off.filter(k=>doneOn(x,k)).length,z=zStat(h1,on.length,h2,off.length),dd=h1/on.length-h2/off.length;
+       if(z<=-3.3&&dd<=-.25&&(!worst||z<worst.z))worst={w,z,a:h1/on.length,b:h2/off.length}}
+     if(worst)add(worst.z/3.3,"slip",tf("{0}: your weakest day is {1}, with {2}% done vs {3}% on other days.",nm(x),cap1(new Date(2026,0,4+worst.w).toLocaleDateString(LOC,{weekday:"long"})),pc(worst.a),pc(worst.b)))}
+  }
+  // 7. habits that go together: the strongest partner for each habit
+  const seenPair=new Set();
+  for(const x of daily){let best=null;
+    const dx=dueDays(x);
+    for(const y of daily){if(y.id===x.id||seenPair.has(y.id+"|"+x.id))continue;
+      const both=dx.filter(k=>dueOn(y,k)&&habitsForDay(k).some(h=>h.id===y.id)),on=both.filter(k=>doneOn(x,k)),off=both.filter(k=>!doneOn(x,k));
+      if(on.length<5||off.length<5)continue;
+      const h1=on.filter(k=>doneOn(y,k)).length,h2=off.filter(k=>doneOn(y,k)).length,z=zStat(h1,on.length,h2,off.length),dd=h1/on.length-h2/off.length;
+      if(z>=3.5&&dd>=.3&&(!best||z>best.z))best={y,z,a:h1/on.length,b:h2/off.length}}
+    if(best){seenPair.add(x.id+"|"+best.y.id);add(best.z/3.5*.9,"pair",tf("When you do {0}, you also do {1} {2}% of the time, vs {3}% otherwise.",nm(x),nm(best.y),pc(best.a),pc(best.b)))}
+  }
+  out.sort((a,b)=>b.score-a.score);
+  _insK=sig;return _ins=res;
+}
+function insightsCard(n,where){
+  const r=insights();
+  if(!r.enough)return where==="year"?`<div class="card"><h2>Insights</h2><p class="note" style="margin:0">${esc(tr("Insights appear once you've logged about two weeks."))}</p></div>`:"";
+  // Home shows a mix: the best of each kind first
+  const kinds=new Set(),firsts=r.list.filter(i=>!kinds.has(i.kind)&&kinds.add(i.kind));
+  const pick=where==="home"?[...firsts,...r.list.filter(i=>!firsts.includes(i))]:r.list;
+  if(!r.list.length)return where==="year"?`<div class="card"><h2>Insights</h2><p class="note" style="margin:0">${esc(tr("No clear patterns in your last 90 days yet. Keep logging and they'll show up here."))}</p></div>`:"";
+  return `<div class="card"><div class="chead"><h2>Insights</h2>${where==="home"&&r.list.length>n?`<button class="btn" id="hins">${esc(tr("All insights"))} ›</button>`:""}</div><ul class="ins">${pick.slice(0,n).map(i=>`<li>${ic("spark")}<span>${esc(i.text)}</span></li>`).join("")}</ul>${where==="year"?`<p class="note" style="margin:8px 0 0">${esc(tr("From your last 90 days. Patterns, not proof."))}</p>`:""}</div>`;
+}
 // ================= month recap =================
 // A look back at one month: completion (vs the month before), perfect days, XP, best habit, longest streak,
 // the habit that needs work, sleep, steps and weight. Shown on Home in the first week of a month, and on past months.
 function monthStats(mk){
-  const[y,m]=mk.split("-").map(Number),n=new Date(y,m,0).getDate(),todayK=dkDate(new Date()),per={};
+  const[y,m]=mk.split("-").map(Number),n=new Date(y,m,0).getDate(),s=rangeStats([...Array(n)].map((_,i)=>`${mk}-${pad(i+1)}`));
+  return s&&{...s,mk};
+}
+// the same numbers for any run of days (a month, a week)
+function rangeStats(keys,minDue=5){   // minDue: due days a habit needs to be called best or needs-work
+  const todayK=dkDate(new Date()),per={};
   let done=0,poss=0,perf=0,logged=0,xp=0;const sl=[],st=[],ws=[];
-  for(let d=1;d<=n;d++){
-    const k=`${mk}-${pad(d)}`;if(k>todayK)break;const e=peek(k);
+  for(const k of keys){
+    if(k>todayK)break;const e=peek(k);
     if(e&&(Object.keys(e.h||{}).length||e.s||e.w||e.m))logged++;
     xp+=dayXP(e,k);
     const cs=countedFor(k),c=e?cs.filter(h=>hitOf(e,h)).length:0;
@@ -1504,16 +1664,16 @@ function monthStats(mk){
     if(e&&+e.s>0)sl.push(+e.s);if(e&&+e.st>0)st.push(+e.st);if(e&&+e.w>0)ws.push(+e.w);
     for(const x of habitsForDay(k)){
       if(isWk(x))continue;
-      const p=per[x.id]=per[x.id]||{x,n:0,dn:0,run:0,best:0};
-      if(hitOf(e,x)){p.run++;p.best=Math.max(p.best,p.run);if(dueOn(x,k)){p.dn++;p.n++}}
-      else if(dueOn(x,k)){p.dn++;if(!(e&&e.rest))p.run=0}
+      const p=per[x.id]=per[x.id]||{x,n:0,dn:0,run:0,best:0,miss:false};
+      if(hitOf(e,x)){p.run++;p.miss=false;p.best=Math.max(p.best,p.run);if(dueOn(x,k)){p.dn++;p.n++}}
+      else if(dueOn(x,k)){p.dn++;if(!(e&&e.rest)){if(p.miss)p.run=0;p.miss=true}}   // never miss twice
     }
   }
   if(!poss&&!sl.length&&!st.length&&!ws.length)return null;
-  const ranked=Object.values(per).filter(p=>p.dn>=5).map(p=>({...p,pct:p.n/p.dn})).sort((a,b)=>b.pct-a.pct||b.n-a.n);
+  const ranked=Object.values(per).filter(p=>p.dn>=minDue).map(p=>({...p,pct:p.n/p.dn})).sort((a,b)=>b.pct-a.pct||b.n-a.n);
   const top=Object.values(per).sort((a,b)=>b.best-a.best)[0];
   const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
-  return{mk,pct:poss?Math.round(done/poss*100):null,perf,logged,xp,
+  return{pct:poss?Math.round(done/poss*100):null,perf,logged,xp,
     best:ranked[0]||null,worst:ranked.length>1&&ranked[ranked.length-1].pct<.6?ranked[ranked.length-1]:null,
     streak:top&&top.best>=2?top:null,sleep:avg(sl),steps:avg(st),w0:ws[0],w1:ws[ws.length-1],wn:ws.length};
 }
