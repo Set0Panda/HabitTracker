@@ -111,6 +111,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .hb.green.done{background:var(--good);border-color:var(--good)}.hb.green.done .chk{color:var(--good)}.hb.green.done .nm b,.hb.green.done .nm small{color:#fff}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
 .log{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.log>div{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}   /* when one label wraps to two lines, the boxes still line up */
 .log label,.mom label{display:block;font-size:calc(12px*var(--fs));color:var(--muted);margin-bottom:4px}
 .log input,.mom textarea{width:100%;font:inherit;font-size:calc(16px*var(--fs));padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .mom{margin-top:12px}

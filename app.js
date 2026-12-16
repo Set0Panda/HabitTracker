@@ -1206,7 +1206,7 @@ function moreModal(){
    ${grp("Your habits",
      row("mh","cal","Plan habits","")+
      row("mr","bell","Daily reminder",rem.on?esc(rem.t):"")+
-     row("mwr","history","Weekly review",esc(weekLabel(reviewWeek()))))}
+     row("mwr","history","Weekly review",esc(weekLabel(reviewWeek(),1))))}
    ${grp("Sync",
      row("ma","cloud",user?"Account & sync":"Sign in & sync",user?esc(user.email):"")+
      row("mw","watch","Watch sync","")+
@@ -1557,8 +1557,8 @@ function resumeHabit(id){
 // with a shortcut to adjust next week's habits. Also under More at any time.
 const weekKeys=monK=>{const m=dateOfK(monK);return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return dkDate(d)})};
 function reviewWeek(){const t=new Date(),m=monOf(dkDate(t));if(t.getDay()!==0)m.setDate(m.getDate()-7);return dkDate(m)}   // Sunday: this week; other days: last week
-const weekLabel=monK=>{const ks=weekKeys(monK),a=dateOfK(ks[0]),b=dateOfK(ks[6]);
-  return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.toLocaleDateString(LOC,{day:"numeric",month:"long"})}`:`${a.toLocaleDateString(LOC,{day:"numeric",month:"short"})} – ${b.toLocaleDateString(LOC,{day:"numeric",month:"short"})}`};
+const weekLabel=(monK,short)=>{const ks=weekKeys(monK),a=dateOfK(ks[0]),b=dateOfK(ks[6]);
+  return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.toLocaleDateString(LOC,{day:"numeric",month:short?"short":"long"})}`:`${a.toLocaleDateString(LOC,{day:"numeric",month:"short"})} – ${b.toLocaleDateString(LOC,{day:"numeric",month:"short"})}`};
 function weekRows(s,p){
   const O=opts(),nm=x=>(x.e?x.e+" ":"")+x.name,rows=[];
   const d=s.pct!=null&&p&&p.pct!=null?s.pct-p.pct:null;
