@@ -135,6 +135,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .cell.tdy{outline:2px solid var(--ink);outline-offset:1px}
 .legend{display:flex;align-items:center;gap:4px;font-size:calc(11px*var(--fs));color:var(--muted);margin-top:8px;justify-content:flex-end}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stats>.stat:last-child:nth-child(odd){grid-column:1/-1}
 .stat{background:var(--bg);border-radius:14px;padding:12px}
 .stat b{display:block;font-size:calc(24px*var(--fs))}
 .stat span{font-size:calc(12px*var(--fs));color:var(--muted)}
@@ -213,6 +214,7 @@ button.emo.none{opacity:.5;filter:grayscale(1)}
 .rng button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 0;font-size:calc(13px*var(--fs))}
 .rng button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .th{margin:0 0 6px;font-size:calc(15px*var(--fs))}
+.thint{font-size:calc(12px*var(--fs));color:var(--muted);margin:6px 0 0}
 .read{font-size:calc(13px*var(--fs));color:var(--muted);min-height:20px;margin-bottom:2px}
 .read.on{color:var(--ink);font-weight:600}
 .tchart svg{width:100%;height:auto;display:block}
@@ -269,6 +271,8 @@ button.emo.none{opacity:.5;filter:grayscale(1)}
 .qline{font-family:var(--hand);font-size:14px;color:var(--muted);text-align:center;margin:-2px 8px 12px;line-height:1.4}
 .page h3{margin:6px 0 4px;font-family:var(--ui);font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .mm{display:grid;grid-template-columns:30px minmax(0,1fr);grid-auto-rows:var(--row)}
+.mm .mmnone{grid-column:1/-1;margin:4px 0 8px;color:var(--muted);font-size:calc(13px*var(--fs))}
+html.hinted .mhint{display:none!important}
 .mm span{font-size:12px;line-height:var(--row);color:var(--muted);text-align:right;padding-right:6px;cursor:pointer}
 .mm input{text-overflow:ellipsis;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;width:100%;outline:none;height:var(--row);padding:0 4px}
 .mm .tdy,.rowhl{background:rgba(246,196,69,var(--hl))}

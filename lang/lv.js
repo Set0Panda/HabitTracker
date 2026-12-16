@@ -772,5 +772,8 @@ addL("lv",[
 "Android logrīks: pieskaries atzīmētam ieradumam, lai noņemtu atzīmi. Instalē jaunāko Android lietotni.",
 "Atpakaļ uz {0}",
 "Kārtīgāks Sākums: visi šodienas ieradumi vienā sarakstā, viena atgādinājuma kartīte vienlaikus un nedēļas skaitļi vienā kartītē.",
-"Vienkāršāka izvēlne Vairāk: fonti un valoda tagad ir sadaļā Iestatījumi, bet Kas jauns un Privātums – sadaļā Par."
+"Vienkāršāka izvēlne Vairāk: fonti un valoda tagad ir sadaļā Iestatījumi, bet Kas jauns un Privātums – sadaļā Par.",
+"Šomēnes nav mirkļu",
+"Pieskarieties diagrammai, lai redzētu dienas vērtību",
+"Mazāk jucekļa: Šodien vairs neatkārto Sākumu, Mēnesis tālrunī rāda tikai dienas ar mirkli, un Tendencēs ir viens padoms trīs vietā."
 ]);

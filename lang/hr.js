@@ -772,5 +772,8 @@ addL("hr",[
 "Android widget: dodirnite označenu naviku da uklonite oznaku. Instalirajte najnoviju Android aplikaciju.",
 "Natrag na {0}",
 "Uredniji Početni: sve današnje navike na jednom popisu, jedna kartica s podsjetnikom odjednom i brojke tjedna u jednoj kartici.",
-"Jednostavniji izbornik Više: fontovi i jezik sada su u Postavkama, a Što je novo i Privatnost pod O aplikaciji."
+"Jednostavniji izbornik Više: fontovi i jezik sada su u Postavkama, a Što je novo i Privatnost pod O aplikaciji.",
+"Nema trenutaka ovaj mjesec",
+"Dodirnite grafikon da vidite vrijednost dana",
+"Manje nereda: Danas više ne ponavlja Početni, Mjesec na mobitelu prikazuje samo dane s trenutkom, a Trendovi imaju jedan savjet umjesto tri."
 ]);

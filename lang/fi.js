@@ -772,5 +772,8 @@ addL("fi",[
 "Android-widget: napauta merkittyä tottumusta poistaaksesi merkinnän. Asenna uusin Android-sovellus.",
 "Takaisin: {0}",
 "Siistimpi Koti: kaikki tämän päivän tottumukset yhdessä listassa, yksi muistutuskortti kerrallaan ja viikon luvut yhdessä kortissa.",
-"Yksinkertaisempi Lisää-valikko: fontit ja kieli ovat nyt kohdassa Asetukset, ja Uutta ja Tietosuoja kohdassa Tietoja."
+"Yksinkertaisempi Lisää-valikko: fontit ja kieli ovat nyt kohdassa Asetukset, ja Uutta ja Tietosuoja kohdassa Tietoja.",
+"Ei hetkiä tässä kuussa",
+"Napauta kaaviota nähdäksesi päivän arvon",
+"Vähemmän sotkua: Tänään ei enää toista Kotia, Kuukausi näyttää puhelimessa vain päivät, joilla on hetki, ja Trendeissä on yksi vihje kolmen sijaan."
 ]);

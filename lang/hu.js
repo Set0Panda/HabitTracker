@@ -772,5 +772,8 @@ addL("hu",[
 "Android-widget: koppints egy kipipált szokásra a pipa eltávolításához. Telepítsd a legújabb Android-alkalmazást.",
 "Vissza ide: {0}",
 "Rendezettebb Kezdőlap: minden mai szokás egy listában, egyszerre egy emlékeztető kártya, és a heti számok egy kártyán.",
-"Egyszerűbb Több menü: a betűtípus és a nyelv most a Beállításokban van, az Újdonságok és az Adatvédelem pedig a Névjegy alatt."
+"Egyszerűbb Több menü: a betűtípus és a nyelv most a Beállításokban van, az Újdonságok és az Adatvédelem pedig a Névjegy alatt.",
+"Ebben a hónapban nincs pillanat",
+"Koppints egy diagramra egy nap értékéért",
+"Kevesebb zsúfoltság: a Ma már nem ismétli a Kezdőlapot, a Hónap telefonon csak a pillanatos napokat mutatja, a Trendeknél pedig három helyett egy tipp van."
 ]);

@@ -772,5 +772,8 @@ addL("nl",[
 "Android-widget: tik op een afgevinkte gewoonte om het vinkje weg te halen. Installeer de nieuwste Android-app.",
 "Terug naar {0}",
 "Overzichtelijker Start: alle gewoontes van vandaag in één lijst, één herinneringskaart tegelijk en de cijfers van de week in één kaart.",
-"Eenvoudiger Meer-menu: lettertypes en taal staan nu bij Voorkeuren, Wat is er nieuw en Privacy onder Over."
+"Eenvoudiger Meer-menu: lettertypes en taal staan nu bij Voorkeuren, Wat is er nieuw en Privacy onder Over.",
+"Geen momenten deze maand",
+"Tik op een grafiek om de waarde van een dag te zien",
+"Minder rommel: Vandaag herhaalt niet meer wat Start laat zien, Maand toont op de telefoon alleen dagen met een moment en Trends heeft één tip in plaats van drie."
 ]);

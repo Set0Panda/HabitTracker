@@ -615,25 +615,15 @@ function renderToday(){
     const ind=isRest(dkk)&&!doneCount(dkk)?`<span class="mini rs">${ic("moon")}</span>`:mini(pctOf(dkk));
     wk+=`<button class="wd ${dkk===k?"sel":""} ${dkk===todayK?"tdy":""} ${dkk>todayK?"future":""}" data-go="${dkk}" aria-label="${esc(d.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}"><span>${d.toLocaleDateString(LOC,{weekday:"narrow"})}</span><b>${d.getDate()}</b>${ind}</button>`;
   }
-  const hr=now.getHours(),greet=hr<5?"Still up?":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
   const diff=Math.round((new Date(todayK)-new Date(k))/864e5);
   const sub=isT?sel.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"}):
-    `${sel.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"})} · ${diff>0?diff+" day"+(diff>1?"s":"")+" ago":"in "+(-diff)+" day"+(diff<-1?"s":"")}`;
+    `${sel.toLocaleDateString(LOC,{day:"numeric",month:"long"})} · ${diff>0?diff+" day"+(diff>1?"s":"")+" ago":"in "+(-diff)+" day"+(diff<-1?"s":"")}`;
   const msg=!hs.length?"Add some habits to begin":!total?"Nothing due today":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
-  const R=32,C=2*Math.PI*R;
   let h=(isT?"":`<div class="tdyrow"><button class="btn" id="gotoday">↩ Back to today</button></div>`)+`<div class="week">${wk}</div>`;
-  h+=`<div class="head"><div class="txt"><h1>${isT?esc(greet):esc(sel.toLocaleDateString(LOC,{weekday:"long"}))}</h1><p>${esc(sub)}</p><p><b>${esc(msg)}</b></p></div>
-   <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"Rest":done+"/"+total}</div></div></div>`;
-  h+=`<div class="qline">${esc(lineFor(k))}</div>`;
-  { // check-in banner: reminder is on, its time has passed, and nothing is logged today yet
-    const rc=remCfg();
-    if(isT&&total&&rc.on&&pastRemTime(rc)&&!loggedToday())h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:22px;color:var(--accent-t)">${ic("bell")}</span><div><b>Daily check-in</b><br><small style="color:var(--muted)">You haven't logged today yet. Tick what you've done below.</small></div></div>`;
-  }
+  // Home already greets, shows the quote, the ring and reminders: Today just says which day it is and how it's going
+  h+=`<div class="head"><div class="txt"><h1>${isT?esc(tr("Today")):esc(cap1(sel.toLocaleDateString(LOC,{weekday:"long"})))}</h1><p>${esc(sub)}</p><p><b>${esc(total?done+"/"+total+" · ":"")}${esc(msg)}</b></p></div></div>`;
   // same as yesterday
   const yd=new Date(sel);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
-  // gentle nudge when yesterday was left empty (only for people who have been using the app)
-  if(isT&&total&&!doneCount(yk)&&!isRest(yk)&&habitsForDay(yk).length&&Object.keys(S.days).some(x=>x<yk&&doneCount(x)>0))
-    h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="fillyd">${ic("pen")}Yesterday is empty — fill it in</button></div>`;
   if(!done&&hs.length&&k<=todayK&&hs.some(x=>valOf(peek(yk),x)>0))h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="sameyd">↻ Same as yesterday</button></div>`;
   h+=`<div class="habits">`+hs.map((x,i)=>hbHTML(x,k,e,i)).join("")+`</div>`;
   if(!hs.length)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(k)))}. <button class="btn pri" id="addfirst">Plan habits</button></div>`;
@@ -644,14 +634,11 @@ function renderToday(){
   h+=`<div class="card" style="margin-top:14px"><div class="chead"><h2>Daily log</h2><button class="btn ${rest?"pri":""}" id="restbtn" aria-pressed="${rest}">😴 Rest day</button></div>
     ${fld.length?`<div class="log" style="grid-template-columns:repeat(${fld.length},1fr)">${fld.join("")}</div>`:""}
     ${O.f.m?`<div class="mom"><label for="fm">Memorable moment</label><textarea id="fm" maxlength="500" placeholder="What made today worth remembering?">${esc(e.m)}</textarea></div>`:""}
-    <div class="chips"><span class="chip">+${dayXP(peek(k),k)} XP</span>${e.s?`<span class="chip">😴 ${esc(e.s)}h</span>`:""}${e.w?`<span class="chip">⚖️ ${esc(e.w)} ${O.unit}</span>`:""}${e.st?`<span class="chip">👟 ${(+e.st).toLocaleString(LOC)} steps</span>`:""}<span class="chip lnk" id="planchip">${ic("cal")}${esc(mkLabel(mkOf(k)))} habits</span></div></div>`;
-  h+=weekCard(mon,todayK);
+    ${e.st?`<div class="chips"><span class="chip">👟 ${(+e.st).toLocaleString(LOC)} steps</span></div>`:""}</div>`;
   $("vToday").innerHTML=h;
   $("vToday").querySelectorAll(".wd").forEach(b=>b.onclick=()=>{const[y,m,d]=b.dataset.go.split("-");sel=new Date(+y,+m-1,+d);renderToday()});
   if($("addfirst"))$("addfirst").onclick=()=>habitsModal(mkOf(k));
-  $("planchip").onclick=()=>habitsModal(mkOf(k));
   if($("gotoday"))$("gotoday").onclick=()=>{sel=new Date();renderToday()};
-  if($("fillyd"))$("fillyd").onclick=()=>{sel=yd;renderToday();scrollTo({top:0})};
   if($("sameyd"))$("sameyd").onclick=()=>{
     const ye=peek(yk),dd=day(k);hs.forEach(x=>{const v=valOf(ye,x);if(v)dd.h[x.id]=isNum(x)?v:1});pushDay(k);haptic();renderHUD(true);renderToday();
     if(isPerfect(k)){toast("⭐ Perfect day! +25 XP");burst(innerWidth/2,200)}
@@ -825,7 +812,7 @@ function renderYear(){
     <div class="stat"><b>${active}</b><span>days active (${Math.round(active/den*100)}%)</span></div>
     <div class="stat"><b>🔥 ${best}</b><span>${yx&&isWk(yx)?"longest run of days":"best streak"}</span></div>
     <div class="stat"><b>${cur2}</b><span>current streak${yx&&isWk(yx)?" (weeks)":""}</span></div>
-    ${yHabit==="all"?`<div class="stat"><b>⭐ ${perfect}</b><span>perfect days</span></div><div class="stat"><b>Lv ${lvlFor(totalXP())}</b><span>${totalXP()} XP total</span></div>`:""}
+    ${yHabit==="all"?`<div class="stat"><b>⭐ ${perfect}</b><span>perfect days</span></div>`:""}
    </div></div>`;
   if(yHabit==="all"&&AH.length){
     const rows=AH.map(x=>{
@@ -935,7 +922,7 @@ function trendsHTML(){
     if(w.pts.length<2)wh=`<div class="empty">Log your weight on at least two days (Today → Daily log) to see your trend.</div>`;
     else{
       const v=w.pts.map(p=>p.v),first=v[0],last=v[v.length-1],ch=last-first;
-      wh=`<div class="read" id="rd-w">Tap a point to see its value</div><div class="tchart">${chartSVG("weight",w)}</div>
+      wh=`<div class="read" id="rd-w"></div><div class="tchart">${chartSVG("weight",w)}</div>
        <div class="tstats"><div><b>${last.toFixed(1)}</b><span>latest ${O.unit}</span></div><div><b>${ch>0?"+":""}${ch.toFixed(1)}</b><span>change</span></div><div><b>${Math.min(...v).toFixed(1)}</b><span>lowest</span></div><div><b>${Math.max(...v).toFixed(1)}</b><span>highest</span></div></div>
        <div class="key"><span class="kk"><i class="k-ln"></i>daily</span> ${keyLine("weight",w)}</div>`;
     }
@@ -945,7 +932,7 @@ function trendsHTML(){
     if(!s.pts.length)sh=`<div class="empty">Log your sleep hours (Today → Daily log) to see your trend.</div>`;
     else{
       const v=s.pts.map(p=>p.v),good=v.filter(x=>x>=O.goal).length;
-      sh=`<div class="read" id="rd-s">Tap a bar to see its value</div><div class="tchart">${chartSVG("sleep",s)}</div>
+      sh=`<div class="read" id="rd-s"></div><div class="tchart">${chartSVG("sleep",s)}</div>
        <div class="tstats"><div><b>${avg(v).toFixed(1)}h</b><span>average</span></div><div><b>${Math.round(good/v.length*100)}%</b><span>nights ≥ ${O.goal}h</span></div><div><b>${Math.max(...v)}h</b><span>longest</span></div><div><b>${Math.min(...v)}h</b><span>shortest</span></div></div>
        <div class="key"><span class="kk"><i class="k-bg"></i>${O.goal}h+</span> <span class="kk"><i class="k-bn"></i>${O.goal-1}–${O.goal}h</span> <span class="kk"><i class="k-br"></i>under ${O.goal-1}h</span> ${keyLine("sleep",s)}</div>`;
     }
@@ -955,11 +942,11 @@ function trendsHTML(){
   if(st.pts.length){   // steps only appear once the watch has synced some (they can't be typed in)
     const tK=dkDate(new Date()),done=st.pts.filter(p=>p.k!==tK),v=(done.length?done:st.pts).map(p=>p.v),g=stepGoal(),hit=v.filter(x=>x>=g).length;   // today is still counting, so it isn't in the stats
     th=`<div class="tsec"><h3 class="th">👟 Steps</h3>
-      <div class="read" id="rd-t">Tap a bar to see its value</div><div class="tchart">${chartSVG("steps",st)}</div>
+      <div class="read" id="rd-t"></div><div class="tchart">${chartSVG("steps",st)}</div>
       <div class="tstats"><div><b>${Math.round(avg(v)).toLocaleString(LOC)}</b><span>daily average</span></div><div><b>${Math.round(hit/v.length*100)}%</b><span>days ≥ ${g.toLocaleString(LOC)}</span></div><div><b>${Math.max(...v).toLocaleString(LOC)}</b><span>best day</span></div><div><b>${Math.round(v.reduce((a,b)=>a+b,0)).toLocaleString(LOC)}</b><span>total</span></div></div>
       <div class="key"><span class="kk"><i class="k-bg"></i>${g.toLocaleString(LOC)}+</span> <span class="kk"><i class="k-bn"></i>70%+</span> <span class="kk"><i class="k-br"></i>under 70%</span> <span class="kk"><i class="k-bt"></i>today so far</span> ${keyLine("steps",st)}</div></div>`;
   }
-  return `<div class="card"><h2>Trends</h2>${chips}<div class="tgrid">${wh}${sh}${th}</div></div>`;
+  return `<div class="card"><h2>Trends</h2>${chips}<p class="thint">Tap a chart to see a day's value</p><div class="tgrid">${wh}${sh}${th}</div></div>`;
 }
 function bindTrends(){
   const root=$("vYear"),tc=root.querySelector(".tchart");
@@ -1025,8 +1012,12 @@ function renderJournal(){
   setMTitle(MONTHS[m]+" "+y);
   $("mantra").textContent=mantraFor(mk);
   let h="";
+  // on a phone the list sits above the grid, so only the days with a moment (and today) get a line, not 31 mostly empty ones
+  const short=matchMedia("(max-width:980px)").matches;let shown=0;
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d)),t=isNow&&d===td?"tdy":"";
+    if(short&&!(e&&e.m)&&!t)continue;shown++;
     h+=`<span class="${t}" data-go="${d}" title="Open this day">${d}</span><input data-d="${d}" maxlength="200" class="${t}" value="${esc(e?e.m:"")}" title="${esc(e?e.m:"")}" aria-label="Memorable moment, day ${d}">`}
+  if(short&&!shown)h=`<p class="mmnone">No moments this month</p>`;
   $("mm").innerHTML=h;
   $("mm").querySelectorAll("span").forEach(s=>s.onclick=()=>{showDay(new Date(y,m,+s.dataset.go))});
   $("mm").querySelectorAll("input").forEach(i=>i.onchange=()=>{const k=dk(y,m,+i.dataset.d);day(k).m=i.value;pushDay(k);renderHUD(true);renderQuests()});
@@ -1132,8 +1123,7 @@ function renderQuests(){
   const sk=startK(),qFrom=sk>mk+"-99"?last+1:sk.slice(0,7)===mk?+sk.slice(8):1;   // days before someone started don't count
   $("quests").innerHTML=`<b>This month</b><br>Completion: ${pc}% (${done}/${poss})<br>⭐ Perfect days: ${perfect}<br>Days logged: ${logged}/${Math.max(0,last-qFrom+1)}`+
    (rests?`<br>😴 Rest days: ${rests}`:"")+
-   (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(stn?`<br>👟 Avg steps: ${Math.round(stp/stn).toLocaleString(LOC)}`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"")+
-   `<br><b>Quests</b> ${pc>=80?"✅":"⬜"} 80% completion · ${perfect>=7?"✅":"⬜"} 7 perfect days · ${logged>=20?"✅":"⬜"} log 20 days`;
+   (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(stn?`<br>👟 Avg steps: ${Math.round(stp/stn).toLocaleString(LOC)}`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"");
   setFace(last?pc:null,perfect,logged,last);
 }
 // the face beside the monthly quote reacts to how the month is going, and picks a different one of its mood each day
@@ -1283,6 +1273,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.10",items:[
+  "Less clutter: Today no longer repeats what Home shows, Month on a phone lists only days with a moment, and Trends has one tap hint instead of three.",
+ ]},
  {v:"2026-12-16.9",items:[
   "Tidier Home: all of today's habits in one list, one reminder card at a time, and this week's numbers in a single card.",
   "Simpler More menu: fonts and language are now inside Preferences, and What's new and Privacy are under About.",
@@ -2897,3 +2890,6 @@ let trendT=0;addEventListener("resize",()=>{clearTimeout(trendT);trendT=setTimeo
 // Needs the App plugin in the APK (build 1015+); older APKs keep Android's default of closing the app.
 try{const A=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.App;
   if(A)A.addListener("backButton",e=>{if(e&&e.canGoBack===false&&!modalOpen()&&view==="home")A.exitApp();else history.back()})}catch(e){}
+// the Month swipe hint shows until someone has swiped the grid once
+if(localStorage.getItem("ht-mhint"))document.documentElement.classList.add("hinted");
+$("pane").addEventListener("scroll",()=>{if(!localStorage.getItem("ht-mhint")&&$("pane").scrollLeft>40){localStorage.setItem("ht-mhint","1");document.documentElement.classList.add("hinted")}},{passive:true});

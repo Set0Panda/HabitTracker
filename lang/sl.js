@@ -772,5 +772,8 @@ addL("sl",[
 "Pripomoček za Android: tapnite odkljukano navado, da odstranite kljukico. Namestite najnovejšo aplikacijo za Android.",
 "Nazaj na {0}",
 "Preglednejši Domov: vse današnje navade na enem seznamu, naenkrat ena kartica z opomnikom in tedenske številke na eni kartici.",
-"Preprostejši meni Več: pisave in jezik so zdaj v Nastavitvah, Kaj je novega in Zasebnost pa pod O aplikaciji."
+"Preprostejši meni Več: pisave in jezik so zdaj v Nastavitvah, Kaj je novega in Zasebnost pa pod O aplikaciji.",
+"Ta mesec ni trenutkov",
+"Tapnite graf, da vidite vrednost dneva",
+"Manj nereda: Danes ne ponavlja več Domov, Mesec na telefonu prikaže le dneve s trenutkom, Trendi pa imajo en namig namesto treh."
 ]);

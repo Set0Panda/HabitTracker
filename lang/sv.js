@@ -772,5 +772,8 @@ addL("sv",[
 "Android-widget: tryck på en avbockad vana för att ta bort bocken. Installera den senaste Android-appen.",
 "Tillbaka till {0}",
 "Snyggare Hem: alla dagens vanor i en lista, ett påminnelsekort i taget och veckans siffror i ett enda kort.",
-"Enklare Mer-meny: typsnitt och språk finns nu under Inställningar, och Nyheter och Integritet under Om."
+"Enklare Mer-meny: typsnitt och språk finns nu under Inställningar, och Nyheter och Integritet under Om.",
+"Inga ögonblick den här månaden",
+"Tryck på ett diagram för att se en dags värde",
+"Mindre röra: Idag upprepar inte längre det Hem visar, Månad på mobilen visar bara dagar med ett ögonblick och Trender har ett tips i stället för tre."
 ]);

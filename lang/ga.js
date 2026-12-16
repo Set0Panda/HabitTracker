@@ -772,5 +772,8 @@ addL("ga",[
 "Giuirléid Android: tapáil nós a bhfuil tic leis chun an tic a bhaint. Suiteáil an aip Android is nuaí.",
 "Ar ais go {0}",
 "Baile níos néata: nósanna uile an lae inniu in aon liosta amháin, cárta meabhrúcháin amháin ag an am, agus uimhreacha na seachtaine in aon chárta amháin.",
-"Roghchlár Tuilleadh níos simplí: tá clónna agus teanga anois faoi Roghanna, agus Nuacht agus Príobháideacht faoi Faoi."
+"Roghchlár Tuilleadh níos simplí: tá clónna agus teanga anois faoi Roghanna, agus Nuacht agus Príobháideacht faoi Faoi.",
+"Níl aon nóiméad an mhí seo",
+"Tapáil cairt chun luach lae a fheiceáil",
+"Níos lú bruscair: ní athdhéanann Inniu a thaispeánann an Baile a thuilleadh, ní liostaíonn Mí ar fhón ach laethanta le nóiméad, agus tá leid amháin ag Treochtaí in ionad trí cinn."
 ]);

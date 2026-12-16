@@ -772,5 +772,8 @@ addL("ro",[
 "Widget Android: atinge un obicei bifat ca să anulezi bifa. Instalează cea mai nouă aplicație Android.",
 "Înapoi la {0}",
 "Acasă mai ordonat: toate obiceiurile de azi într-o singură listă, câte un singur card de memento și cifrele săptămânii într-un singur card.",
-"Meniu Mai mult simplificat: fonturile și limba sunt acum în Preferințe, iar Noutăți și Confidențialitate în Despre."
+"Meniu Mai mult simplificat: fonturile și limba sunt acum în Preferințe, iar Noutăți și Confidențialitate în Despre.",
+"Niciun moment luna aceasta",
+"Atinge un grafic ca să vezi valoarea unei zile",
+"Mai puțină aglomerare: Azi nu mai repetă ce arată Acasă, Luna pe telefon arată doar zilele cu un moment, iar Tendințe are un singur indiciu în loc de trei."
 ]);

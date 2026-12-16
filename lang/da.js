@@ -772,5 +772,8 @@ addL("da",[
 "Android-widget: tryk på en afkrydset vane for at fjerne krydset. Installer den nyeste Android-app for at få det.",
 "Tilbage til {0}",
 "Mere overskuelig Hjem: alle dagens vaner i én liste, ét påmindelseskort ad gangen og ugens tal i ét kort.",
-"Enklere Mere-menu: skrifttyper og sprog ligger nu under Indstillinger, og Nyheder og Privatliv under Om."
+"Enklere Mere-menu: skrifttyper og sprog ligger nu under Indstillinger, og Nyheder og Privatliv under Om.",
+"Ingen øjeblikke denne måned",
+"Tryk på et diagram for at se en dags værdi",
+"Mindre rod: I dag gentager ikke længere det, Hjem viser, Måned på telefonen viser kun dage med et øjeblik, og Tendenser har ét tip i stedet for tre."
 ]);

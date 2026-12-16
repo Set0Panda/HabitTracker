@@ -772,5 +772,8 @@ addL("lt",[
 "„Android“ valdiklis: bakstelėkite pažymėtą įprotį, kad atžymėtumėte. Įdiekite naujausią „Android“ programėlę.",
 "Atgal į {0}",
 "Tvarkingesnė pradžia: visi šiandienos įpročiai viename sąraše, po vieną priminimo kortelę ir savaitės skaičiai vienoje kortelėje.",
-"Paprastesnis meniu Daugiau: šriftai ir kalba dabar yra skiltyje Nuostatos, o Kas naujo ir Privatumas – skiltyje Apie."
+"Paprastesnis meniu Daugiau: šriftai ir kalba dabar yra skiltyje Nuostatos, o Kas naujo ir Privatumas – skiltyje Apie.",
+"Šį mėnesį akimirkų nėra",
+"Palieskite diagramą, kad pamatytumėte dienos reikšmę",
+"Mažiau netvarkos: Šiandien nebekartoja Pradžios, Mėnuo telefone rodo tik dienas su akimirka, o Tendencijose vienas patarimas vietoj trijų."
 ]);

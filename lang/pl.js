@@ -772,5 +772,8 @@ addL("pl",[
 "Widżet na Androida: dotknij odhaczonego nawyku, aby cofnąć odhaczenie. Zainstaluj najnowszą aplikację na Androida.",
 "Wróć do: {0}",
 "Porządniejszy Start: wszystkie dzisiejsze nawyki na jednej liście, jedna karta przypomnienia naraz i liczby z tygodnia w jednej karcie.",
-"Prostsze menu Więcej: czcionki i język są teraz w sekcji Preferencje, a Co nowego i Prywatność w sekcji Informacje."
+"Prostsze menu Więcej: czcionki i język są teraz w sekcji Preferencje, a Co nowego i Prywatność w sekcji Informacje.",
+"Brak chwil w tym miesiącu",
+"Dotknij wykresu, aby zobaczyć wartość z danego dnia",
+"Mniej bałaganu: Dziś nie powtarza już Startu, Miesiąc na telefonie pokazuje tylko dni z chwilą, a Trendy mają jedną podpowiedź zamiast trzech."
 ]);

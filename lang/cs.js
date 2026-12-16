@@ -772,5 +772,8 @@ addL("cs",[
 "Widget pro Android: klepnutím na odškrtnutý návyk odškrtnutí zrušíte. Nainstalujte nejnovější aplikaci pro Android.",
 "Zpět na {0}",
 "Přehlednější Domů: všechny dnešní návyky v jednom seznamu, vždy jen jedna připomínková karta a čísla za týden v jedné kartě.",
-"Jednodušší nabídka Další: písma a jazyk jsou teď v Předvolbách, Co je nového a Soukromí v O aplikaci."
+"Jednodušší nabídka Další: písma a jazyk jsou teď v Předvolbách, Co je nového a Soukromí v O aplikaci.",
+"Tento měsíc žádné momenty",
+"Klepněte na graf a uvidíte hodnotu dne",
+"Méně nepořádku: Dnes už neopakuje, co ukazuje Domů, Měsíc na telefonu ukazuje jen dny s momentem a Trendy mají jednu nápovědu místo tří."
 ]);

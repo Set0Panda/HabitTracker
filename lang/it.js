@@ -772,5 +772,8 @@ addL("it",[
 "Widget Android: tocca un'abitudine spuntata per togliere la spunta. Installa l'app Android più recente.",
 "Torna a {0}",
 "Home più ordinata: tutte le abitudini di oggi in un'unica lista, una scheda promemoria alla volta e i numeri della settimana in un'unica scheda.",
-"Menu Altro più semplice: caratteri e lingua ora sono in Preferenze, Novità e Privacy in Info."
+"Menu Altro più semplice: caratteri e lingua ora sono in Preferenze, Novità e Privacy in Info.",
+"Nessun momento questo mese",
+"Tocca un grafico per vedere il valore di un giorno",
+"Meno confusione: Oggi non ripete più ciò che mostra la Home, Mese sul telefono elenca solo i giorni con un momento e Andamenti ha un solo suggerimento invece di tre."
 ]);

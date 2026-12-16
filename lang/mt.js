@@ -772,5 +772,8 @@ addL("mt",[
 "Widget tal-Android: agħfas drawwa mmarkata biex tneħħi l-marka. Installa l-aħħar app tal-Android.",
 "Lura għal {0}",
 "Dar aktar ordnata: id-drawwiet kollha tal-lum f'lista waħda, karta ta' tfakkira waħda kull darba, u n-numri tal-ġimgħa f'karta waħda.",
-"Menu Aktar aktar sempliċi: il-fonts u l-lingwa issa jinsabu f'Preferenzi, u X'hemm ġdid u Privatezza taħt Dwar."
+"Menu Aktar aktar sempliċi: il-fonts u l-lingwa issa jinsabu f'Preferenzi, u X'hemm ġdid u Privatezza taħt Dwar.",
+"L-ebda mument dan ix-xahar",
+"Agħfas fuq grafika biex tara l-valur ta' ġurnata",
+"Inqas taħwid: Illum m'għadux jirrepeti dak li turi d-Dar, Xahar fuq il-mowbajl juri biss il-jiem b'mument, u x-Xejriet għandhom ħjiel wieħed minflok tlieta."
 ]);

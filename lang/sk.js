@@ -772,5 +772,8 @@ addL("sk",[
 "Miniaplikácia pre Android: ťuknutím na odškrtnutý návyk odškrtnutie zrušíte. Nainštalujte najnovšiu aplikáciu pre Android.",
 "Späť na {0}",
 "Prehľadnejší Domov: všetky dnešné návyky v jednom zozname, vždy len jedna pripomínacia karta a čísla za týždeň v jednej karte.",
-"Jednoduchšia ponuka Viac: písma a jazyk sú teraz v Predvoľbách, Čo je nové a Súkromie v časti O aplikácii."
+"Jednoduchšia ponuka Viac: písma a jazyk sú teraz v Predvoľbách, Čo je nové a Súkromie v časti O aplikácii.",
+"Tento mesiac žiadne momenty",
+"Ťuknite na graf a uvidíte hodnotu dňa",
+"Menej neporiadku: Dnes už neopakuje Domov, Mesiac na telefóne ukazuje len dni s momentom a Trendy majú jednu nápovedu namiesto troch."
 ]);

@@ -772,5 +772,8 @@ addL("et",[
 "Androidi vidin: puuduta märgitud harjumust, et märge eemaldada. Paigalda selleks uusim Androidi rakendus.",
 "Tagasi: {0}",
 "Korrastatum avaleht: kõik tänased harjumused ühes loendis, korraga üks meeldetuletuskaart ja nädala numbrid ühes kaardis.",
-"Lihtsam Veel-menüü: fondid ja keel on nüüd jaotises Eelistused, Mis on uut ja Privaatsus jaotises Teave."
+"Lihtsam Veel-menüü: fondid ja keel on nüüd jaotises Eelistused, Mis on uut ja Privaatsus jaotises Teave.",
+"Sel kuul hetki pole",
+"Puuduta graafikut, et näha päeva väärtust",
+"Vähem segadust: Täna ei korda enam avalehte, Kuu näitab telefonis ainult hetkega päevi ja Trendidel on kolme asemel üks vihje."
 ]);
