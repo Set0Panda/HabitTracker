@@ -768,5 +768,6 @@ addL("et",[
 "Ava Habit Tracker, et laadida tänased harjumused",
 "+{0} veel",
 "Androidi rakendus: avakuva vidin näitab tänaseid harjumusi. Puuduta ühte, et see linnukesega märkida ilma rakendust avamata. Paigalda uus Androidi rakendus ja lisa vidin avakuva vidinate loendist.",
-"Androidi vidin: harjumuste loend kerib nüüd, nii saad märkida kõik tänased. Paigalda selleks uusim Androidi rakendus."
+"Androidi vidin: harjumuste loend kerib nüüd, nii saad märkida kõik tänased. Paigalda selleks uusim Androidi rakendus.",
+"Androidi vidin: puuduta märgitud harjumust, et märge eemaldada. Paigalda selleks uusim Androidi rakendus."
 ]);

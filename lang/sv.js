@@ -768,5 +768,6 @@ addL("sv",[
 "Öppna Habit Tracker för att läsa in dagens vanor",
 "+{0} till",
 "Android-appen: en widget på hemskärmen visar dagens vanor. Tryck på en för att bocka av den utan att öppna appen. Installera den nya Android-appen och lägg sedan till den från hemskärmens widgetlista.",
-"Android-widget: vanelistan går nu att rulla, så du kan bocka av alla dagens vanor. Installera den senaste Android-appen."
+"Android-widget: vanelistan går nu att rulla, så du kan bocka av alla dagens vanor. Installera den senaste Android-appen.",
+"Android-widget: tryck på en avbockad vana för att ta bort bocken. Installera den senaste Android-appen."
 ]);

@@ -768,5 +768,6 @@ addL("fi",[
 "Avaa Habit Tracker ladataksesi tämän päivän tottumukset",
 "+{0} lisää",
 "Android-sovellus: aloitusnäytön widget näyttää tämän päivän tottumukset. Napauta yhtä merkitäksesi sen tehdyksi avaamatta sovellusta. Asenna uusi Android-sovellus ja lisää widget aloitusnäytön widget-luettelosta.",
-"Android-widget: tottumuslista vierii nyt, joten voit merkitä kaikki tämän päivän tottumukset. Asenna uusin Android-sovellus."
+"Android-widget: tottumuslista vierii nyt, joten voit merkitä kaikki tämän päivän tottumukset. Asenna uusin Android-sovellus.",
+"Android-widget: napauta merkittyä tottumusta poistaaksesi merkinnän. Asenna uusin Android-sovellus."
 ]);

@@ -768,5 +768,6 @@ addL("hr",[
 "Otvorite Habit Tracker da učitate današnje navike",
 "+{0} više",
 "Android aplikacija: widget na početnom zaslonu prikazuje današnje navike. Dodirnite jednu da je označite bez otvaranja aplikacije. Instalirajte novu Android aplikaciju pa ga dodajte s popisa widgeta na početnom zaslonu.",
-"Android widget: popis navika sada se pomiče, pa možete označiti sve današnje. Instalirajte najnoviju Android aplikaciju."
+"Android widget: popis navika sada se pomiče, pa možete označiti sve današnje. Instalirajte najnoviju Android aplikaciju.",
+"Android widget: dodirnite označenu naviku da uklonite oznaku. Instalirajte najnoviju Android aplikaciju."
 ]);

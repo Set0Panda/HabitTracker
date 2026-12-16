@@ -768,5 +768,6 @@ addL("it",[
 "Apri Habit Tracker per caricare le abitudini di oggi",
 "+{0} altre",
 "App Android: un widget nella schermata Home mostra le abitudini di oggi. Toccane una per spuntarla senza aprire l'app. Installa la nuova app Android, poi aggiungilo dall'elenco dei widget della schermata Home.",
-"Widget Android: l'elenco delle abitudini ora scorre, così puoi spuntare tutte quelle di oggi. Installa l'app Android più recente."
+"Widget Android: l'elenco delle abitudini ora scorre, così puoi spuntare tutte quelle di oggi. Installa l'app Android più recente.",
+"Widget Android: tocca un'abitudine spuntata per togliere la spunta. Installa l'app Android più recente."
 ]);

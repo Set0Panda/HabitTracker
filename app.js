@@ -195,6 +195,10 @@ function applyBgDays(days,today){
       if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)||typeof nv!=="number"||nv<1||nv>9999)continue;
       const ov=typeof d.h[id]==="number"?d.h[id]:d.h[id]===true?1:0;
       if(ov<nv){d.h[id]=nv;ch=true}}
+    // unticks come only from the home-screen widget (never from the watch): a tap on a ticked plain habit there
+    if(isObj(v.u))for(const id in v.u){const x=habitById(id);
+      if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)||(x&&x.n>1)||!d.h[id])continue;
+      delete d.h[id];ch=true}
     if(ch){d.hs=hs;S.days[k]=d;pushDay(k);n++}
   }
   return n;
@@ -1276,6 +1280,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.8",items:[
+  "Android widget: tap a ticked habit to untick it. Install the newest Android app to get it.",
+ ]},
  {v:"2026-12-16.7",items:[
   "Android widget: the habit list now scrolls, so you can tick every habit due today. Install the newest Android app to get it.",
  ]},

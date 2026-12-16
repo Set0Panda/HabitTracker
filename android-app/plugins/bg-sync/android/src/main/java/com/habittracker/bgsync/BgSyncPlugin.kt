@@ -122,19 +122,24 @@ class BgSyncPlugin : Plugin() {
     fun widgetSet(call: PluginCall) {
         val data = call.getObject("data") ?: run { call.reject("no data"); return }
         val e = BgSync.prefs(context).edit().putString("widget", data.toString())
-        if (call.getBoolean("synced") == true && Widget.queue(context).length() == 0) e.remove("wdone")
+        if (call.getBoolean("synced") == true && Widget.queue(context).length() == 0) { e.remove("wdone"); e.remove("wundo") }
         e.apply()
         Widget.refresh(context)
         call.resolve()
     }
 
-    /** Hand over ticks made on the widget that haven't reached the server yet: {days:{date:{h:{id:1}}}}, and forget them. */
+    /** Hand over ticks made on the widget that haven't reached the server yet: {days:{date:{h:{id:1}, u:{id:1}}}} (h ticks, u unticks), and forget them. */
     @PluginMethod
     fun widgetTake(call: PluginCall) {
         val q = Widget.prune(Widget.queue(context))
         val days = JSObject()
         val it = q.keys()
-        while (it.hasNext()) { val d = it.next(); val o = q.optJSONObject(d) ?: continue; if (o.length() > 0) { val h = JSObject(); h.put("h", o); days.put(d, h) } }
+        while (it.hasNext()) {
+            val d = it.next(); val o = q.optJSONObject(d) ?: continue
+            val h = JSObject(); val u = JSObject(); val k = o.keys()
+            while (k.hasNext()) { val id = k.next(); if (o.optInt(id) == 1) h.put(id, 1) else u.put(id, 1) }
+            if (h.length() + u.length() > 0) { val x = JSObject(); if (h.length() > 0) x.put("h", h); if (u.length() > 0) x.put("u", u); days.put(d, x) }
+        }
         BgSync.prefs(context).edit().remove("wq").apply()
         val r = JSObject(); r.put("days", days)
         call.resolve(r)

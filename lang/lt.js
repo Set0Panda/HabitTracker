@@ -768,5 +768,6 @@ addL("lt",[
 "Atidarykite Habit Tracker, kad įkeltumėte šiandienos įpročius",
 "+{0} daugiau",
 "„Android“ programėlė: pradžios ekrano valdiklis rodo šiandienos įpročius. Bakstelėkite vieną, kad pažymėtumėte jį neatidarę programėlės. Įdiekite naują „Android“ programėlę ir pridėkite valdiklį iš pradžios ekrano valdiklių sąrašo.",
-"„Android“ valdiklis: įpročių sąrašą dabar galima slinkti, tad pažymėsite visus šiandienos įpročius. Įdiekite naujausią „Android“ programėlę."
+"„Android“ valdiklis: įpročių sąrašą dabar galima slinkti, tad pažymėsite visus šiandienos įpročius. Įdiekite naujausią „Android“ programėlę.",
+"„Android“ valdiklis: bakstelėkite pažymėtą įprotį, kad atžymėtumėte. Įdiekite naujausią „Android“ programėlę."
 ]);

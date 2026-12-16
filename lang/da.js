@@ -768,5 +768,6 @@ addL("da",[
 "Åbn Habit Tracker for at hente dagens vaner",
 "+{0} mere",
 "Android-app: en widget på startskærmen viser dagens vaner. Tryk på en for at krydse den af uden at åbne appen. Installer den nye Android-app, og tilføj den fra startskærmens liste over widgets.",
-"Android-widget: vanelisten kan nu rulles, så du kan krydse alle dagens vaner af. Installer den nyeste Android-app for at få det."
+"Android-widget: vanelisten kan nu rulles, så du kan krydse alle dagens vaner af. Installer den nyeste Android-app for at få det.",
+"Android-widget: tryk på en afkrydset vane for at fjerne krydset. Installer den nyeste Android-app for at få det."
 ]);

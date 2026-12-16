@@ -768,5 +768,6 @@ addL("pl",[
 "Otwórz Habit Tracker, aby wczytać dzisiejsze nawyki",
 "+{0} więcej",
 "Aplikacja na Androida: widżet na ekranie głównym pokazuje dzisiejsze nawyki. Dotknij nawyku, aby go odhaczyć bez otwierania aplikacji. Zainstaluj nową aplikację na Androida, a potem dodaj widżet z listy widżetów ekranu głównego.",
-"Widżet na Androida: lista nawyków się teraz przewija, więc odhaczysz wszystkie dzisiejsze. Zainstaluj najnowszą aplikację na Androida."
+"Widżet na Androida: lista nawyków się teraz przewija, więc odhaczysz wszystkie dzisiejsze. Zainstaluj najnowszą aplikację na Androida.",
+"Widżet na Androida: dotknij odhaczonego nawyku, aby cofnąć odhaczenie. Zainstaluj najnowszą aplikację na Androida."
 ]);

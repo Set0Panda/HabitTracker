@@ -768,5 +768,6 @@ addL("sk",[
 "Otvorte Habit Tracker a načítajte dnešné návyky",
 "+{0} ďalšie",
 "Aplikácia pre Android: miniaplikácia na ploche ukazuje dnešné návyky. Ťuknutím návyk odškrtnete bez otvorenia aplikácie. Nainštalujte novú aplikáciu pre Android a pridajte ju zo zoznamu miniaplikácií na ploche.",
-"Miniaplikácia pre Android: zoznam návykov sa teraz posúva, takže odškrtnete všetky dnešné. Nainštalujte najnovšiu aplikáciu pre Android."
+"Miniaplikácia pre Android: zoznam návykov sa teraz posúva, takže odškrtnete všetky dnešné. Nainštalujte najnovšiu aplikáciu pre Android.",
+"Miniaplikácia pre Android: ťuknutím na odškrtnutý návyk odškrtnutie zrušíte. Nainštalujte najnovšiu aplikáciu pre Android."
 ]);

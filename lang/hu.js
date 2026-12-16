@@ -768,5 +768,6 @@ addL("hu",[
 "Nyisd meg a Habit Trackert a mai szokások betöltéséhez",
 "+{0} további",
 "Android-alkalmazás: egy kezdőképernyő-widget mutatja a mai szokásokat. Koppints egyre, hogy az alkalmazás megnyitása nélkül kipipáld. Telepítsd az új Android-alkalmazást, majd add hozzá a kezdőképernyő widgetlistájából.",
-"Android-widget: a szokáslista most görgethető, így minden mai szokást kipipálhatsz. Telepítsd a legújabb Android-alkalmazást."
+"Android-widget: a szokáslista most görgethető, így minden mai szokást kipipálhatsz. Telepítsd a legújabb Android-alkalmazást.",
+"Android-widget: koppints egy kipipált szokásra a pipa eltávolításához. Telepítsd a legújabb Android-alkalmazást."
 ]);

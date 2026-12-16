@@ -40,8 +40,15 @@ object Widget {
     private fun obj(s: String?): JSONObject = try { JSONObject(s ?: "{}") } catch (e: Exception) { JSONObject() }
     fun snapshot(c: Context) = obj(BgSync.prefs(c).getString("widget", null))
     fun queue(c: Context) = obj(BgSync.prefs(c).getString("wq", null))
-    /** Ticks made on the widget, kept so it keeps showing them until the app has caught up: {date:[ids]} */
+    /** Ticks and unticks made on the widget, kept so it keeps showing them until the app has caught up: {date:[ids]} */
     fun ticked(c: Context) = obj(BgSync.prefs(c).getString("wdone", null))
+    fun unticked(c: Context) = obj(BgSync.prefs(c).getString("wundo", null))
+    private fun setIn(o: JSONObject, date: String, id: String, on: Boolean) {
+        val a = o.optJSONArray(date) ?: JSONArray(); val b = JSONArray()
+        for (i in 0 until a.length()) if (a.optString(i) != id) b.put(a.optString(i))
+        if (on) b.put(id)
+        if (b.length() > 0) o.put(date, b) else o.remove(date)
+    }
 
     private fun has(o: JSONObject, date: String, id: String): Boolean {
         val a = o.optJSONArray(date) ?: return false
@@ -76,8 +83,8 @@ object Widget {
         val rv = RemoteViews(c.packageName, R.layout.ht_widget)
         val snap = snapshot(c)
         val today = LocalDate.now().toString()
-        val wd = ticked(c)
-        val day = snap.optJSONObject("days")?.optJSONObject(today)
+        val wd = ticked(c); val wu = unticked(c)
+        val day =snap.optJSONObject("days")?.optJSONObject(today)
         val list = day?.optJSONArray("list") ?: JSONArray()
         openApp(c, 0)?.let { rv.setOnClickPendingIntent(R.id.ht_head, it); rv.setOnClickPendingIntent(R.id.ht_note, it) }
         rv.setTextViewText(R.id.ht_title, snap.optString("title", "Today"))
@@ -95,7 +102,7 @@ object Widget {
         val items = (0 until list.length()).mapNotNull { i ->
             val o = list.optJSONObject(i) ?: return@mapNotNull null
             val id = o.optString("id")
-            Item(id, o.optString("t"), o.optInt("num") == 1, o.optInt("done") == 1 || has(wd, today, id), o.optString("v"))
+            Item(id, o.optString("t"), o.optInt("num") == 1, (o.optInt("done") == 1 || has(wd, today, id)) && !has(wu, today, id), o.optString("v"))
         }
         val done = items.count { it.done }
         rv.setTextViewText(R.id.ht_count, "$done/${items.size}")
@@ -104,7 +111,7 @@ object Widget {
             if (it.num && it.value.isNotEmpty()) "  ·  ${it.value}" else ""
         if (Build.VERSION.SDK_INT >= 31) {
             // a scrolling list of every habit due today. Taps fill in the habit on one shared "tick" broadcast;
-            // ticked habits and number habits have nothing to fill in, so tapping them does nothing (the title opens the app)
+            // tapping ticks or unticks; number habits have nothing to fill in, so tapping them does nothing (the title opens the app)
             ROWS.forEach { rv.setViewVisibility(it, View.GONE) }
             rv.setViewVisibility(R.id.ht_list, View.VISIBLE)
             val b = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(1)
@@ -113,7 +120,7 @@ object Widget {
                 row.setTextViewText(R.id.ht_item, label(it))
                 row.setInt(R.id.ht_item, "setBackgroundResource", if (it.done) R.drawable.ht_row_done else R.drawable.ht_row)
                 row.setTextColor(R.id.ht_item, c.getColor(if (it.done) R.color.ht_muted else R.color.ht_ink))
-                if (!it.done && !it.num) row.setOnClickFillInIntent(R.id.ht_item, Intent().putExtra("id", it.id).putExtra("date", today))
+                if (!it.num) row.setOnClickFillInIntent(R.id.ht_item, Intent().putExtra("id", it.id).putExtra("date", today).putExtra("on", !it.done))
                 b.addItem(it.id.hashCode().toLong() * 31 + (if (it.done) 1 else 0), row)
             }
             rv.setRemoteAdapter(R.id.ht_list, b.build())
@@ -134,8 +141,8 @@ object Widget {
             rv.setTextViewText(row, label(it))
             rv.setInt(row, "setBackgroundResource", if (it.done) R.drawable.ht_row_done else R.drawable.ht_row)
             rv.setTextColor(row, c.getColor(if (it.done) R.color.ht_muted else R.color.ht_ink))
-            val pi = if (it.done || it.num) openApp(c, 100 + i) else {
-                val t = Intent(c, HabitWidget::class.java).setAction(TICK).putExtra("id", it.id).putExtra("date", today)
+            val pi = if (it.num) openApp(c, 100 + i) else {
+                val t = Intent(c, HabitWidget::class.java).setAction(TICK).putExtra("id", it.id).putExtra("date", today).putExtra("on", !it.done)
                 PendingIntent.getBroadcast(c, 200 + i, t, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             }
             pi?.let { p -> rv.setOnClickPendingIntent(row, p) }
@@ -149,12 +156,14 @@ object Widget {
         return rv
     }
 
-    fun tick(c: Context, id: String, date: String) {
+    /** on: tick (true) or untick (false). The queue holds the latest wish per habit: 1 tick, 0 untick. */
+    fun tick(c: Context, id: String, date: String, on: Boolean) {
         if (!Regex("^[A-Za-z0-9_-]{1,40}$").matches(id) || !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(date)) return
         val p = BgSync.prefs(c)
-        val q = prune(queue(c)); val d = q.optJSONObject(date) ?: JSONObject(); d.put(id, 1); q.put(date, d)
-        val wd = prune(ticked(c)); val a = wd.optJSONArray(date) ?: JSONArray(); if (!has(wd, date, id)) a.put(id); wd.put(date, a)
-        p.edit().putString("wq", q.toString()).putString("wdone", wd.toString()).apply()
+        val q = prune(queue(c)); val d = q.optJSONObject(date) ?: JSONObject(); d.put(id, if (on) 1 else 0); q.put(date, d)
+        val wd = prune(ticked(c)); setIn(wd, date, id, on)
+        val wu = prune(unticked(c)); setIn(wu, date, id, !on)
+        p.edit().putString("wq", q.toString()).putString("wdone", wd.toString()).putString("wundo", wu.toString()).apply()
         refresh(c)
         if (p.getString("key", null) != null) {
             val req = OneTimeWorkRequestBuilder<WidgetPostWorker>()
@@ -163,14 +172,14 @@ object Widget {
         }
     }
 
-    /** Remove from the queue exactly what was sent (more taps may have come in meanwhile). */
+    /** Remove from the queue what was sent, unless it was tapped again since (sent: {date:{id:1 or 0}}). */
     @Synchronized fun forget(c: Context, sent: JSONObject) {
         val q = queue(c)
         val it = sent.keys()
         while (it.hasNext()) {
-            val date = it.next(); val ids = sent.optJSONObject(date)?.optJSONObject("h") ?: continue
+            val date = it.next(); val ids = sent.optJSONObject(date) ?: continue
             val d = q.optJSONObject(date) ?: continue
-            val k = ids.keys(); while (k.hasNext()) d.remove(k.next())
+            val k = ids.keys(); while (k.hasNext()) { val id = k.next(); if (d.optInt(id, -1) == ids.optInt(id)) d.remove(id) }
             if (d.length() == 0) q.remove(date)
         }
         BgSync.prefs(c).edit().putString("wq", q.toString()).apply()
@@ -182,7 +191,7 @@ class HabitWidget : AppWidgetProvider() {
 
     override fun onReceive(c: Context, intent: Intent) {
         if (intent.action == Widget.TICK) {
-            Widget.tick(c, intent.getStringExtra("id") ?: return, intent.getStringExtra("date") ?: return)
+            Widget.tick(c, intent.getStringExtra("id") ?: return, intent.getStringExtra("date") ?: return, intent.getBooleanExtra("on", true))
             return
         }
         super.onReceive(c, intent)
@@ -194,13 +203,25 @@ class WidgetPostWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
         val c = applicationContext
         if (BgSync.prefs(c).getString("key", null) == null) return Result.success()   // the app picks the queue up instead
         val q = Widget.prune(Widget.queue(c))
-        val days = JSONObject()
+        // An encrypted journal's upload is sealed and opened by the app, which understands unticks ("u"). The server's own
+        // merge for an unencrypted journal only adds ticks, so there unticks wait in the queue for the app to take.
+        val sealed = (BgSync.prefs(c).getString("pub", "") ?: "").isNotEmpty()
+        val days = JSONObject(); val sent = JSONObject()
         val it = q.keys()
-        while (it.hasNext()) { val date = it.next(); val d = q.optJSONObject(date) ?: continue; if (d.length() > 0) days.put(date, JSONObject().put("h", d)) }
+        while (it.hasNext()) {
+            val date = it.next(); val d = q.optJSONObject(date) ?: continue
+            val h = JSONObject(); val u = JSONObject(); val s = JSONObject()
+            val k = d.keys()
+            while (k.hasNext()) { val id = k.next(); val v = d.optInt(id)
+                if (v == 1) { h.put(id, 1); s.put(id, 1) } else if (sealed) { u.put(id, 1); s.put(id, 0) } }
+            if (s.length() == 0) continue
+            val o = JSONObject(); if (h.length() > 0) o.put("h", h); if (u.length() > 0) o.put("u", u)
+            days.put(date, o); sent.put(date, s)
+        }
         if (days.length() == 0) return Result.success()
         return try {
             BgSync.post(c, days)
-            Widget.forget(c, days)
+            Widget.forget(c, sent)
             Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

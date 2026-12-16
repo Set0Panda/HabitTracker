@@ -768,5 +768,6 @@ addL("ro",[
 "Deschide Habit Tracker ca să încarci obiceiurile de azi",
 "+{0} în plus",
 "Aplicația Android: un widget pe ecranul de pornire arată obiceiurile de azi. Atinge unul ca să-l bifezi fără să deschizi aplicația. Instalează noua aplicație Android, apoi adaugă-l din lista de widgeturi a ecranului de pornire.",
-"Widget Android: lista de obiceiuri se derulează acum, ca să le poți bifa pe toate cele de azi. Instalează cea mai nouă aplicație Android."
+"Widget Android: lista de obiceiuri se derulează acum, ca să le poți bifa pe toate cele de azi. Instalează cea mai nouă aplicație Android.",
+"Widget Android: atinge un obicei bifat ca să anulezi bifa. Instalează cea mai nouă aplicație Android."
 ]);

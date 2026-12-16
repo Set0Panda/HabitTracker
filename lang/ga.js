@@ -768,5 +768,6 @@ addL("ga",[
 "Oscail Habit Tracker chun nósanna an lae inniu a lódáil",
 "+{0} eile",
 "Aip Android: taispeánann giuirléid ar an scáileán baile nósanna an lae inniu. Tapáil ceann chun tic a chur leis gan an aip a oscailt. Suiteáil an aip Android nua, ansin cuir leis é ó liosta giuirléidí do scáileáin bhaile.",
-"Giuirléid Android: scrollaíonn liosta na nósanna anois, ionas gur féidir leat tic a chur le gach nós atá le déanamh inniu. Suiteáil an aip Android is nuaí."
+"Giuirléid Android: scrollaíonn liosta na nósanna anois, ionas gur féidir leat tic a chur le gach nós atá le déanamh inniu. Suiteáil an aip Android is nuaí.",
+"Giuirléid Android: tapáil nós a bhfuil tic leis chun an tic a bhaint. Suiteáil an aip Android is nuaí."
 ]);

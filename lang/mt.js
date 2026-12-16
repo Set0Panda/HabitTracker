@@ -768,5 +768,6 @@ addL("mt",[
 "Iftaħ Habit Tracker biex ittella' d-drawwiet tal-lum",
 "+{0} oħra",
 "App tal-Android: widget fuq l-iskrin ewlieni juri d-drawwiet tal-lum. Agħfas waħda biex timmarkaha mingħajr ma tiftaħ l-app. Installa l-app il-ġdida tal-Android, imbagħad żidu mil-lista tal-widgets tal-iskrin ewlieni.",
-"Widget tal-Android: il-lista tad-drawwiet issa tiskrollja, biex tkun tista' timmarka d-drawwiet kollha tal-lum. Installa l-aħħar app tal-Android."
+"Widget tal-Android: il-lista tad-drawwiet issa tiskrollja, biex tkun tista' timmarka d-drawwiet kollha tal-lum. Installa l-aħħar app tal-Android.",
+"Widget tal-Android: agħfas drawwa mmarkata biex tneħħi l-marka. Installa l-aħħar app tal-Android."
 ]);
