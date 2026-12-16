@@ -722,5 +722,8 @@ addL("it",[
 "Info",
 "Tema",
 "Chiaro",
-"Scuro"
+"Scuro",
+"Il menu Altro è diviso in sezioni, con un cambio rapido del tema e un pulsante ‹ Altro per tornare indietro.",
+"Indietro va dove te lo aspetti: da un giorno aperto in Mese o Anno torna lì, e nei menu torna indietro di una pagina alla volta.",
+"La tua chiave di recupero resta sullo schermo finché non l'hai salvata, e puoi mandartela per email."
 ]);

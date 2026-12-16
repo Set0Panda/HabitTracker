@@ -722,5 +722,8 @@ addL("et",[
 "Teave",
 "Teema",
 "Hele",
-"Tume"
+"Tume",
+"Menüü Veel on jagatud jaotisteks, kiire teemavahetuse ja tagasimineku nupuga ‹ Veel.",
+"Tagasi viib sinna, kuhu ootad: kuust või aastast avatud päevalt naaseb see sinna ning menüüdes liigub ühe lehe kaupa tagasi.",
+"Sinu taastevõti jääb ekraanile, kuni oled selle salvestanud, ja saad selle endale e-postiga saata."
 ]);

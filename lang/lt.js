@@ -722,5 +722,8 @@ addL("lt",[
 "Apie",
 "Tema",
 "Šviesi",
-"Tamsi"
+"Tamsi",
+"Meniu Daugiau suskirstytas į skyrius, su greitu temos perjungikliu ir mygtuku ‹ Daugiau grįžti atgal.",
+"Atgal veda ten, kur tikitės: iš dienos, atidarytos Mėnesyje ar Metuose, grįžta ten, o meniu grįžta po vieną puslapį.",
+"Jūsų atkūrimo raktas lieka ekrane, kol jį išsaugosite, ir galite jį nusiųsti sau el. paštu."
 ]);

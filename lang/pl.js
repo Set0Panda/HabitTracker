@@ -722,5 +722,8 @@ addL("pl",[
 "Informacje",
 "Motyw",
 "Jasny",
-"Ciemny"
+"Ciemny",
+"Menu Więcej jest podzielone na sekcje, z szybkim przełącznikiem motywu i przyciskiem ‹ Więcej do powrotu.",
+"Wstecz prowadzi tam, gdzie się spodziewasz: z dnia otwartego w Miesiącu lub Roku wraca tam, a w menu cofa o jedną stronę naraz.",
+"Twój klucz odzyskiwania zostaje na ekranie, dopóki go nie zapiszesz, i możesz wysłać go sobie e-mailem."
 ]);

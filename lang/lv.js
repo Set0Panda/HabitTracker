@@ -722,5 +722,8 @@ addL("lv",[
 "Par",
 "Motīvs",
 "Gaišs",
-"Tumšs"
+"Tumšs",
+"Izvēlne Vairāk ir sadalīta sadaļās, ar ātru motīva pārslēgu un pogu ‹ Vairāk, lai atgrieztos.",
+"Atpakaļ ved turp, kur gaidi: no dienas, kas atvērta Mēnesī vai Gadā, tā atgriežas tur, un izvēlnēs iet atpakaļ pa vienai lapai.",
+"Tava atkopšanas atslēga paliek ekrānā, līdz esi to saglabājis, un vari to nosūtīt sev e-pastā."
 ]);

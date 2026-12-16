@@ -722,5 +722,8 @@ addL("mt",[
 "Dwar",
 "Tema",
 "Ċar",
-"Skur"
+"Skur",
+"Il-menu Aktar huwa maqsum f'taqsimiet, b'bidla malajra tat-tema u buttuna ‹ Aktar biex tmur lura.",
+"Lura jmur fejn tistenna: minn jum miftuħ mix-Xahar jew mis-Sena jerġa' lura hemm, u fil-menus imur lura paġna paġna.",
+"Iċ-ċavetta tal-irkupru tibqa' fuq l-iskrin sakemm tissejvjaha, u tista' tibgħatha lilek innifsek bl-email."
 ]);

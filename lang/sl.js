@@ -722,5 +722,8 @@ addL("sl",[
 "O aplikaciji",
 "Tema",
 "Svetla",
-"Temna"
+"Temna",
+"Meni Več je razdeljen na razdelke, s hitrim preklopom teme in gumbom ‹ Več za vrnitev.",
+"Nazaj gre tja, kamor pričakujete: z dneva, odprtega v Mesecu ali Letu, se vrne tja, v menijih pa gre nazaj stran za stranjo.",
+"Ključ za obnovitev ostane na zaslonu, dokler ga ne shranite, in lahko ga pošljete sebi po e-pošti."
 ]);

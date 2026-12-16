@@ -1252,6 +1252,10 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16",items:[
+  "The More menu is grouped into sections, with a quick theme switch and a ‹ More button to go back.",
+  "Back goes where you'd expect: from a day opened on Month or Year it returns there, and in menus it steps back one page at a time.",
+  "Your recovery key stays on screen until you've saved it, and you can email it to yourself."]},
  {v:"2026-12-15.2",items:[
   "Your journal is now end-to-end encrypted: it's locked on your device before it's uploaded, so only you can read it, not even the app's owner.",
   "You'll be asked for your password once to switch it on, then shown a recovery key. Save it somewhere safe: it's the only way back in if you forget your password.",

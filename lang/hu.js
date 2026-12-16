@@ -722,5 +722,8 @@ addL("hu",[
 "Névjegy",
 "Téma",
 "Világos",
-"Sötét"
+"Sötét",
+"A Több menü szakaszokra van bontva, gyors témaváltóval és egy ‹ Több gombbal a visszalépéshez.",
+"A Vissza oda visz, ahová várod: a Hónapból vagy Évből megnyitott napról oda tér vissza, a menükben pedig oldalanként lép vissza.",
+"A helyreállítási kulcsod a képernyőn marad, amíg el nem mented, és el is küldheted magadnak e-mailben."
 ]);

@@ -722,5 +722,8 @@ addL("da",[
 "Om",
 "Tema",
 "Lyst",
-"Mørkt"
+"Mørkt",
+"Menuen Mere er delt i afsnit, med et hurtigt temaskift og en ‹ Mere-knap til at gå tilbage.",
+"Tilbage går derhen, hvor du forventer: fra en dag åbnet i Måned eller År vender den tilbage dertil, og i menuer går den én side tilbage ad gangen.",
+"Din gendannelsesnøgle bliver på skærmen, indtil du har gemt den, og du kan sende den til dig selv på mail."
 ]);

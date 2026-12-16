@@ -722,5 +722,8 @@ addL("fi",[
 "Tietoja",
 "Teema",
 "Vaalea",
-"Tumma"
+"Tumma",
+"Lisää-valikko on jaettu osioihin, ja siinä on nopea teeman vaihto ja ‹ Lisää -painike takaisin palaamiseen.",
+"Takaisin vie sinne, minne odotat: Kuukaudesta tai Vuodesta avatulta päivältä se palaa sinne, ja valikoissa se palaa sivu kerrallaan.",
+"Palautusavain pysyy näytöllä, kunnes olet tallentanut sen, ja voit lähettää sen itsellesi sähköpostilla."
 ]);

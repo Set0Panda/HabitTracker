@@ -722,5 +722,8 @@ addL("sk",[
 "O aplikácii",
 "Motív",
 "Svetlý",
-"Tmavý"
+"Tmavý",
+"Ponuka Viac je rozdelená do sekcií, s rýchlym prepínaním motívu a tlačidlom ‹ Viac na návrat.",
+"Späť vedie tam, kam čakáte: zo dňa otvoreného v Mesiaci alebo Roku sa vráti tam a v ponukách ide späť po jednej stránke.",
+"Kľúč na obnovenie zostane na obrazovke, kým si ho neuložíte, a môžete si ho poslať e-mailom."
 ]);

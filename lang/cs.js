@@ -722,5 +722,8 @@ addL("cs",[
 "O aplikaci",
 "Motiv",
 "Světlý",
-"Tmavý"
+"Tmavý",
+"Nabídka Další je rozdělená do sekcí, s rychlým přepínáním motivu a tlačítkem ‹ Další pro návrat.",
+"Zpět vede tam, kam čekáte: ze dne otevřeného v Měsíci nebo Roce se vrátí tam a v nabídkách jde zpět po jedné stránce.",
+"Klíč pro obnovení zůstane na obrazovce, dokud si ho neuložíte, a můžete si ho poslat e-mailem."
 ]);
