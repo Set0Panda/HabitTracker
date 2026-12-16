@@ -775,5 +775,6 @@ addL("hr",[
 "Jednostavniji izbornik Više: fontovi i jezik sada su u Postavkama, a Što je novo i Privatnost pod O aplikaciji.",
 "Nema trenutaka ovaj mjesec",
 "Dodirnite grafikon da vidite vrijednost dana",
-"Manje nereda: Danas više ne ponavlja Početni, Mjesec na mobitelu prikazuje samo dane s trenutkom, a Trendovi imaju jedan savjet umjesto tri."
+"Manje nereda: Danas više ne ponavlja Početni, Mjesec na mobitelu prikazuje samo dane s trenutkom, a Trendovi imaju jedan savjet umjesto tri.",
+"Nezaboravni trenuci na mobitelu: svi dani u mjesecu su se vratili, u kratkom popisu koji se pomiče, otvorenom na današnjem danu."
 ]);

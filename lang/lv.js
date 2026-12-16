@@ -775,5 +775,6 @@ addL("lv",[
 "Vienkāršāka izvēlne Vairāk: fonti un valoda tagad ir sadaļā Iestatījumi, bet Kas jauns un Privātums – sadaļā Par.",
 "Šomēnes nav mirkļu",
 "Pieskarieties diagrammai, lai redzētu dienas vērtību",
-"Mazāk jucekļa: Šodien vairs neatkārto Sākumu, Mēnesis tālrunī rāda tikai dienas ar mirkli, un Tendencēs ir viens padoms trīs vietā."
+"Mazāk jucekļa: Šodien vairs neatkārto Sākumu, Mēnesis tālrunī rāda tikai dienas ar mirkli, un Tendencēs ir viens padoms trīs vietā.",
+"Neaizmirstami mirkļi tālrunī: atgrieztas visas mēneša dienas īsā ritināmā sarakstā, kas atveras pie šodienas."
 ]);

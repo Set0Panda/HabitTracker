@@ -775,5 +775,6 @@ addL("ga",[
 "Roghchlár Tuilleadh níos simplí: tá clónna agus teanga anois faoi Roghanna, agus Nuacht agus Príobháideacht faoi Faoi.",
 "Níl aon nóiméad an mhí seo",
 "Tapáil cairt chun luach lae a fheiceáil",
-"Níos lú bruscair: ní athdhéanann Inniu a thaispeánann an Baile a thuilleadh, ní liostaíonn Mí ar fhón ach laethanta le nóiméad, agus tá leid amháin ag Treochtaí in ionad trí cinn."
+"Níos lú bruscair: ní athdhéanann Inniu a thaispeánann an Baile a thuilleadh, ní liostaíonn Mí ar fhón ach laethanta le nóiméad, agus tá leid amháin ag Treochtaí in ionad trí cinn.",
+"Nóiméid chuimhneacháin ar fhón: tá gach lá den mhí ar ais, i liosta gearr a scrollaíonn tú tríd, oscailte ag an lá inniu."
 ]);

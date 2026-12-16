@@ -775,5 +775,6 @@ addL("mt",[
 "Menu Aktar aktar sempliċi: il-fonts u l-lingwa issa jinsabu f'Preferenzi, u X'hemm ġdid u Privatezza taħt Dwar.",
 "L-ebda mument dan ix-xahar",
 "Agħfas fuq grafika biex tara l-valur ta' ġurnata",
-"Inqas taħwid: Illum m'għadux jirrepeti dak li turi d-Dar, Xahar fuq il-mowbajl juri biss il-jiem b'mument, u x-Xejriet għandhom ħjiel wieħed minflok tlieta."
+"Inqas taħwid: Illum m'għadux jirrepeti dak li turi d-Dar, Xahar fuq il-mowbajl juri biss il-jiem b'mument, u x-Xejriet għandhom ħjiel wieħed minflok tlieta.",
+"Mumenti memorabbli fuq il-mowbajl: il-jiem kollha tax-xahar reġgħu lura, f'lista qasira li tiskrollja, miftuħa fuq illum."
 ]);

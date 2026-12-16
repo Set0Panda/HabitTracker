@@ -775,5 +775,6 @@ addL("sv",[
 "Enklare Mer-meny: typsnitt och språk finns nu under Inställningar, och Nyheter och Integritet under Om.",
 "Inga ögonblick den här månaden",
 "Tryck på ett diagram för att se en dags värde",
-"Mindre röra: Idag upprepar inte längre det Hem visar, Månad på mobilen visar bara dagar med ett ögonblick och Trender har ett tips i stället för tre."
+"Mindre röra: Idag upprepar inte längre det Hem visar, Månad på mobilen visar bara dagar med ett ögonblick och Trender har ett tips i stället för tre.",
+"Minnesvärda ögonblick på mobilen: alla dagar i månaden är tillbaka, i en kort lista du scrollar i, öppnad vid idag."
 ]);

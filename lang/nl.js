@@ -775,5 +775,6 @@ addL("nl",[
 "Eenvoudiger Meer-menu: lettertypes en taal staan nu bij Voorkeuren, Wat is er nieuw en Privacy onder Over.",
 "Geen momenten deze maand",
 "Tik op een grafiek om de waarde van een dag te zien",
-"Minder rommel: Vandaag herhaalt niet meer wat Start laat zien, Maand toont op de telefoon alleen dagen met een moment en Trends heeft één tip in plaats van drie."
+"Minder rommel: Vandaag herhaalt niet meer wat Start laat zien, Maand toont op de telefoon alleen dagen met een moment en Trends heeft één tip in plaats van drie.",
+"Mooie momenten op de telefoon: alle dagen van de maand zijn terug, in een korte lijst om door te scrollen die bij vandaag opent."
 ]);

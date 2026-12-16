@@ -775,5 +775,6 @@ addL("lt",[
 "Paprastesnis meniu Daugiau: šriftai ir kalba dabar yra skiltyje Nuostatos, o Kas naujo ir Privatumas – skiltyje Apie.",
 "Šį mėnesį akimirkų nėra",
 "Palieskite diagramą, kad pamatytumėte dienos reikšmę",
-"Mažiau netvarkos: Šiandien nebekartoja Pradžios, Mėnuo telefone rodo tik dienas su akimirka, o Tendencijose vienas patarimas vietoj trijų."
+"Mažiau netvarkos: Šiandien nebekartoja Pradžios, Mėnuo telefone rodo tik dienas su akimirka, o Tendencijose vienas patarimas vietoj trijų.",
+"Įsimintinos akimirkos telefone: grįžo visos mėnesio dienos – trumpame slenkamame sąraše, atidarytame ties šiandiena."
 ]);

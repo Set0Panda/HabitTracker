@@ -775,5 +775,6 @@ addL("fi",[
 "Yksinkertaisempi Lisää-valikko: fontit ja kieli ovat nyt kohdassa Asetukset, ja Uutta ja Tietosuoja kohdassa Tietoja.",
 "Ei hetkiä tässä kuussa",
 "Napauta kaaviota nähdäksesi päivän arvon",
-"Vähemmän sotkua: Tänään ei enää toista Kotia, Kuukausi näyttää puhelimessa vain päivät, joilla on hetki, ja Trendeissä on yksi vihje kolmen sijaan."
+"Vähemmän sotkua: Tänään ei enää toista Kotia, Kuukausi näyttää puhelimessa vain päivät, joilla on hetki, ja Trendeissä on yksi vihje kolmen sijaan.",
+"Muistettavat hetket puhelimessa: kaikki kuun päivät ovat taas mukana lyhyessä vieritettävässä listassa, joka avautuu tämän päivän kohdalta."
 ]);

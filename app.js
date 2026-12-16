@@ -1012,13 +1012,11 @@ function renderJournal(){
   setMTitle(MONTHS[m]+" "+y);
   $("mantra").textContent=mantraFor(mk);
   let h="";
-  // on a phone the list sits above the grid, so only the days with a moment (and today) get a line, not 31 mostly empty ones
-  const short=matchMedia("(max-width:980px)").matches;let shown=0;
+  // on a phone the list sits above the grid, so it's a short box you scroll through (CSS), opened at today
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d)),t=isNow&&d===td?"tdy":"";
-    if(short&&!(e&&e.m)&&!t)continue;shown++;
     h+=`<span class="${t}" data-go="${d}" title="Open this day">${d}</span><input data-d="${d}" maxlength="200" class="${t}" value="${esc(e?e.m:"")}" title="${esc(e?e.m:"")}" aria-label="Memorable moment, day ${d}">`}
-  if(short&&!shown)h=`<p class="mmnone">No moments this month</p>`;
   $("mm").innerHTML=h;
+  { const mm=$("mm"),t=mm.querySelector("span.tdy");if(mm.scrollHeight>mm.clientHeight+1)mm.scrollTop=t?Math.max(0,mm.scrollTop+t.getBoundingClientRect().top-mm.getBoundingClientRect().top-mm.clientHeight/2):0 }
   $("mm").querySelectorAll("span").forEach(s=>s.onclick=()=>{showDay(new Date(y,m,+s.dataset.go))});
   $("mm").querySelectorAll("input").forEach(i=>i.onchange=()=>{const k=dk(y,m,+i.dataset.d);day(k).m=i.value;pushDay(k);renderHUD(true);renderQuests()});
   document.querySelector(".page.right .sleep").style.display=O.f.s?"":"none";
@@ -1273,6 +1271,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.11",items:[
+  "Memorable moments on a phone: every day of the month is back, in a short list you scroll through, opened at today.",
+ ]},
  {v:"2026-12-16.10",items:[
   "Less clutter: Today no longer repeats what Home shows, Month on a phone lists only days with a moment, and Trends has one tap hint instead of three.",
  ]},

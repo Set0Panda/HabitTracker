@@ -775,5 +775,6 @@ addL("sk",[
 "Jednoduchšia ponuka Viac: písma a jazyk sú teraz v Predvoľbách, Čo je nové a Súkromie v časti O aplikácii.",
 "Tento mesiac žiadne momenty",
 "Ťuknite na graf a uvidíte hodnotu dňa",
-"Menej neporiadku: Dnes už neopakuje Domov, Mesiac na telefóne ukazuje len dni s momentom a Trendy majú jednu nápovedu namiesto troch."
+"Menej neporiadku: Dnes už neopakuje Domov, Mesiac na telefóne ukazuje len dni s momentom a Trendy majú jednu nápovedu namiesto troch.",
+"Nezabudnuteľné momenty na telefóne: všetky dni mesiaca sú späť v krátkom posúvateľnom zozname, ktorý sa otvorí pri dnešku."
 ]);

@@ -775,5 +775,6 @@ addL("hu",[
 "Egyszerűbb Több menü: a betűtípus és a nyelv most a Beállításokban van, az Újdonságok és az Adatvédelem pedig a Névjegy alatt.",
 "Ebben a hónapban nincs pillanat",
 "Koppints egy diagramra egy nap értékéért",
-"Kevesebb zsúfoltság: a Ma már nem ismétli a Kezdőlapot, a Hónap telefonon csak a pillanatos napokat mutatja, a Trendeknél pedig három helyett egy tipp van."
+"Kevesebb zsúfoltság: a Ma már nem ismétli a Kezdőlapot, a Hónap telefonon csak a pillanatos napokat mutatja, a Trendeknél pedig három helyett egy tipp van.",
+"Emlékezetes pillanatok telefonon: a hónap minden napja visszakerült egy rövid, görgethető listába, amely a mai napnál nyílik meg."
 ]);

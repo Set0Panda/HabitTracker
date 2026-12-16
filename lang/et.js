@@ -775,5 +775,6 @@ addL("et",[
 "Lihtsam Veel-menüü: fondid ja keel on nüüd jaotises Eelistused, Mis on uut ja Privaatsus jaotises Teave.",
 "Sel kuul hetki pole",
 "Puuduta graafikut, et näha päeva väärtust",
-"Vähem segadust: Täna ei korda enam avalehte, Kuu näitab telefonis ainult hetkega päevi ja Trendidel on kolme asemel üks vihje."
+"Vähem segadust: Täna ei korda enam avalehte, Kuu näitab telefonis ainult hetkega päevi ja Trendidel on kolme asemel üks vihje.",
+"Meeldejäävad hetked telefonis: kõik kuu päevad on tagasi lühikeses keritavas loendis, mis avaneb tänase juures."
 ]);

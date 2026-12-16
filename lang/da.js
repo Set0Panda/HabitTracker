@@ -775,5 +775,6 @@ addL("da",[
 "Enklere Mere-menu: skrifttyper og sprog ligger nu under Indstillinger, og Nyheder og Privatliv under Om.",
 "Ingen øjeblikke denne måned",
 "Tryk på et diagram for at se en dags værdi",
-"Mindre rod: I dag gentager ikke længere det, Hjem viser, Måned på telefonen viser kun dage med et øjeblik, og Tendenser har ét tip i stedet for tre."
+"Mindre rod: I dag gentager ikke længere det, Hjem viser, Måned på telefonen viser kun dage med et øjeblik, og Tendenser har ét tip i stedet for tre.",
+"Mindeværdige øjeblikke på telefonen: alle månedens dage er tilbage i en kort liste, du kan rulle i, åbnet ved i dag."
 ]);

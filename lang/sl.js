@@ -775,5 +775,6 @@ addL("sl",[
 "Preprostejši meni Več: pisave in jezik so zdaj v Nastavitvah, Kaj je novega in Zasebnost pa pod O aplikaciji.",
 "Ta mesec ni trenutkov",
 "Tapnite graf, da vidite vrednost dneva",
-"Manj nereda: Danes ne ponavlja več Domov, Mesec na telefonu prikaže le dneve s trenutkom, Trendi pa imajo en namig namesto treh."
+"Manj nereda: Danes ne ponavlja več Domov, Mesec na telefonu prikaže le dneve s trenutkom, Trendi pa imajo en namig namesto treh.",
+"Nepozabni trenutki na telefonu: vsi dnevi v mesecu so spet tu, v kratkem seznamu za pomikanje, odprtem pri današnjem dnevu."
 ]);

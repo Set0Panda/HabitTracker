@@ -775,5 +775,6 @@ addL("pl",[
 "Prostsze menu Więcej: czcionki i język są teraz w sekcji Preferencje, a Co nowego i Prywatność w sekcji Informacje.",
 "Brak chwil w tym miesiącu",
 "Dotknij wykresu, aby zobaczyć wartość z danego dnia",
-"Mniej bałaganu: Dziś nie powtarza już Startu, Miesiąc na telefonie pokazuje tylko dni z chwilą, a Trendy mają jedną podpowiedź zamiast trzech."
+"Mniej bałaganu: Dziś nie powtarza już Startu, Miesiąc na telefonie pokazuje tylko dni z chwilą, a Trendy mają jedną podpowiedź zamiast trzech.",
+"Niezapomniane chwile na telefonie: wróciły wszystkie dni miesiąca, w krótkiej przewijanej liście otwartej na dzisiejszym dniu."
 ]);
