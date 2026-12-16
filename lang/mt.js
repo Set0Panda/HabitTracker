@@ -726,5 +726,6 @@ addL("mt",[
 "Il-menu Aktar huwa maqsum f'taqsimiet, b'bidla malajra tat-tema u buttuna ‹ Aktar biex tmur lura.",
 "Lura jmur fejn tistenna: minn jum miftuħ mix-Xahar jew mis-Sena jerġa' lura hemm, u fil-menus imur lura paġna paġna.",
 "Iċ-ċavetta tal-irkupru tibqa' fuq l-iskrin sakemm tissejvjaha, u tista' tibgħatha lilek innifsek bl-email.",
-"Id-dati issa dejjem jidhru bil-Ġorġjan, bil-Malti u bl-Irlandiż meta tuża l-app f'dawn il-lingwi, anke fuq apparat li ma fihomx."
+"Id-dati issa dejjem jidhru bil-Ġorġjan, bil-Malti u bl-Irlandiż meta tuża l-app f'dawn il-lingwi, anke fuq apparat li ma fihomx.",
+"\"Verżjoni ġdida hija lesta\" issa tidher biss meta l-app tiegħek tkun verament skaduta, u X'hemm ġdid jibqa' sakemm tagħlqu, anke jekk terġa' ttella' l-paġna."
 ]);

@@ -726,5 +726,6 @@ addL("it",[
 "Il menu Altro è diviso in sezioni, con un cambio rapido del tema e un pulsante ‹ Altro per tornare indietro.",
 "Indietro va dove te lo aspetti: da un giorno aperto in Mese o Anno torna lì, e nei menu torna indietro di una pagina alla volta.",
 "La tua chiave di recupero resta sullo schermo finché non l'hai salvata, e puoi mandartela per email.",
-"Le date ora appaiono sempre in georgiano, maltese e irlandese quando usi l'app in queste lingue, anche sui dispositivi che non le includono."
+"Le date ora appaiono sempre in georgiano, maltese e irlandese quando usi l'app in queste lingue, anche sui dispositivi che non le includono.",
+"\"È pronta una nuova versione\" ora appare solo quando la tua app è davvero vecchia, e Novità resta finché non la chiudi, anche se ricarichi."
 ]);

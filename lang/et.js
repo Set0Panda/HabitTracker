@@ -726,5 +726,6 @@ addL("et",[
 "Menüü Veel on jagatud jaotisteks, kiire teemavahetuse ja tagasimineku nupuga ‹ Veel.",
 "Tagasi viib sinna, kuhu ootad: kuust või aastast avatud päevalt naaseb see sinna ning menüüdes liigub ühe lehe kaupa tagasi.",
 "Sinu taastevõti jääb ekraanile, kuni oled selle salvestanud, ja saad selle endale e-postiga saata.",
-"Kuupäevad kuvatakse nüüd alati gruusia, malta ja iiri keeles, kui kasutad rakendust neis keeltes, ka seadmetes, kus neid keeli pole."
+"Kuupäevad kuvatakse nüüd alati gruusia, malta ja iiri keeles, kui kasutad rakendust neis keeltes, ka seadmetes, kus neid keeli pole.",
+"„Uus versioon on valmis“ ilmub nüüd ainult siis, kui sinu rakendus on tõesti vananenud, ja „Mis on uut“ jääb alles, kuni selle sulged, isegi kui lehe uuesti laadid."
 ]);

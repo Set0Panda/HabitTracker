@@ -726,5 +726,6 @@ addL("pl",[
 "Menu Więcej jest podzielone na sekcje, z szybkim przełącznikiem motywu i przyciskiem ‹ Więcej do powrotu.",
 "Wstecz prowadzi tam, gdzie się spodziewasz: z dnia otwartego w Miesiącu lub Roku wraca tam, a w menu cofa o jedną stronę naraz.",
 "Twój klucz odzyskiwania zostaje na ekranie, dopóki go nie zapiszesz, i możesz wysłać go sobie e-mailem.",
-"Daty są teraz zawsze wyświetlane po gruzińsku, maltańsku i irlandzku, gdy używasz aplikacji w tych językach, nawet na urządzeniach, które ich nie mają."
+"Daty są teraz zawsze wyświetlane po gruzińsku, maltańsku i irlandzku, gdy używasz aplikacji w tych językach, nawet na urządzeniach, które ich nie mają.",
+"„Nowa wersja jest gotowa” pojawia się teraz tylko wtedy, gdy aplikacja naprawdę jest nieaktualna, a Co nowego zostaje, dopóki go nie zamkniesz, nawet po odświeżeniu."
 ]);

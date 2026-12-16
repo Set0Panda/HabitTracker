@@ -726,5 +726,6 @@ addL("lt",[
 "Meniu Daugiau suskirstytas į skyrius, su greitu temos perjungikliu ir mygtuku ‹ Daugiau grįžti atgal.",
 "Atgal veda ten, kur tikitės: iš dienos, atidarytos Mėnesyje ar Metuose, grįžta ten, o meniu grįžta po vieną puslapį.",
 "Jūsų atkūrimo raktas lieka ekrane, kol jį išsaugosite, ir galite jį nusiųsti sau el. paštu.",
-"Datos dabar visada rodomos gruzinų, maltiečių ir airių kalbomis, kai naudojate programėlę šiomis kalbomis, net įrenginiuose, kuriuose jų nėra."
+"Datos dabar visada rodomos gruzinų, maltiečių ir airių kalbomis, kai naudojate programėlę šiomis kalbomis, net įrenginiuose, kuriuose jų nėra.",
+"„Paruošta nauja versija“ dabar rodoma tik tada, kai jūsų programėlė tikrai pasenusi, o „Kas naujo“ lieka, kol jį uždarysite, net jei perkrausite."
 ]);

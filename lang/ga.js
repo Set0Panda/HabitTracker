@@ -726,5 +726,6 @@ addL("ga",[
 "Tá an roghchlár Tuilleadh roinnte ina chodanna, le malartú téama tapa agus cnaipe ‹ Tuilleadh le dul ar ais.",
 "Téann Siar áit a mbeifeá ag súil leis: ó lá a osclaíodh ó Mí nó Bliain filleann sé ansin, agus i roghchláir téann sé siar leathanach amháin ag an am.",
 "Fanann d'eochair aisghabhála ar an scáileán go dtí go sábhálann tú í, agus is féidir leat í a sheoladh chugat féin ar ríomhphost.",
-"Taispeántar dátaí i gcónaí anois i Seoirsis, i Máltais agus i nGaeilge nuair a úsáideann tú an aip sna teangacha sin, fiú ar ghléasanna nach bhfuil siad orthu."
+"Taispeántar dátaí i gcónaí anois i Seoirsis, i Máltais agus i nGaeilge nuair a úsáideann tú an aip sna teangacha sin, fiú ar ghléasanna nach bhfuil siad orthu.",
+"Ní thaispeántar \"Tá leagan nua réidh\" anois ach nuair atá d'aip as dáta i ndáiríre, agus fanann Cad atá nua go dtí go ndúnann tú é, fiú má athlódálann tú."
 ]);

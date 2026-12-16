@@ -726,5 +726,6 @@ addL("cs",[
 "Nabídka Další je rozdělená do sekcí, s rychlým přepínáním motivu a tlačítkem ‹ Další pro návrat.",
 "Zpět vede tam, kam čekáte: ze dne otevřeného v Měsíci nebo Roce se vrátí tam a v nabídkách jde zpět po jedné stránce.",
 "Klíč pro obnovení zůstane na obrazovce, dokud si ho neuložíte, a můžete si ho poslat e-mailem.",
-"Data se nyní vždy zobrazují gruzínsky, maltsky a irsky, když aplikaci používáte v těchto jazycích, i na zařízeních, která je nemají."
+"Data se nyní vždy zobrazují gruzínsky, maltsky a irsky, když aplikaci používáte v těchto jazycích, i na zařízeních, která je nemají.",
+"„Je připravena nová verze“ se teď zobrazí jen tehdy, když je vaše aplikace opravdu zastaralá, a Co je nového zůstane, dokud ho nezavřete, i když stránku znovu načtete."
 ]);

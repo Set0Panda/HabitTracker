@@ -726,5 +726,6 @@ addL("sk",[
 "Ponuka Viac je rozdelená do sekcií, s rýchlym prepínaním motívu a tlačidlom ‹ Viac na návrat.",
 "Späť vedie tam, kam čakáte: zo dňa otvoreného v Mesiaci alebo Roku sa vráti tam a v ponukách ide späť po jednej stránke.",
 "Kľúč na obnovenie zostane na obrazovke, kým si ho neuložíte, a môžete si ho poslať e-mailom.",
-"Dátumy sa teraz vždy zobrazujú po gruzínsky, maltsky a írsky, keď aplikáciu používate v týchto jazykoch, aj na zariadeniach, ktoré ich nemajú."
+"Dátumy sa teraz vždy zobrazujú po gruzínsky, maltsky a írsky, keď aplikáciu používate v týchto jazykoch, aj na zariadeniach, ktoré ich nemajú.",
+"„Nová verzia je pripravená“ sa teraz zobrazí len vtedy, keď je vaša aplikácia naozaj zastaraná, a Čo je nové zostane, kým ho nezavriete, aj keď stránku znova načítate."
 ]);

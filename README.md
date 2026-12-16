@@ -13,7 +13,7 @@ Plain static files: no build step.
 | `PRIVACY.md` | Plain-English privacy notice (also in the app under More → Privacy) |
 | `supabase/schema.sql` | Database tables, privacy rules and storage limits. Safe to re-run |
 | `supabase/rls_test.sql` | Optional self-test that tries to read other users' data |
-| `sw.js`, `manifest.webmanifest`, `icons/` | Make it installable and offline-capable |
+| `sw.js`, `version.js`, `manifest.webmanifest`, `icons/` | Make it installable and offline-capable |
 | `vendor/supabase.js` | Supabase client, vendored so the app has no CDN dependency |
 
 ## Setup (about 10 minutes)
@@ -66,4 +66,4 @@ Every change people will notice goes out with a note in What's new, in every lan
 
 1. Add an entry at the top of `WHATS_NEW` in `app.js` (`v:"YYYY-MM-DD"`, newest first). It pops up once after the update and stays under More → What's new.
 2. Put the same lines in a tab-separated file, one line per language code (`en` first), and run `perl tools/add-strings.pl that-file.tsv`. The script refuses to run if a language is missing.
-3. Bump the cache version in `sw.js` so phones fetch the new files.
+3. Bump `APP_VERSION` in `version.js`. Phones then fetch the new files, and an app left open in the background offers to reload.

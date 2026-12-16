@@ -1,6 +1,7 @@
 ﻿// Offline app shell. Supabase API calls are cross-origin and always go to the network.
-const CACHE = "habit-journal-v105";
-const SHELL = ["./", "index.html", "i18n.js", "app.js", "config.js", "manifest.webmanifest", "vendor/supabase.js", "fonts/nunito-latin-wght.woff2", "icons/icon-192.png", "icons/icon-512.png"];
+importScripts("version.js");                 // sets APP_VERSION: bump it there, not here
+const CACHE = "habit-journal-v" + self.APP_VERSION;
+const SHELL = ["./", "index.html", "version.js", "i18n.js", "app.js", "config.js", "manifest.webmanifest", "vendor/supabase.js", "fonts/nunito-latin-wght.woff2", "icons/icon-192.png", "icons/icon-512.png"];
 const SLOW_MS = 3500; // on a slow or patchy connection, open from the saved copy after this long
 
 self.addEventListener("install", e => {
@@ -10,6 +11,8 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// an open page asks which version this is, to know whether it is running older code
+self.addEventListener("message", e => { if (e.data === "version?" && e.source) e.source.postMessage({ version: self.APP_VERSION }); });
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;

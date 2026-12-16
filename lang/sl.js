@@ -726,5 +726,6 @@ addL("sl",[
 "Meni Več je razdeljen na razdelke, s hitrim preklopom teme in gumbom ‹ Več za vrnitev.",
 "Nazaj gre tja, kamor pričakujete: z dneva, odprtega v Mesecu ali Letu, se vrne tja, v menijih pa gre nazaj stran za stranjo.",
 "Ključ za obnovitev ostane na zaslonu, dokler ga ne shranite, in lahko ga pošljete sebi po e-pošti.",
-"Datumi so zdaj vedno prikazani v gruzijščini, malteščini in irščini, ko aplikacijo uporabljate v teh jezikih, tudi na napravah, ki jih nimajo."
+"Datumi so zdaj vedno prikazani v gruzijščini, malteščini in irščini, ko aplikacijo uporabljate v teh jezikih, tudi na napravah, ki jih nimajo.",
+"»Nova različica je pripravljena« se zdaj prikaže le, ko je vaša aplikacija res zastarela, Kaj je novega pa ostane, dokler ga ne zaprete, tudi če ponovno naložite."
 ]);

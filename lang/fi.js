@@ -726,5 +726,6 @@ addL("fi",[
 "Lisää-valikko on jaettu osioihin, ja siinä on nopea teeman vaihto ja ‹ Lisää -painike takaisin palaamiseen.",
 "Takaisin vie sinne, minne odotat: Kuukaudesta tai Vuodesta avatulta päivältä se palaa sinne, ja valikoissa se palaa sivu kerrallaan.",
 "Palautusavain pysyy näytöllä, kunnes olet tallentanut sen, ja voit lähettää sen itsellesi sähköpostilla.",
-"Päivämäärät näkyvät nyt aina georgiaksi, maltaksi ja iiriksi, kun käytät sovellusta näillä kielillä, myös laitteissa, joissa niitä ei ole."
+"Päivämäärät näkyvät nyt aina georgiaksi, maltaksi ja iiriksi, kun käytät sovellusta näillä kielillä, myös laitteissa, joissa niitä ei ole.",
+"\"Uusi versio on valmis\" näkyy nyt vain, kun sovelluksesi on oikeasti vanhentunut, ja Uutta-ikkuna pysyy, kunnes suljet sen, vaikka lataisit sivun uudelleen."
 ]);

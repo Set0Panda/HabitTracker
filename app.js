@@ -1122,8 +1122,9 @@ let lastFocus=null;
 // While a sheet or the setup wizard is open, everything behind it is inert: Tab and screen readers stay inside it.
 function setBackdrop(on){for(const s of [".hud","main",".nav"]){const e=document.querySelector(s);if(e)e.inert=on}}
 // Sheets opened from More get a "‹ More" button, and the phone's Back returns to More; Done still closes everything.
-let modalParent=null;
+let modalParent=null,wnOpen=false;
 function openModal(html){
+  wnSeen();   // another sheet replaces What's new: it was seen
   if(modalParent&&!html.includes("data-back>"))html=`<button class="mback" id="mback" aria-label="Back to More">${ic("back")}<span>More</span></button>`+html;
   if(typeof closeEmoji==="function")closeEmoji();
   // one history entry per open sheet, so the phone's Back button closes the sheet instead of leaving the app
@@ -1133,7 +1134,7 @@ function openModal(html){
   if($("mback"))$("mback").onclick=()=>{const p=modalParent;if(p)p()};
   const f=$("modal").querySelector("input,button");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus();
 }
-function doClose(){modalParent=null;setTimeout(rcGuard,0);if(typeof closeEmoji==="function")closeEmoji();$("ov").classList.remove("show");setBackdrop(typeof obOpen==="function"&&!!obOpen());pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
+function doClose(){wnSeen();modalParent=null;setTimeout(rcGuard,0);if(typeof closeEmoji==="function")closeEmoji();$("ov").classList.remove("show");setBackdrop(typeof obOpen==="function"&&!!obOpen());pending=false;render();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
 function rcGuard(){if(E2E.rcShow)setTimeout(()=>{if(E2E.rcShow&&!modalOpen())recoveryModal(E2E.rcShow.rc,E2E.rcShow.first)},80)}
 function closeModal(){modalParent=null;if(history.state&&history.state.m)history.back();else doClose()}
 // History stack: [root] [home = Home screen] [today/month/year view] [sheet]. So Back closes a sheet, then returns to Home,
@@ -1252,6 +1253,8 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.3",items:[
+  "\"A new version is ready\" now only appears when your app really is out of date, and What's new stays until you close it, even if you reload."]},
  {v:"2026-12-16.2",items:[
   "Dates now always show in Georgian, Maltese and Irish when you use the app in those languages, even on devices that don't include them.",]},
  {v:"2026-12-16",items:[
@@ -1273,8 +1276,9 @@ function whatsNewModal(since){
   openModal(`<h2>What's new</h2>${list.map(e=>`<h3 class="wnd">${esc(new Date(e.v.slice(0,10)+"T12:00").toLocaleDateString(LOC,{day:"numeric",month:"long",year:"numeric"}))}</h3><ul class="wn">${e.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
    <div class="rowm"><button class="btn pri" id="wnok">Nice</button></div>`);
   $("wnok").onclick=closeModal;
-  try{localStorage.setItem(WN_KEY,WHATS_NEW[0].v)}catch(e){}
+  wnOpen=true;   // counted as seen once it is closed, so a reload while it is open doesn't lose it
 }
+function wnSeen(){if(!wnOpen)return;wnOpen=false;try{localStorage.setItem(WN_KEY,WHATS_NEW[0].v)}catch(e){}}
 function maybeWhatsNew(tries){
   const latest=WHATS_NEW[0].v;let seen=null;try{seen=localStorage.getItem(WN_KEY)}catch(e){}
   if(seen===latest)return;
@@ -2628,10 +2632,14 @@ $("mtitle").title="Back to this month";$("mtitle").style.cursor="pointer";
 $("mtitle").onclick=()=>{cur=new Date();cur.setDate(1);render()};
 $("mnow").onclick=()=>{cur=new Date();cur.setDate(1);render()};
 $("mrecap").onclick=()=>recapModal(`${cur.getFullYear()}-${pad(cur.getMonth()+1)}`);
+let updOffered=false;
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   const hadCtl=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl)toast("A new version is ready","Reload",()=>location.reload(),12000)});
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  // A new offline copy took over. The app opens from the network, so usually this page already runs the new
+  // version: only offer Reload when it really is older (e.g. it was left open in the background).
+  navigator.serviceWorker.addEventListener("message",e=>{const v=e.data&&e.data.version;if(v&&self.APP_VERSION&&v!==self.APP_VERSION&&!updOffered){updOffered=true;toast("A new version is ready","Reload",()=>location.reload(),12000)}});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage("version?")});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});   // "none": also re-check version.js for updates
 }
 // left the app open overnight? when it comes back on a new day, move to the new "today"
 let lastToday=dkDate(new Date());
