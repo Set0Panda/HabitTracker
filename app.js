@@ -521,9 +521,7 @@ function streakInfo(id){
   return{n,risk:risk&&n>0};
 }
 const streak=id=>streakInfo(id).n;
-const streakTxt=x=>{const s=streakInfo(x),u=isWk(x)?"week":"day";return s.n?`🔥 ${s.n} ${u}${s.n>1?"s":""}`+(s.risk?" · "+tr(isWk(x)?"⚠ don't miss this week":"⚠ don't miss today"):""):"No streak yet"};
-// the same rule over a list of days in order: longest streak. on(k): 1 done, 0 missed, null skipped (rest, not due)
-function graceBest(keys,on){let run=0,best=0,miss=false;for(const k of keys){const v=on(k);if(v===1){run++;miss=false;best=Math.max(best,run)}else if(v===0){if(miss)run=0;miss=true}}return best}
+const streakTxt=(x,noRisk)=>{const s=streakInfo(x),u=isWk(x)?"week":"day";return s.n?`🔥 ${s.n} ${u}${s.n>1?"s":""}`+(s.risk&&!noRisk?" · "+tr(isWk(x)?"⚠ don't miss this week":"⚠ don't miss today"):""):"No streak yet"};
 function toast(t,label,fn,ms){
   const e=$("toast");e.textContent=t;e.classList.toggle("act",!!fn);
   if(fn){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{e.classList.remove("show");fn()};e.appendChild(b)}
@@ -1534,7 +1532,7 @@ function weekRows(s,p){
   if(s.best)rows.push(["Best habit",nm(s.best.x),Math.round(s.best.pct*100)+"% of due days"]);
   if(s.worst)rows.push(["Needs work",nm(s.worst.x),Math.round(s.worst.pct*100)+"% of due days"]);
   const top=habitsForDay(dkDate(new Date())).map(x=>[x,streakInfo(x)]).filter(([,i])=>i.n>=2).sort((a,b)=>b[1].n*(isWk(b[0])?7:1)-a[1].n*(isWk(a[0])?7:1))[0];
-  if(top)rows.push(["Top streak",nm(top[0]),streakTxt(top[0])]);
+  if(top)rows.push(["Top streak",nm(top[0]),streakTxt(top[0],1)]);
   if(s.sleep!=null)rows.push(["Average sleep",s.sleep.toFixed(1)+"h",""]);
   if(s.steps!=null)rows.push(["Average steps",Math.round(s.steps).toLocaleString(LOC),"a day"]);
   if(s.wn>=2){const c=s.w1-s.w0;rows.push(["Weight",(c>0?"+":"")+c.toFixed(1)+" "+O.unit,s.w0.toFixed(1)+" → "+s.w1.toFixed(1)])}
@@ -1583,7 +1581,7 @@ function insights(){
   const out=[],O=opts();
   const pctDay=k=>{const n=countedFor(k).length,c=doneCount(k);if(!n||(isRest(k)&&!c))return null;return c/n};
   const days=keys.filter(k=>pctDay(k)!=null);
-  const res={enough:days.length>=14,list:out,days:days.length};
+  const res={enough:!!startK()&&days.length>=14,list:out,days:days.length};
   if(!res.enough){_insK=sig;return _ins=res}
   const nextK=k=>{const t=dateOfK(k);t.setDate(t.getDate()+1);return dkDate(t)};
   const sleep=k=>{const e=peek(k);return e&&+e.s>0?+e.s:null},steps=k=>{const e=peek(k);return e&&+e.st>0?+e.st:null};
@@ -1594,7 +1592,7 @@ function insights(){
   // 2. weekday: the strongest day overall
   {const by=[[],[],[],[],[],[],[]];for(const k of days)by[wdOf(k)].push(pctDay(k));
    let best=null;for(let w=0;w<7;w++){if(by[w].length<4)continue;const rest=by.filter((_,j)=>j!==w).flat();if(rest.length<8)continue;const t=tStat(by[w],rest),dd=mean(by[w])-mean(rest);if(t>=3&&dd>=.15&&(!best||t>best.t))best={w,t,a:mean(by[w]),b:mean(rest)}}
-   if(best)add(best.t/3,"wday",tf("Your strongest day is {0}: {1}% of habits done, vs {2}% on other days.",cap1(new Date(2026,0,4+best.w).toLocaleDateString(LOC,{weekday:"long"})),pc(best.a),pc(best.b)))}
+   if(best)add(best.t/3,"wday",tf("Your strongest day is {0}: {1}% of habits done, vs {2}% on other days.",new Date(2026,0,4+best.w).toLocaleDateString(LOC,{weekday:"long"}),pc(best.a),pc(best.b)))}
   // 3. the last 4 weeks against the 4 before
   {const a=days.filter(k=>k>=dkDate(new Date(Date.now()-28*864e5))).map(pctDay),b=days.filter(k=>k<dkDate(new Date(Date.now()-28*864e5))&&k>=dkDate(new Date(Date.now()-56*864e5))).map(pctDay);
    if(a.length>=10&&b.length>=10){const t=tStat(a,b),dd=pc(mean(a))-pc(mean(b));if(Math.abs(t)>=2.5&&Math.abs(dd)>=8)add(t/2.5*.8,"trend",tf(dd>0?"Over the last 4 weeks you've done {0}% of your habits, up {1} points on the 4 weeks before.":"Over the last 4 weeks you've done {0}% of your habits, down {1} points on the 4 weeks before.",pc(mean(a)),Math.abs(dd)))}}
@@ -1618,7 +1616,7 @@ function insights(){
     {let worst=null;for(let w=0;w<7;w++){const on=dk.filter(k=>wdOf(k)===w),off=dk.filter(k=>wdOf(k)!==w);if(on.length<4||off.length<8)continue;
        const h1=on.filter(k=>doneOn(x,k)).length,h2=off.filter(k=>doneOn(x,k)).length,z=zStat(h1,on.length,h2,off.length),dd=h1/on.length-h2/off.length;
        if(z<=-3.3&&dd<=-.25&&(!worst||z<worst.z))worst={w,z,a:h1/on.length,b:h2/off.length}}
-     if(worst)add(worst.z/3.3,"slip",tf("{0}: your weakest day is {1}, with {2}% done vs {3}% on other days.",nm(x),cap1(new Date(2026,0,4+worst.w).toLocaleDateString(LOC,{weekday:"long"})),pc(worst.a),pc(worst.b)))}
+     if(worst)add(worst.z/3.3,"slip",tf("{0}: your weakest day is {1}, with {2}% done vs {3}% on other days.",nm(x),new Date(2026,0,4+worst.w).toLocaleDateString(LOC,{weekday:"long"}),pc(worst.a),pc(worst.b)))}
   }
   // 7. habits that go together: the strongest partner for each habit
   const seenPair=new Set();
