@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 import androidx.work.Constraints
@@ -82,6 +83,7 @@ object Widget {
         rv.setTextViewText(R.id.ht_title, snap.optString("title", "Today"))
         if (day == null || list.length() == 0) {
             ROWS.forEach { rv.setViewVisibility(it, View.GONE) }
+            rv.setViewVisibility(R.id.ht_list, View.GONE)
             rv.setTextViewText(R.id.ht_count, "")
             rv.setViewVisibility(R.id.ht_note, View.VISIBLE)
             rv.setTextViewText(R.id.ht_note, if (day == null) snap.optString("open", "Open Habit Tracker to load today's habits")
@@ -97,13 +99,39 @@ object Widget {
         }
         val done = items.count { it.done }
         rv.setTextViewText(R.id.ht_count, "$done/${items.size}")
-        val shown = items.sortedBy { if (it.done) 1 else 0 }.take(ROWS.size)
+        val sorted = items.sortedBy { if (it.done) 1 else 0 }
+        fun label(it: Item) = (if (it.done) "✓" else if (it.num) "◔" else "○") + "   ${it.text}" +
+            if (it.num && it.value.isNotEmpty()) "  ·  ${it.value}" else ""
+        if (Build.VERSION.SDK_INT >= 31) {
+            // a scrolling list of every habit due today. Taps fill in the habit on one shared "tick" broadcast;
+            // ticked habits and number habits have nothing to fill in, so tapping them does nothing (the title opens the app)
+            ROWS.forEach { rv.setViewVisibility(it, View.GONE) }
+            rv.setViewVisibility(R.id.ht_list, View.VISIBLE)
+            val b = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(1)
+            for (it in sorted) {
+                val row = RemoteViews(c.packageName, R.layout.ht_item)
+                row.setTextViewText(R.id.ht_item, label(it))
+                row.setInt(R.id.ht_item, "setBackgroundResource", if (it.done) R.drawable.ht_row_done else R.drawable.ht_row)
+                row.setTextColor(R.id.ht_item, c.getColor(if (it.done) R.color.ht_muted else R.color.ht_ink))
+                if (!it.done && !it.num) row.setOnClickFillInIntent(R.id.ht_item, Intent().putExtra("id", it.id).putExtra("date", today))
+                b.addItem(it.id.hashCode().toLong() * 31 + (if (it.done) 1 else 0), row)
+            }
+            rv.setRemoteAdapter(R.id.ht_list, b.build())
+            val t = Intent(c, HabitWidget::class.java).setAction(TICK)
+            rv.setPendingIntentTemplate(R.id.ht_list,
+                PendingIntent.getBroadcast(c, 1, t, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE))
+            if (done == items.size) {
+                rv.setViewVisibility(R.id.ht_note, View.VISIBLE); rv.setTextViewText(R.id.ht_note, snap.optString("allDone", "All done today"))
+            } else rv.setViewVisibility(R.id.ht_note, View.GONE)
+            return rv
+        }
+        rv.setViewVisibility(R.id.ht_list, View.GONE)
+        val shown = sorted.take(ROWS.size)
         ROWS.forEachIndexed { i, row ->
             val it = shown.getOrNull(i)
             if (it == null) { rv.setViewVisibility(row, View.GONE); return@forEachIndexed }
             rv.setViewVisibility(row, View.VISIBLE)
-            val mark = if (it.done) "✓" else if (it.num) "◔" else "○"
-            rv.setTextViewText(row, "$mark   ${it.text}" + if (it.num && it.value.isNotEmpty()) "  ·  ${it.value}" else "")
+            rv.setTextViewText(row, label(it))
             rv.setInt(row, "setBackgroundResource", if (it.done) R.drawable.ht_row_done else R.drawable.ht_row)
             rv.setTextColor(row, c.getColor(if (it.done) R.color.ht_muted else R.color.ht_ink))
             val pi = if (it.done || it.num) openApp(c, 100 + i) else {

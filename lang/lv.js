@@ -767,5 +767,6 @@ addL("lv",[
 "Mēneša citāts Mēneša lapā tagad izskatās maigāks un tīrāks.",
 "Atver Habit Tracker, lai ielādētu šodienas ieradumus",
 "+{0} vēl",
-"Android lietotne: sākuma ekrāna logrīks rāda šodienas ieradumus. Pieskaries vienam, lai to atzīmētu, neatverot lietotni. Instalē jauno Android lietotni un pievieno logrīku no sākuma ekrāna logrīku saraksta."
+"Android lietotne: sākuma ekrāna logrīks rāda šodienas ieradumus. Pieskaries vienam, lai to atzīmētu, neatverot lietotni. Instalē jauno Android lietotni un pievieno logrīku no sākuma ekrāna logrīku saraksta.",
+"Android logrīks: ieradumu sarakstu tagad var ritināt, tāpēc vari atzīmēt visus šodienas ieradumus. Instalē jaunāko Android lietotni."
 ]);

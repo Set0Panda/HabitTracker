@@ -767,5 +767,6 @@ addL("mt",[
 "Il-kwotazzjoni tax-xahar fil-paġna tax-Xahar għandha dehra aktar ratba u nadifa.",
 "Iftaħ Habit Tracker biex ittella' d-drawwiet tal-lum",
 "+{0} oħra",
-"App tal-Android: widget fuq l-iskrin ewlieni juri d-drawwiet tal-lum. Agħfas waħda biex timmarkaha mingħajr ma tiftaħ l-app. Installa l-app il-ġdida tal-Android, imbagħad żidu mil-lista tal-widgets tal-iskrin ewlieni."
+"App tal-Android: widget fuq l-iskrin ewlieni juri d-drawwiet tal-lum. Agħfas waħda biex timmarkaha mingħajr ma tiftaħ l-app. Installa l-app il-ġdida tal-Android, imbagħad żidu mil-lista tal-widgets tal-iskrin ewlieni.",
+"Widget tal-Android: il-lista tad-drawwiet issa tiskrollja, biex tkun tista' timmarka d-drawwiet kollha tal-lum. Installa l-aħħar app tal-Android."
 ]);

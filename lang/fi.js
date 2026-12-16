@@ -767,5 +767,6 @@ addL("fi",[
 "Kuukauden lainaus Kuukausi-sivulla näyttää nyt pehmeämmältä ja selkeämmältä.",
 "Avaa Habit Tracker ladataksesi tämän päivän tottumukset",
 "+{0} lisää",
-"Android-sovellus: aloitusnäytön widget näyttää tämän päivän tottumukset. Napauta yhtä merkitäksesi sen tehdyksi avaamatta sovellusta. Asenna uusi Android-sovellus ja lisää widget aloitusnäytön widget-luettelosta."
+"Android-sovellus: aloitusnäytön widget näyttää tämän päivän tottumukset. Napauta yhtä merkitäksesi sen tehdyksi avaamatta sovellusta. Asenna uusi Android-sovellus ja lisää widget aloitusnäytön widget-luettelosta.",
+"Android-widget: tottumuslista vierii nyt, joten voit merkitä kaikki tämän päivän tottumukset. Asenna uusin Android-sovellus."
 ]);

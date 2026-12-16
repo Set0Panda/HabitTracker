@@ -767,5 +767,6 @@ addL("sv",[
 "Månadens citat på sidan Månad har fått ett mjukare och renare utseende.",
 "Öppna Habit Tracker för att läsa in dagens vanor",
 "+{0} till",
-"Android-appen: en widget på hemskärmen visar dagens vanor. Tryck på en för att bocka av den utan att öppna appen. Installera den nya Android-appen och lägg sedan till den från hemskärmens widgetlista."
+"Android-appen: en widget på hemskärmen visar dagens vanor. Tryck på en för att bocka av den utan att öppna appen. Installera den nya Android-appen och lägg sedan till den från hemskärmens widgetlista.",
+"Android-widget: vanelistan går nu att rulla, så du kan bocka av alla dagens vanor. Installera den senaste Android-appen."
 ]);

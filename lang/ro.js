@@ -767,5 +767,6 @@ addL("ro",[
 "Citatul lunii de pe pagina Lună are un aspect mai blând și mai curat.",
 "Deschide Habit Tracker ca să încarci obiceiurile de azi",
 "+{0} în plus",
-"Aplicația Android: un widget pe ecranul de pornire arată obiceiurile de azi. Atinge unul ca să-l bifezi fără să deschizi aplicația. Instalează noua aplicație Android, apoi adaugă-l din lista de widgeturi a ecranului de pornire."
+"Aplicația Android: un widget pe ecranul de pornire arată obiceiurile de azi. Atinge unul ca să-l bifezi fără să deschizi aplicația. Instalează noua aplicație Android, apoi adaugă-l din lista de widgeturi a ecranului de pornire.",
+"Widget Android: lista de obiceiuri se derulează acum, ca să le poți bifa pe toate cele de azi. Instalează cea mai nouă aplicație Android."
 ]);

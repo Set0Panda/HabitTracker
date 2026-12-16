@@ -767,5 +767,6 @@ addL("cs",[
 "Citát měsíce na stránce Měsíc má jemnější a čistší vzhled.",
 "Otevřete Habit Tracker a načtěte dnešní návyky",
 "+{0} další",
-"Aplikace pro Android: widget na ploše ukazuje dnešní návyky. Klepnutím návyk odškrtnete bez otevření aplikace. Nainstalujte novou aplikaci pro Android a přidejte ho ze seznamu widgetů na ploše."
+"Aplikace pro Android: widget na ploše ukazuje dnešní návyky. Klepnutím návyk odškrtnete bez otevření aplikace. Nainstalujte novou aplikaci pro Android a přidejte ho ze seznamu widgetů na ploše.",
+"Widget pro Android: seznam návyků se teď posouvá, takže odškrtnete všechny dnešní. Nainstalujte nejnovější aplikaci pro Android."
 ]);

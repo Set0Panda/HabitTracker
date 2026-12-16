@@ -767,5 +767,6 @@ addL("nl",[
 "Het maandcitaat op de Maand-pagina ziet er zachter en strakker uit.",
 "Open Habit Tracker om de gewoontes van vandaag te laden",
 "+{0} meer",
-"Android-app: een widget op je startscherm toont de gewoontes van vandaag. Tik er een aan om hem af te vinken zonder de app te openen. Installeer de nieuwe Android-app en voeg hem toe via de widgetlijst van je startscherm."
+"Android-app: een widget op je startscherm toont de gewoontes van vandaag. Tik er een aan om hem af te vinken zonder de app te openen. Installeer de nieuwe Android-app en voeg hem toe via de widgetlijst van je startscherm.",
+"Android-widget: de lijst met gewoontes scrolt nu, zodat je alles van vandaag kunt afvinken. Installeer de nieuwste Android-app."
 ]);

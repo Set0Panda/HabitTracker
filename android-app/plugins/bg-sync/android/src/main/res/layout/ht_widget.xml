@@ -33,6 +33,17 @@
             android:textColor="@color/ht_accent" />
     </LinearLayout>
 
+    <!-- Android 12+: a scrolling list. Older phones use the six fixed rows below instead. -->
+    <ListView
+        android:id="@+id/ht_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="0dp"
+        android:scrollbars="none"
+        android:visibility="gone" />
+
     <TextView android:id="@+id/ht_r0" style="@style/HtRow" />
     <TextView android:id="@+id/ht_r1" style="@style/HtRow" />
     <TextView android:id="@+id/ht_r2" style="@style/HtRow" />
