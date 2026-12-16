@@ -725,5 +725,6 @@ addL("hu",[
 "Sötét",
 "A Több menü szakaszokra van bontva, gyors témaváltóval és egy ‹ Több gombbal a visszalépéshez.",
 "A Vissza oda visz, ahová várod: a Hónapból vagy Évből megnyitott napról oda tér vissza, a menükben pedig oldalanként lép vissza.",
-"A helyreállítási kulcsod a képernyőn marad, amíg el nem mented, és el is küldheted magadnak e-mailben."
+"A helyreállítási kulcsod a képernyőn marad, amíg el nem mented, és el is küldheted magadnak e-mailben.",
+"A dátumok mostantól mindig grúzul, máltaiul és írül jelennek meg, ha ezeken a nyelveken használod az alkalmazást, azokon az eszközökön is, amelyeken ezek nincsenek meg."
 ]);

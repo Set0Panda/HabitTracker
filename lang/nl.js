@@ -725,5 +725,6 @@ addL("nl",[
 "Donker",
 "Het menu Meer is ingedeeld in secties, met een snelle themaknop en een knop ‹ Meer om terug te gaan.",
 "Terug gaat waar je het verwacht: vanaf een dag die je in Maand of Jaar opende ga je daarheen terug, en in menu's ga je één pagina tegelijk terug.",
-"Je herstelsleutel blijft in beeld tot je hem hebt bewaard, en je kunt hem naar jezelf mailen."
+"Je herstelsleutel blijft in beeld tot je hem hebt bewaard, en je kunt hem naar jezelf mailen.",
+"Datums worden nu altijd in het Georgisch, Maltees en Iers getoond als je de app in die talen gebruikt, ook op apparaten die ze niet hebben."
 ]);

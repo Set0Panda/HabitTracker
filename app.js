@@ -13,7 +13,7 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
 const dk=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
 const dkDate=d=>dk(d.getFullYear(),d.getMonth(),d.getDate());
-const cap1=s=>s?s[0].toLocaleUpperCase(LOC)+s.slice(1):s;
+const cap1=s=>s&&LANG!=="ka"?s[0].toLocaleUpperCase(LOC)+s.slice(1):s;   // Georgian has no capital letters (uppercasing gives the all-caps Mtavruli form)
 const MONTHS=[...Array(12)].map((_,i)=>cap1(new Date(2026,i,1).toLocaleDateString(LOC,{month:"long"})));
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 // one set of line icons for the app's own buttons (habit emoji are the user's own and stay)
@@ -1252,6 +1252,8 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.2",items:[
+  "Dates now always show in Georgian, Maltese and Irish when you use the app in those languages, even on devices that don't include them.",]},
  {v:"2026-12-16",items:[
   "The More menu is grouped into sections, with a quick theme switch and a ‹ More button to go back.",
   "Back goes where you'd expect: from a day opened on Month or Year it returns there, and in menus it steps back one page at a time.",

@@ -725,5 +725,6 @@ addL("ro",[
 "Întunecată",
 "Meniul Mai mult este împărțit în secțiuni, cu o comutare rapidă a temei și un buton ‹ Mai mult pentru întoarcere.",
 "Înapoi te duce unde te aștepți: de la o zi deschisă din Lună sau An revine acolo, iar în meniuri se întoarce câte o pagină.",
-"Cheia de recuperare rămâne pe ecran până o salvezi și ți-o poți trimite pe email."
+"Cheia de recuperare rămâne pe ecran până o salvezi și ți-o poți trimite pe email.",
+"Datele apar acum mereu în georgiană, malteză și irlandeză când folosești aplicația în aceste limbi, chiar și pe dispozitivele care nu le includ."
 ]);

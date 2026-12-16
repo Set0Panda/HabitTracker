@@ -725,5 +725,6 @@ addL("lv",[
 "Tumšs",
 "Izvēlne Vairāk ir sadalīta sadaļās, ar ātru motīva pārslēgu un pogu ‹ Vairāk, lai atgrieztos.",
 "Atpakaļ ved turp, kur gaidi: no dienas, kas atvērta Mēnesī vai Gadā, tā atgriežas tur, un izvēlnēs iet atpakaļ pa vienai lapai.",
-"Tava atkopšanas atslēga paliek ekrānā, līdz esi to saglabājis, un vari to nosūtīt sev e-pastā."
+"Tava atkopšanas atslēga paliek ekrānā, līdz esi to saglabājis, un vari to nosūtīt sev e-pastā.",
+"Datumi tagad vienmēr tiek rādīti gruzīnu, maltiešu un īru valodā, ja lieto lietotni šajās valodās, pat ierīcēs, kurās to nav."
 ]);

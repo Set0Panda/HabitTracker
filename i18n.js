@@ -15,6 +15,39 @@ const LANG=(p=>LANGS[p]?p:deviceLang())(langPref());
 // dates and numbers: the device's own regional format when it speaks the app's language (en-GB stays en-GB), else the language
 const LOC=(()=>{const n=navigator.language||"";return n.slice(0,2).toLowerCase()===LANG?n:LANG})();
 try{document.documentElement.lang=LANG}catch(e){}
+// Some browsers carry no date names for Georgian, Maltese or Irish and fall back to English.
+// Only on those devices, dates in these languages are written from the names below instead.
+const DATE_FB={
+  ka:{m:["იანვარი","თებერვალი","მარტი","აპრილი","მაისი","ივნისი","ივლისი","აგვისტო","სექტემბერი","ოქტომბერი","ნოემბერი","დეკემბერი"],
+      ms:["იან.","თებ.","მარ.","აპრ.","მაი.","ივნ.","ივლ.","აგვ.","სექ.","ოქტ.","ნოე.","დეკ."],
+      w:["კვირა","ორშაბათი","სამშაბათი","ოთხშაბათი","ხუთშაბათი","პარასკევი","შაბათი"],
+      ws:["კვი","ორშ","სამ","ოთხ","ხუთ","პარ","შაბ"],wn:["კ","ო","ს","ო","ხ","პ","შ"],
+      dm:(d,m)=>d+" "+m,dmy:(d,m,y)=>d+" "+m+", "+y,ws_:", "},
+  mt:{m:["Jannar","Frar","Marzu","April","Mejju","Ġunju","Lulju","Awwissu","Settembru","Ottubru","Novembru","Diċembru"],
+      ms:["Jan","Fra","Mar","Apr","Mej","Ġun","Lul","Aww","Set","Ott","Nov","Diċ"],
+      w:["Il-Ħadd","It-Tnejn","It-Tlieta","L-Erbgħa","Il-Ħamis","Il-Ġimgħa","Is-Sibt"],
+      ws:["Ħad","Tne","Tli","Erb","Ħam","Ġim","Sib"],wn:["Ħd","T","Tl","Er","Ħm","Ġm","Sb"],
+      dm:(d,m,l)=>d+(l?" ta’ ":" ")+m,dmy:(d,m,y,l)=>d+(l?" ta’ ":" ")+m+" "+y,ws_:", "},
+  ga:{m:["Eanáir","Feabhra","Márta","Aibreán","Bealtaine","Meitheamh","Iúil","Lúnasa","Meán Fómhair","Deireadh Fómhair","Samhain","Nollaig"],
+      ms:["Ean","Feabh","Márta","Aib","Beal","Meith","Iúil","Lún","MFómh","DFómh","Samh","Noll"],
+      w:["Dé Domhnaigh","Dé Luain","Dé Máirt","Dé Céadaoin","Déardaoin","Dé hAoine","Dé Sathairn"],
+      ws:["Domh","Luan","Máirt","Céad","Déar","Aoine","Sath"],wn:["D","L","M","C","D","A","S"],
+      dm:(d,m)=>d+" "+m,dmy:(d,m,y)=>d+" "+m+" "+y,ws_:" "}};
+(()=>{
+  const F=DATE_FB[LANG];if(!F)return;
+  try{if(Intl.DateTimeFormat.supportedLocalesOf([LANG]).length)return}catch(e){}   // the device has them: use its own
+  const fmt=(d,o)=>{
+    if(!o||!(o.month||o.weekday)||isNaN(d))return null;
+    const long=o.month==="long",mon=o.month?(long?F.m:F.ms)[d.getMonth()]:"",wd=o.weekday?{long:F.w,short:F.ws,narrow:F.wn}[o.weekday][d.getDay()]:"";
+    let s=o.day&&mon?(o.year?F.dmy(d.getDate(),mon,d.getFullYear(),long):F.dm(d.getDate(),mon,long)):mon?(o.year?mon+" "+d.getFullYear():mon):"";
+    if(wd)s=s?wd+F.ws_+s:wd;
+    if(o.hour){const t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");s=s?s+" "+t:t}
+    return s;
+  };
+  const oD=Date.prototype.toLocaleDateString,oS=Date.prototype.toLocaleString;
+  Date.prototype.toLocaleDateString=function(l,o){return (l===LOC&&fmt(this,o))||oD.call(this,l,o)};
+  Date.prototype.toLocaleString=function(l,o){return (l===LOC&&fmt(this,o))||oS.call(this,l,o)};
+})();
 
 const T_EXACT=new Map(),T_TPL=new Map(),T_PAT=[];
 // Spanish, French, German and Portuguese live in the rows below, one column each.
@@ -855,4 +888,5 @@ addT([
 ["The More menu is grouped into sections, with a quick theme switch and a ‹ More button to go back.","El menú Más está agrupado en secciones, con un cambio rápido de tema y un botón ‹ Más para volver.","Le menu Plus est organisé en sections, avec un changement de thème rapide et un bouton ‹ Plus pour revenir.","Das Menü Mehr ist in Abschnitte gegliedert, mit schnellem Design-Wechsel und einer Schaltfläche ‹ Mehr zum Zurückgehen.","O menu Mais está organizado em secções, com uma troca rápida de tema e um botão ‹ Mais para voltar."],
 ["Back goes where you'd expect: from a day opened on Month or Year it returns there, and in menus it steps back one page at a time.","Atrás va adonde esperas: desde un día abierto en Mes o Año vuelve allí, y en los menús retrocede una página cada vez.","Retour va là où vous l'attendez : depuis un jour ouvert dans Mois ou Année, il y revient, et dans les menus il recule d'une page à la fois.","Zurück führt dorthin, wo du es erwartest: von einem in Monat oder Jahr geöffneten Tag geht es dorthin zurück, und in Menüs Seite für Seite.","Voltar vai para onde espera: de um dia aberto em Mês ou Ano regressa lá, e nos menus recua uma página de cada vez."],
 ["Your recovery key stays on screen until you've saved it, and you can email it to yourself.","Tu clave de recuperación se queda en pantalla hasta que la guardes, y puedes enviártela por email.","Votre clé de récupération reste à l'écran jusqu'à ce que vous l'ayez enregistrée, et vous pouvez vous l'envoyer par e-mail.","Dein Wiederherstellungsschlüssel bleibt auf dem Bildschirm, bis du ihn gespeichert hast, und du kannst ihn dir per E-Mail schicken.","A sua chave de recuperação fica no ecrã até a guardar, e pode enviá-la para o seu email."],
+["Dates now always show in Georgian, Maltese and Irish when you use the app in those languages, even on devices that don't include them.","Las fechas ahora siempre aparecen en georgiano, maltés e irlandés cuando usas la app en esos idiomas, incluso en dispositivos que no los incluyen.","Les dates s'affichent désormais toujours en géorgien, maltais et irlandais quand vous utilisez l'app dans ces langues, même sur les appareils qui ne les incluent pas.","Datumsangaben erscheinen jetzt immer auf Georgisch, Maltesisch und Irisch, wenn du die App in diesen Sprachen nutzt, auch auf Geräten, die sie nicht enthalten.","As datas agora aparecem sempre em georgiano, maltês e irlandês quando usa a app nessas línguas, mesmo em dispositivos que não as incluem."],
 ]);

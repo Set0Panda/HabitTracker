@@ -725,5 +725,6 @@ addL("da",[
 "Mørkt",
 "Menuen Mere er delt i afsnit, med et hurtigt temaskift og en ‹ Mere-knap til at gå tilbage.",
 "Tilbage går derhen, hvor du forventer: fra en dag åbnet i Måned eller År vender den tilbage dertil, og i menuer går den én side tilbage ad gangen.",
-"Din gendannelsesnøgle bliver på skærmen, indtil du har gemt den, og du kan sende den til dig selv på mail."
+"Din gendannelsesnøgle bliver på skærmen, indtil du har gemt den, og du kan sende den til dig selv på mail.",
+"Datoer vises nu altid på georgisk, maltesisk og irsk, når du bruger appen på de sprog, også på enheder, der ikke har dem."
 ]);

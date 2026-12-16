@@ -725,5 +725,6 @@ addL("sv",[
 "Mörkt",
 "Menyn Mer är indelad i avsnitt, med ett snabbt temabyte och en ‹ Mer-knapp för att gå tillbaka.",
 "Tillbaka går dit du väntar dig: från en dag öppnad i Månad eller År går den tillbaka dit, och i menyer går den en sida i taget.",
-"Din återställningsnyckel stannar kvar på skärmen tills du har sparat den, och du kan mejla den till dig själv."
+"Din återställningsnyckel stannar kvar på skärmen tills du har sparat den, och du kan mejla den till dig själv.",
+"Datum visas nu alltid på georgiska, maltesiska och iriska när du använder appen på de språken, även på enheter som saknar dem."
 ]);

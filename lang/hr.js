@@ -725,5 +725,6 @@ addL("hr",[
 "Tamna",
 "Izbornik Više podijeljen je u odjeljke, s brzom promjenom teme i gumbom ‹ Više za povratak.",
 "Natrag ide tamo gdje očekujete: s dana otvorenog iz Mjeseca ili Godine vraća se tamo, a u izbornicima ide natrag stranicu po stranicu.",
-"Ključ za oporavak ostaje na zaslonu dok ga ne spremite, a možete ga i poslati sebi e-poštom."
+"Ključ za oporavak ostaje na zaslonu dok ga ne spremite, a možete ga i poslati sebi e-poštom.",
+"Datumi se sada uvijek prikazuju na gruzijskom, malteškom i irskom kada aplikaciju koristite na tim jezicima, čak i na uređajima koji ih nemaju."
 ]);
