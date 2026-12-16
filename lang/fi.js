@@ -776,5 +776,6 @@ addL("fi",[
 "Ei hetkiä tässä kuussa",
 "Napauta kaaviota nähdäksesi päivän arvon",
 "Vähemmän sotkua: Tänään ei enää toista Kotia, Kuukausi näyttää puhelimessa vain päivät, joilla on hetki, ja Trendeissä on yksi vihje kolmen sijaan.",
-"Muistettavat hetket puhelimessa: kaikki kuun päivät ovat taas mukana lyhyessä vieritettävässä listassa, joka avautuu tämän päivän kohdalta."
+"Muistettavat hetket puhelimessa: kaikki kuun päivät ovat taas mukana lyhyessä vieritettävässä listassa, joka avautuu tämän päivän kohdalta.",
+"Android-widget: otsikon napautus avaa nyt aina tämän päivän sivun, vaikka sovellus olisi jäänyt toiselle sivulle. Asenna uusin Android-sovellus."
 ]);

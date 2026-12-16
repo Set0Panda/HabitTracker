@@ -776,5 +776,6 @@ addL("mt",[
 "L-ebda mument dan ix-xahar",
 "Agħfas fuq grafika biex tara l-valur ta' ġurnata",
 "Inqas taħwid: Illum m'għadux jirrepeti dak li turi d-Dar, Xahar fuq il-mowbajl juri biss il-jiem b'mument, u x-Xejriet għandhom ħjiel wieħed minflok tlieta.",
-"Mumenti memorabbli fuq il-mowbajl: il-jiem kollha tax-xahar reġgħu lura, f'lista qasira li tiskrollja, miftuħa fuq illum."
+"Mumenti memorabbli fuq il-mowbajl: il-jiem kollha tax-xahar reġgħu lura, f'lista qasira li tiskrollja, miftuħa fuq illum.",
+"Widget Android: meta tagħfas fuq it-titlu issa dejjem tinfetaħ il-paġna tal-lum, anke jekk l-app tkun tħalliet fuq paġna oħra. Installa l-aħħar app Android."
 ]);

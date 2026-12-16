@@ -776,5 +776,6 @@ addL("et",[
 "Sel kuul hetki pole",
 "Puuduta graafikut, et näha päeva väärtust",
 "Vähem segadust: Täna ei korda enam avalehte, Kuu näitab telefonis ainult hetkega päevi ja Trendidel on kolme asemel üks vihje.",
-"Meeldejäävad hetked telefonis: kõik kuu päevad on tagasi lühikeses keritavas loendis, mis avaneb tänase juures."
+"Meeldejäävad hetked telefonis: kõik kuu päevad on tagasi lühikeses keritavas loendis, mis avaneb tänase juures.",
+"Androidi vidin: pealkirja puudutamine avab nüüd alati tänase lehe, isegi kui rakendus jäi teisele lehele. Selleks paigalda uusim Androidi rakendus."
 ]);

@@ -1271,6 +1271,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.12",items:[
+  "Android widget: tapping its title now always opens today's page, even if the app was left on another page. Install the newest Android app to get it.",
+ ]},
  {v:"2026-12-16.11",items:[
   "Memorable moments on a phone: every day of the month is back, in a short list you scroll through, opened at today.",
  ]},
@@ -2667,6 +2670,7 @@ async function widgetTake(){
     if(!isNativeApp()||wTaking)return;const B=bgs();if(!B||typeof B.widgetTake!=="function")return;
     wTaking=true;
     const r=await B.widgetTake();
+    if(r&&r.open)openTodayFromWidget();
     const days=r&&isObj(r.days)?r.days:{};
     if(Object.keys(days).length&&applyBgDays(days,dkDate(new Date()))){cache();remoteChanged()}
   }catch(e){}finally{wTaking=false;widgetSync()}
@@ -2719,6 +2723,13 @@ function autoWatch(){
   watchSync(false).then(r=>{if(r&&r.ok&&(r.steps||r.sleep||r.weight||r.ticks)){toast("⌚ Synced from your watch");if(!busy()&&!modalOpen())render()}});
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoWatch()});
+// tapping the widget's title opens Today, whatever page the app was left on
+function openTodayFromWidget(){
+  const go=()=>{sel=new Date();setView("today");hudBack();scrollTo({top:0})};
+  if(modalOpen()){closeModal();setTimeout(go,80)}else go();
+}
+// (raw plugin, not the crash-guarded handle: a listener isn't a call that can close the app)
+try{const P=isNativeApp()&&window.Capacitor.Plugins&&Capacitor.Plugins.BgSync;if(P&&typeof P.addListener==="function")P.addListener("widgetOpen",()=>widgetTake())}catch(e){}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)widgetTake()});
 setTimeout(widgetTake,1200);   // ticks made on the widget while the app was closed
 

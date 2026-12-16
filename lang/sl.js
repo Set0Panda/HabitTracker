@@ -776,5 +776,6 @@ addL("sl",[
 "Ta mesec ni trenutkov",
 "Tapnite graf, da vidite vrednost dneva",
 "Manj nereda: Danes ne ponavlja več Domov, Mesec na telefonu prikaže le dneve s trenutkom, Trendi pa imajo en namig namesto treh.",
-"Nepozabni trenutki na telefonu: vsi dnevi v mesecu so spet tu, v kratkem seznamu za pomikanje, odprtem pri današnjem dnevu."
+"Nepozabni trenutki na telefonu: vsi dnevi v mesecu so spet tu, v kratkem seznamu za pomikanje, odprtem pri današnjem dnevu.",
+"Pripomoček za Android: dotik naslova zdaj vedno odpre današnjo stran, tudi če je aplikacija ostala na drugi strani. Namestite najnovejšo aplikacijo za Android."
 ]);

@@ -776,5 +776,6 @@ addL("lt",[
 "Šį mėnesį akimirkų nėra",
 "Palieskite diagramą, kad pamatytumėte dienos reikšmę",
 "Mažiau netvarkos: Šiandien nebekartoja Pradžios, Mėnuo telefone rodo tik dienas su akimirka, o Tendencijose vienas patarimas vietoj trijų.",
-"Įsimintinos akimirkos telefone: grįžo visos mėnesio dienos – trumpame slenkamame sąraše, atidarytame ties šiandiena."
+"Įsimintinos akimirkos telefone: grįžo visos mėnesio dienos – trumpame slenkamame sąraše, atidarytame ties šiandiena.",
+"Android valdiklis: palietus pavadinimą dabar visada atsidaro šiandienos puslapis, net jei programėlė liko kitame puslapyje. Įdiekite naujausią Android programėlę."
 ]);

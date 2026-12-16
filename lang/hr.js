@@ -776,5 +776,6 @@ addL("hr",[
 "Nema trenutaka ovaj mjesec",
 "Dodirnite grafikon da vidite vrijednost dana",
 "Manje nereda: Danas više ne ponavlja Početni, Mjesec na mobitelu prikazuje samo dane s trenutkom, a Trendovi imaju jedan savjet umjesto tri.",
-"Nezaboravni trenuci na mobitelu: svi dani u mjesecu su se vratili, u kratkom popisu koji se pomiče, otvorenom na današnjem danu."
+"Nezaboravni trenuci na mobitelu: svi dani u mjesecu su se vratili, u kratkom popisu koji se pomiče, otvorenom na današnjem danu.",
+"Android widget: dodir na naslov sada uvijek otvara današnju stranicu, čak i ako je aplikacija ostala na drugoj stranici. Instalirajte najnoviju Android aplikaciju."
 ]);

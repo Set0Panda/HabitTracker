@@ -776,5 +776,6 @@ addL("pl",[
 "Brak chwil w tym miesiącu",
 "Dotknij wykresu, aby zobaczyć wartość z danego dnia",
 "Mniej bałaganu: Dziś nie powtarza już Startu, Miesiąc na telefonie pokazuje tylko dni z chwilą, a Trendy mają jedną podpowiedź zamiast trzech.",
-"Niezapomniane chwile na telefonie: wróciły wszystkie dni miesiąca, w krótkiej przewijanej liście otwartej na dzisiejszym dniu."
+"Niezapomniane chwile na telefonie: wróciły wszystkie dni miesiąca, w krótkiej przewijanej liście otwartej na dzisiejszym dniu.",
+"Widżet Androida: dotknięcie tytułu zawsze otwiera teraz dzisiejszą stronę, nawet jeśli aplikacja została na innej stronie. Zainstaluj najnowszą aplikację na Androida."
 ]);

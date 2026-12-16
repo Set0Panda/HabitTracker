@@ -140,9 +140,28 @@ class BgSyncPlugin : Plugin() {
             while (k.hasNext()) { val id = k.next(); if (o.optInt(id) == 1) h.put(id, 1) else u.put(id, 1) }
             if (h.length() + u.length() > 0) { val x = JSObject(); if (h.length() > 0) x.put("h", h); if (u.length() > 0) x.put("u", u); days.put(d, x) }
         }
-        BgSync.prefs(context).edit().remove("wq").apply()
-        val r = JSObject(); r.put("days", days)
+        val p = BgSync.prefs(context); val open = p.getBoolean("wopen", false)
+        p.edit().remove("wq").remove("wopen").apply()
+        val r = JSObject(); r.put("days", days); r.put("open", open)
         call.resolve(r)
+    }
+
+    // The widget opens the app with ht_open=today. Remember it (widgetTake hands it over) and tell a running page right away.
+    private fun checkOpen(i: android.content.Intent?) {
+        if (i?.getStringExtra("ht_open") != "today") return
+        i.removeExtra("ht_open")
+        BgSync.prefs(context).edit().putBoolean("wopen", true).apply()
+        notifyListeners("widgetOpen", JSObject())
+    }
+
+    override fun load() {
+        super.load()
+        checkOpen(activity?.intent)
+    }
+
+    override fun handleOnNewIntent(intent: android.content.Intent?) {
+        super.handleOnNewIntent(intent)
+        checkOpen(intent)
     }
 
     override fun handleOnDestroy() {

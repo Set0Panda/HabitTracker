@@ -776,5 +776,6 @@ addL("sv",[
 "Inga ögonblick den här månaden",
 "Tryck på ett diagram för att se en dags värde",
 "Mindre röra: Idag upprepar inte längre det Hem visar, Månad på mobilen visar bara dagar med ett ögonblick och Trender har ett tips i stället för tre.",
-"Minnesvärda ögonblick på mobilen: alla dagar i månaden är tillbaka, i en kort lista du scrollar i, öppnad vid idag."
+"Minnesvärda ögonblick på mobilen: alla dagar i månaden är tillbaka, i en kort lista du scrollar i, öppnad vid idag.",
+"Android-widget: ett tryck på rubriken öppnar nu alltid dagens sida, även om appen var kvar på en annan sida. Installera den senaste Android-appen."
 ]);

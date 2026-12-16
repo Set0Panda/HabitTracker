@@ -776,5 +776,6 @@ addL("ro",[
 "Niciun moment luna aceasta",
 "Atinge un grafic ca să vezi valoarea unei zile",
 "Mai puțină aglomerare: Azi nu mai repetă ce arată Acasă, Luna pe telefon arată doar zilele cu un moment, iar Tendințe are un singur indiciu în loc de trei.",
-"Momente memorabile pe telefon: toate zilele lunii au revenit, într-o listă scurtă pe care o derulezi, deschisă la ziua de azi."
+"Momente memorabile pe telefon: toate zilele lunii au revenit, într-o listă scurtă pe care o derulezi, deschisă la ziua de azi.",
+"Widget Android: atingerea titlului deschide acum mereu pagina de azi, chiar dacă aplicația a rămas pe altă pagină. Instalează cea mai nouă aplicație Android."
 ]);

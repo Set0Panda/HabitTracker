@@ -776,5 +776,6 @@ addL("sk",[
 "Tento mesiac žiadne momenty",
 "Ťuknite na graf a uvidíte hodnotu dňa",
 "Menej neporiadku: Dnes už neopakuje Domov, Mesiac na telefóne ukazuje len dni s momentom a Trendy majú jednu nápovedu namiesto troch.",
-"Nezabudnuteľné momenty na telefóne: všetky dni mesiaca sú späť v krátkom posúvateľnom zozname, ktorý sa otvorí pri dnešku."
+"Nezabudnuteľné momenty na telefóne: všetky dni mesiaca sú späť v krátkom posúvateľnom zozname, ktorý sa otvorí pri dnešku.",
+"Widget pre Android: ťuknutie na jeho názov teraz vždy otvorí dnešnú stránku, aj keď aplikácia zostala na inej stránke. Nainštalujte najnovšiu aplikáciu pre Android."
 ]);
