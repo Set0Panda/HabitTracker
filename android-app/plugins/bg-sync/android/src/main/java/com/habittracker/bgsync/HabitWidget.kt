@@ -77,7 +77,7 @@ object Widget {
         val i = c.packageManager.getLaunchIntentForPackage(c.packageName) ?: return null
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         i.putExtra("ht_open", "today")   // the app jumps to Today, whatever page it was left on
-        i.action = "com.habittracker.OPEN_TODAY"   // differs from the launcher's intent, so a running app gets it (onNewIntent) instead of just being brought forward
+        i.action = "com.habittracker.OPEN_TODAY"   // differs from the launcher's intent, so an app that is already running gets it (onNewIntent) instead of just coming forward
         return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
