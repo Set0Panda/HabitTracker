@@ -1124,7 +1124,7 @@ function setBackdrop(on){for(const s of [".hud","main",".nav"]){const e=document
 // Sheets opened from More get a "‹ More" button, and the phone's Back returns to More; Done still closes everything.
 let modalParent=null;
 function openModal(html){
-  if(modalParent)html=`<button class="mback" id="mback" aria-label="Back to More">${ic("back")}<span>More</span></button>`+html;
+  if(modalParent&&!html.includes("data-back>"))html=`<button class="mback" id="mback" aria-label="Back to More">${ic("back")}<span>More</span></button>`+html;
   if(typeof closeEmoji==="function")closeEmoji();
   // one history entry per open sheet, so the phone's Back button closes the sheet instead of leaving the app
   if(!modalOpen()){lastFocus=document.activeElement;try{history.pushState({m:1},"")}catch(e){}}
@@ -1141,6 +1141,8 @@ function closeModal(){modalParent=null;if(history.state&&history.state.m)history
 let navBack=false,exitArmed=0;
 window.addEventListener("popstate",()=>{
   if(navBack){navBack=false;return}
+  // phone Back inside a sheet with its own Back button (habit options, delete, unit switch...): use it
+  {const bk=modalOpen()&&document.querySelector("#modal [data-back]");if(bk){try{history.pushState({m:1},"")}catch(e){}bk.click();return}}
   if(modalOpen()&&modalParent){const p=modalParent;try{history.pushState({m:1},"")}catch(e){}p();return}   // phone Back inside a sheet from More: back to More
   if(modalOpen()){doClose();return}
   if(typeof ob!=="undefined"&&ob&&ob.step>0&&obOpen()){ob.step--;obRender();$("ob").scrollTo(0,0);return}
@@ -1326,7 +1328,7 @@ function prefsModal(){
     // logged weights would silently be relabelled (80 kg -> "80 lb"), so ask
     openModal(`<h2>Switch to ${nu}?</h2><p>You've logged ${n} weight${n===1?"":"s"} in ${O.unit}. Convert ${n===1?"it":"them"} to ${nu}, or keep the numbers exactly as they are?</p>
      <div class="rowm sp"><button class="btn pri" id="ucv">Convert to ${nu}</button><button class="btn" id="ukp">Keep numbers</button></div>
-     <div class="rowm"><button class="btn" id="ucn">Cancel</button></div>`);
+     <div class="rowm"><button class="btn" id="ucn" data-back>Cancel</button></div>`);
     const f=nu==="lb"?2.20462:1/2.20462,fin=conv=>{
       if(conv)for(const k in S.days){const e=S.days[k];if(e&&e.w!==""&&e.w!=null&&isFinite(+e.w)){e.w=(+e.w*f).toFixed(1);pushDay(k)}}
       O.unit=nu;S.opts={...O,ui:(S.opts&&S.opts.ui)||undefined};pushConfigOnly();prefsModal();toast(conv?"Weights converted":"Unit changed")};
@@ -1390,7 +1392,7 @@ function cleanupModal(mk,confirmId){
   if(!old.length)h+=`<p><b>No old habits left.</b></p>`;
   for(const[x,n]of old)h+=`<div class="hrow"><span class="dot ${colCls(x)}" style="pointer-events:none"></span><span style="flex:1;min-width:0">${x.e?esc(x.e)+" ":""}${esc(x.name)}<br><small style="color:var(--muted)">${n?`ticked on ${n} day${n>1?"s":""}`:"never ticked"}</small></span>
     <button class="btn ${confirmId===x.id?"danger":""}" data-rm="${esc(x.id)}" aria-label="Remove ${esc(x.name)} for good">${confirmId===x.id?(n?`Delete ${n} tick${n>1?"s":""}?`:"Sure?"):"Remove"}</button></div>`;
-  h+=`<div class="rowm sp">${old.length>1?`<button class="btn" id="rmall">${confirmId==="*"?"Sure? Remove all "+old.length:"Remove all"}</button>`:"<span></span>"}<button class="btn pri" id="cback">‹ Back</button></div>`;
+  h+=`<div class="rowm sp">${old.length>1?`<button class="btn" id="rmall">${confirmId==="*"?"Sure? Remove all "+old.length:"Remove all"}</button>`:"<span></span>"}<button class="btn pri" id="cback" data-back>‹ Back</button></div>`;
   openModal(h);
   const gone=ids=>{
     S.habits=S.habits.filter(x=>!ids.has(x.id));
@@ -1427,7 +1429,7 @@ function habitOptsModal(mk,i){
      <p class="note">Each tap on the habit adds one; the − button beside it takes one off. It's done once you reach the target.</p></div>
    <h3 style="margin:16px 0 6px">Take a break</h3>
    <div id="o_p"></div>
-   <div class="rowm sp"><button class="btn" id="oback">‹ Back</button><button class="btn pri" id="odone">Save</button></div>`);
+   <div class="rowm sp"><button class="btn" id="oback" data-back>‹ Back</button><button class="btn pri" id="odone">Save</button></div>`);
   const m=$("modal");let md=mode,pick=[...days],w=per,cnt=isNum(x);
   // pausing applies straight away (no Save needed) and isn't tied to a month's plan
   const drawPause=()=>{
@@ -1667,7 +1669,7 @@ function deleteModal(){
   <div class="delopt"><b>This device</b><small>Erases the journal, settings and reminders stored here.${si?" You'll be signed out. Your cloud copy stays safe and comes back when you sign in again.":""}</small><button class="btn danger" data-k="dev">Erase this device…</button></div>
   ${si?`<div class="delopt"><b>Cloud copy</b><small>Deletes your journal from the cloud. This device keeps its copy.</small><button class="btn danger" data-k="cloud">Delete cloud data…</button></div>
   <div class="delopt"><b>My account</b><small>Deletes your account and everything in the cloud, and erases this device.</small><button class="btn danger" data-k="acct">Delete my account…</button></div>`:""}
-  <div class="rowm"><button class="btn pri" id="xback">Back</button></div>`);
+  <div class="rowm"><button class="btn pri" id="xback" data-back>Back</button></div>`);
   $("xbk").onclick=async()=>{const r=await saveFile(`habit-tracker-backup-${stamp()}.json`,backupText(),"application/json");if(saveMsg(r))toast(saveMsg(r))};
   $("xback").onclick=()=>dataModal();
   $("modal").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>confirmDelete(b.dataset.k));
@@ -1680,7 +1682,7 @@ function confirmDelete(kind,msg){
   <div class="err" id="xerr">${esc(msg||"")}</div>
   <label for="xin" style="display:block;margin:8px 0 4px">Type DELETE to confirm</label>
   <input id="xin" class="fld" autocomplete="off" autocapitalize="characters" aria-label="Type DELETE to confirm">
-  <div class="rowm sp" style="margin-top:14px"><button class="btn" id="xno">Cancel</button><button class="btn danger" id="xgo" disabled>${T[0]}</button></div>`);
+  <div class="rowm sp" style="margin-top:14px"><button class="btn" id="xno" data-back>Cancel</button><button class="btn danger" id="xgo" disabled>${T[0]}</button></div>`);
   const inp=$("xin"),go=$("xgo");
   inp.oninput=()=>{go.disabled=inp.value.trim().toUpperCase()!=="DELETE"};
   $("xno").onclick=()=>deleteModal();
@@ -1874,7 +1876,7 @@ function startOverModal(pw){
    <p>Anything only in your account (not on this device) will be lost. This can't be undone.</p>
    ${pw?"":`<input id="sopw" class="fld" type="password" placeholder="Your account password" autocomplete="current-password" aria-label="Password">`}
    <div class="err" id="soerr"></div>
-   <div class="rowm sp"><button class="btn" id="sono">Back</button><button class="btn danger" id="sogo">Delete and start over</button></div>`);
+   <div class="rowm sp"><button class="btn" id="sono" data-back>Back</button><button class="btn danger" id="sogo">Delete and start over</button></div>`);
   $("sono").onclick=()=>unlockModal("",pw);
   $("sogo").onclick=async()=>{
     const p=pw||$("sopw").value;if(!p){$("soerr").textContent="Enter your password.";return}
