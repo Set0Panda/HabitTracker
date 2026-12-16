@@ -769,5 +769,8 @@ addL("fi",[
 "+{0} lisää",
 "Android-sovellus: aloitusnäytön widget näyttää tämän päivän tottumukset. Napauta yhtä merkitäksesi sen tehdyksi avaamatta sovellusta. Asenna uusi Android-sovellus ja lisää widget aloitusnäytön widget-luettelosta.",
 "Android-widget: tottumuslista vierii nyt, joten voit merkitä kaikki tämän päivän tottumukset. Asenna uusin Android-sovellus.",
-"Android-widget: napauta merkittyä tottumusta poistaaksesi merkinnän. Asenna uusin Android-sovellus."
+"Android-widget: napauta merkittyä tottumusta poistaaksesi merkinnän. Asenna uusin Android-sovellus.",
+"Takaisin: {0}",
+"Siistimpi Koti: kaikki tämän päivän tottumukset yhdessä listassa, yksi muistutuskortti kerrallaan ja viikon luvut yhdessä kortissa.",
+"Yksinkertaisempi Lisää-valikko: fontit ja kieli ovat nyt kohdassa Asetukset, ja Uutta ja Tietosuoja kohdassa Tietoja."
 ]);

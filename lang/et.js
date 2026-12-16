@@ -769,5 +769,8 @@ addL("et",[
 "+{0} veel",
 "Androidi rakendus: avakuva vidin näitab tänaseid harjumusi. Puuduta ühte, et see linnukesega märkida ilma rakendust avamata. Paigalda uus Androidi rakendus ja lisa vidin avakuva vidinate loendist.",
 "Androidi vidin: harjumuste loend kerib nüüd, nii saad märkida kõik tänased. Paigalda selleks uusim Androidi rakendus.",
-"Androidi vidin: puuduta märgitud harjumust, et märge eemaldada. Paigalda selleks uusim Androidi rakendus."
+"Androidi vidin: puuduta märgitud harjumust, et märge eemaldada. Paigalda selleks uusim Androidi rakendus.",
+"Tagasi: {0}",
+"Korrastatum avaleht: kõik tänased harjumused ühes loendis, korraga üks meeldetuletuskaart ja nädala numbrid ühes kaardis.",
+"Lihtsam Veel-menüü: fondid ja keel on nüüd jaotises Eelistused, Mis on uut ja Privaatsus jaotises Teave."
 ]);

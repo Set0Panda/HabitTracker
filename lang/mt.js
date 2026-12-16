@@ -769,5 +769,8 @@ addL("mt",[
 "+{0} oħra",
 "App tal-Android: widget fuq l-iskrin ewlieni juri d-drawwiet tal-lum. Agħfas waħda biex timmarkaha mingħajr ma tiftaħ l-app. Installa l-app il-ġdida tal-Android, imbagħad żidu mil-lista tal-widgets tal-iskrin ewlieni.",
 "Widget tal-Android: il-lista tad-drawwiet issa tiskrollja, biex tkun tista' timmarka d-drawwiet kollha tal-lum. Installa l-aħħar app tal-Android.",
-"Widget tal-Android: agħfas drawwa mmarkata biex tneħħi l-marka. Installa l-aħħar app tal-Android."
+"Widget tal-Android: agħfas drawwa mmarkata biex tneħħi l-marka. Installa l-aħħar app tal-Android.",
+"Lura għal {0}",
+"Dar aktar ordnata: id-drawwiet kollha tal-lum f'lista waħda, karta ta' tfakkira waħda kull darba, u n-numri tal-ġimgħa f'karta waħda.",
+"Menu Aktar aktar sempliċi: il-fonts u l-lingwa issa jinsabu f'Preferenzi, u X'hemm ġdid u Privatezza taħt Dwar."
 ]);

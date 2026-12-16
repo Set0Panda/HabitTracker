@@ -769,5 +769,8 @@ addL("lt",[
 "+{0} daugiau",
 "„Android“ programėlė: pradžios ekrano valdiklis rodo šiandienos įpročius. Bakstelėkite vieną, kad pažymėtumėte jį neatidarę programėlės. Įdiekite naują „Android“ programėlę ir pridėkite valdiklį iš pradžios ekrano valdiklių sąrašo.",
 "„Android“ valdiklis: įpročių sąrašą dabar galima slinkti, tad pažymėsite visus šiandienos įpročius. Įdiekite naujausią „Android“ programėlę.",
-"„Android“ valdiklis: bakstelėkite pažymėtą įprotį, kad atžymėtumėte. Įdiekite naujausią „Android“ programėlę."
+"„Android“ valdiklis: bakstelėkite pažymėtą įprotį, kad atžymėtumėte. Įdiekite naujausią „Android“ programėlę.",
+"Atgal į {0}",
+"Tvarkingesnė pradžia: visi šiandienos įpročiai viename sąraše, po vieną priminimo kortelę ir savaitės skaičiai vienoje kortelėje.",
+"Paprastesnis meniu Daugiau: šriftai ir kalba dabar yra skiltyje Nuostatos, o Kas naujo ir Privatumas – skiltyje Apie."
 ]);

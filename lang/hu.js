@@ -769,5 +769,8 @@ addL("hu",[
 "+{0} további",
 "Android-alkalmazás: egy kezdőképernyő-widget mutatja a mai szokásokat. Koppints egyre, hogy az alkalmazás megnyitása nélkül kipipáld. Telepítsd az új Android-alkalmazást, majd add hozzá a kezdőképernyő widgetlistájából.",
 "Android-widget: a szokáslista most görgethető, így minden mai szokást kipipálhatsz. Telepítsd a legújabb Android-alkalmazást.",
-"Android-widget: koppints egy kipipált szokásra a pipa eltávolításához. Telepítsd a legújabb Android-alkalmazást."
+"Android-widget: koppints egy kipipált szokásra a pipa eltávolításához. Telepítsd a legújabb Android-alkalmazást.",
+"Vissza ide: {0}",
+"Rendezettebb Kezdőlap: minden mai szokás egy listában, egyszerre egy emlékeztető kártya, és a heti számok egy kártyán.",
+"Egyszerűbb Több menü: a betűtípus és a nyelv most a Beállításokban van, az Újdonságok és az Adatvédelem pedig a Névjegy alatt."
 ]);

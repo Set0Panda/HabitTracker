@@ -769,5 +769,8 @@ addL("ga",[
 "+{0} eile",
 "Aip Android: taispeánann giuirléid ar an scáileán baile nósanna an lae inniu. Tapáil ceann chun tic a chur leis gan an aip a oscailt. Suiteáil an aip Android nua, ansin cuir leis é ó liosta giuirléidí do scáileáin bhaile.",
 "Giuirléid Android: scrollaíonn liosta na nósanna anois, ionas gur féidir leat tic a chur le gach nós atá le déanamh inniu. Suiteáil an aip Android is nuaí.",
-"Giuirléid Android: tapáil nós a bhfuil tic leis chun an tic a bhaint. Suiteáil an aip Android is nuaí."
+"Giuirléid Android: tapáil nós a bhfuil tic leis chun an tic a bhaint. Suiteáil an aip Android is nuaí.",
+"Ar ais go {0}",
+"Baile níos néata: nósanna uile an lae inniu in aon liosta amháin, cárta meabhrúcháin amháin ag an am, agus uimhreacha na seachtaine in aon chárta amháin.",
+"Roghchlár Tuilleadh níos simplí: tá clónna agus teanga anois faoi Roghanna, agus Nuacht agus Príobháideacht faoi Faoi."
 ]);

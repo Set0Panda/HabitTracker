@@ -769,5 +769,8 @@ addL("sk",[
 "+{0} ďalšie",
 "Aplikácia pre Android: miniaplikácia na ploche ukazuje dnešné návyky. Ťuknutím návyk odškrtnete bez otvorenia aplikácie. Nainštalujte novú aplikáciu pre Android a pridajte ju zo zoznamu miniaplikácií na ploche.",
 "Miniaplikácia pre Android: zoznam návykov sa teraz posúva, takže odškrtnete všetky dnešné. Nainštalujte najnovšiu aplikáciu pre Android.",
-"Miniaplikácia pre Android: ťuknutím na odškrtnutý návyk odškrtnutie zrušíte. Nainštalujte najnovšiu aplikáciu pre Android."
+"Miniaplikácia pre Android: ťuknutím na odškrtnutý návyk odškrtnutie zrušíte. Nainštalujte najnovšiu aplikáciu pre Android.",
+"Späť na {0}",
+"Prehľadnejší Domov: všetky dnešné návyky v jednom zozname, vždy len jedna pripomínacia karta a čísla za týždeň v jednej karte.",
+"Jednoduchšia ponuka Viac: písma a jazyk sú teraz v Predvoľbách, Čo je nové a Súkromie v časti O aplikácii."
 ]);

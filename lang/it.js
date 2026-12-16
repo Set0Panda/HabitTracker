@@ -769,5 +769,8 @@ addL("it",[
 "+{0} altre",
 "App Android: un widget nella schermata Home mostra le abitudini di oggi. Toccane una per spuntarla senza aprire l'app. Installa la nuova app Android, poi aggiungilo dall'elenco dei widget della schermata Home.",
 "Widget Android: l'elenco delle abitudini ora scorre, così puoi spuntare tutte quelle di oggi. Installa l'app Android più recente.",
-"Widget Android: tocca un'abitudine spuntata per togliere la spunta. Installa l'app Android più recente."
+"Widget Android: tocca un'abitudine spuntata per togliere la spunta. Installa l'app Android più recente.",
+"Torna a {0}",
+"Home più ordinata: tutte le abitudini di oggi in un'unica lista, una scheda promemoria alla volta e i numeri della settimana in un'unica scheda.",
+"Menu Altro più semplice: caratteri e lingua ora sono in Preferenze, Novità e Privacy in Info."
 ]);

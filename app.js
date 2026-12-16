@@ -525,7 +525,10 @@ function streakInfo(id){
   return{n,risk:risk&&n>0};
 }
 const streak=id=>streakInfo(id).n;
-const streakTxt=(x,noRisk)=>{const s=streakInfo(x),u=isWk(x)?"week":"day";return s.n?`🔥 ${s.n} ${u}${s.n>1?"s":""}`+(s.risk&&!noRisk?" · "+tr(isWk(x)?"⚠ don't miss this week":"⚠ don't miss today"):""):"No streak yet"};
+// mode 1: no warning (a past week's review); mode 2: a short "⚠" (habit cards, where space is tight). The warning only shows
+// for a streak worth saving (2+).
+const streakTxt=(x,mode)=>{const s=streakInfo(x),u=isWk(x)?"week":"day",w=s.risk&&s.n>1&&mode!==1;
+  return s.n?`🔥 ${s.n} ${u}${s.n>1?"s":""}`+(w?(mode===2?" ⚠":" · "+tr(isWk(x)?"⚠ don't miss this week":"⚠ don't miss today")):""):"No streak yet"};
 function toast(t,label,fn,ms){
   const e=$("toast");e.textContent=t;e.classList.toggle("act",!!fn);
   if(fn){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{e.classList.remove("show");fn()};e.appendChild(b)}
@@ -564,7 +567,7 @@ function hbSub(x,k,e){
   if(pz)bits.push("⏸ Paused"+(pz[1]?" until "+shortDate(dateOfK(pz[1])):""));
   else if(isWk(x)){const w=weekHits(x,k);bits.push(w>=x.f.w?`✓ week done (${w}/${x.f.w})`:`${w}/${x.f.w} this week`)}
   else if(!schedOn(x,k))bits.push("Not due today · "+schedText(x));
-  bits.push(streakTxt(x));
+  bits.push(streakTxt(x,2));
   return bits.join(" · ");
 }
 
@@ -723,38 +726,41 @@ function renderHome(){
   let h=`<div class="head"><div class="txt"><h1>${esc(greet)}</h1><p>${esc(now.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"}))}</p><p><b>${esc(msg)}</b></p></div>
    <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"Rest":done+"/"+total}</div></div></div>`;
   h+=`<div class="qline">${esc(lineFor(todayK))}</div>`;
+  // at most one prompt above the habits, the most useful first: yesterday left empty, the weekly review, last month's
+  // recap, the daily check-in
+  const prompts=[];
   // in the first week of a month: last month's recap, until it's been opened or dismissed
   const pmk=mkShift(mkOf(todayK),-1);
-  if(now.getDate()<=7&&localStorage.getItem(KEY+".recap")!==pmk&&startK()&&startK()<=pmk+"-31"&&monthStats(pmk))h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:24px;color:var(--accent-t)">${ic("flag")}</span><div style="flex:1"><b>Your ${esc(mkLabel(pmk))} recap is ready</b><br><small style="color:var(--muted)">How last month went, in one card</small></div><button class="btn pri" id="hrecap">See it</button><button class="btn" id="hrecapx" aria-label="Dismiss recap">✕</button></div>`;
+  if(now.getDate()<=7&&localStorage.getItem(KEY+".recap")!==pmk&&startK()&&startK()<=pmk+"-31"&&monthStats(pmk))prompts[2]=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:24px;color:var(--accent-t)">${ic("flag")}</span><div style="flex:1"><b>Your ${esc(mkLabel(pmk))} recap is ready</b><br><small style="color:var(--muted)">How last month went, in one card</small></div><button class="btn pri" id="hrecap">See it</button><button class="btn" id="hrecapx" aria-label="Dismiss recap">✕</button></div>`;
   // weekly review: Sundays (this week) and Mondays (the week just gone), until it's been opened or dismissed
   const rw=reviewWeek(),wd=now.getDay();
-  if((wd===0||wd===1)&&localStorage.getItem(KEY+".wrev")!==rw&&startK()&&startK()<=weekKeys(rw)[6]&&rangeStats(weekKeys(rw),3))h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:24px;color:var(--accent-t)">${ic("spark")}</span><div style="flex:1"><b>Your week in review</b><br><small style="color:var(--muted)">${esc(weekLabel(rw))}</small></div><button class="btn pri" id="hweek">See it</button><button class="btn" id="hweekx" aria-label="Dismiss weekly review">✕</button></div>`;
+  if((wd===0||wd===1)&&localStorage.getItem(KEY+".wrev")!==rw&&startK()&&startK()<=weekKeys(rw)[6]&&rangeStats(weekKeys(rw),3))prompts[1]=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:24px;color:var(--accent-t)">${ic("spark")}</span><div style="flex:1"><b>Your week in review</b><br><small style="color:var(--muted)">${esc(weekLabel(rw))}</small></div><button class="btn pri" id="hweek">See it</button><button class="btn" id="hweekx" aria-label="Dismiss weekly review">✕</button></div>`;
   const rc=remCfg();
-  if(total&&rc.on&&pastRemTime(rc)&&!loggedToday())h+=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:22px;color:var(--accent-t)">${ic("bell")}</span><div><b>Daily check-in</b><br><small style="color:var(--muted)">You haven't logged today yet. Tick what you've done below.</small></div></div>`;
+  if(total&&rc.on&&pastRemTime(rc)&&!loggedToday())prompts[3]=`<div class="card" style="margin:0 0 12px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:22px;color:var(--accent-t)">${ic("bell")}</span><div><b>Daily check-in</b><br><small style="color:var(--muted)">You haven't logged today yet. Tick what you've done below.</small></div></div>`;
   const yd=new Date(now);yd.setDate(yd.getDate()-1);const yk=dkDate(yd);
   if(total&&!doneCount(yk)&&!isRest(yk)&&habitsForDay(yk).length&&Object.keys(S.days).some(x=>x<yk&&doneCount(x)>0))
-    h+=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="hfill">${ic("pen")}Yesterday is empty — fill it in</button></div>`;
+    prompts[0]=`<div class="tdyrow" style="justify-content:flex-start;margin:-4px 0 10px"><button class="btn" id="hfill">${ic("pen")}Yesterday is empty — fill it in</button></div>`;
+  h+=prompts.find(Boolean)||"";
   // habits still to do today, tickable right here
   // still to do today: due and not done (weekly ones only while the week's target isn't met yet)
   const todo=hs.filter(x=>dueOn(x,todayK)&&!hitOf(e,x)&&!(isWk(x)&&weekHits(x,todayK)>=x.f.w));
   if(!hs.length)h+=`<div class="card" style="text-align:center">No habits planned for ${esc(mkLabel(mkOf(todayK)))}. <button class="btn pri" id="hplan">Plan habits</button></div>`;
   else if(todo.length){
     h+=`<div class="chead" style="margin:4px 2px 8px"><h2>Next up</h2><button class="btn" id="hall">All habits ›</button></div><div class="habits">`+
-      todo.slice(0,6).map(x=>hbHTML(x,todayK,e)).join("")+`</div>`+
-      (todo.length>6?`<p class="note" style="text-align:center">${todo.length-6} more due today. See them all on Today.</p>`:"");
+      todo.map(x=>hbHTML(x,todayK,e)).join("")+`</div>`;
   }else h+=`<div class="card" style="text-align:center"><b>${rest&&!done?"Rest day. Nothing to do":!total?"Nothing due today":"All "+total+" habits done. Nice work."}</b></div>`;
   // best streaks right now
   const ss=hs.map(x=>[x,streak(x)]).filter(([x,n])=>n>=(isWk(x)?1:2)).sort((a,b)=>(b[1]*(isWk(b[0])?7:1))-(a[1]*(isWk(a[0])?7:1))).slice(0,3);
-  if(ss.length)h+=`<div class="card"><div class="chead"><h2>Streaks</h2></div><div class="chips">${ss.map(([x])=>`<span class="chip">${streakTxt(x)} · ${esc(x.name)}</span>`).join("")}</div><p class="note" style="margin:8px 0 0">${esc(tr("Never miss twice: one missed day keeps a streak going, two in a row ends it."))}</p></div>`;
-  h+=insightsCard(2,"home");
+  if(ss.length)h+=`<div class="card"><div class="chead"><h2>Streaks</h2></div><div class="chips">${ss.map(([x])=>`<span class="chip">${streakTxt(x)} · ${esc(x.name)}</span>`).join("")}</div></div>`;
+  h+=insightsCard(1,"home");
   // snapshot of the latest weight, sleep and steps
   const tiles=[],lw=O.f.w?latestVal("w"):null,ls=O.f.s?latestVal("s"):null,lst=latestVal("st");
   if(lw){const d=weightDelta(lw[0],lw[1]);tiles.push(`<div><b>${lw[1]} ${O.unit}</b><span>weight · ${d==null?agoText(lw[0]):(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(1)+" in a week"}</span></div>`)}
   if(ls){const sc=peek(ls[0]).sc;tiles.push(`<div><b>${ls[1]}h</b><span>sleep · ${ls[0]===todayK?"last night":agoText(ls[0])}${sc?" · score "+esc(sc):""}</span></div>`)}
   if(lst){tiles.push(`<div><b>${Math.round(lst[1]).toLocaleString(LOC)}</b><span>steps · ${lst[0]===todayK?"today":agoText(lst[0])} · goal ${kfmt(stepGoal())}</span></div>`)}
-  if(tiles.length)h+=`<div class="card"><div class="chead"><h2>Latest</h2></div><div class="tstats" style="grid-template-columns:repeat(${tiles.length},1fr)">${tiles.join("")}</div></div>`;
+  // one card for the numbers: this week's completion, then the latest weight, sleep and steps
   const mon=new Date(now);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
-  h+=weekCard(mon,todayK);
+  h+=weekCard(mon,todayK,tiles);
   $("vHome").innerHTML=h;
   const go=v=>()=>setView(v);
   if($("hplan"))$("hplan").onclick=()=>habitsModal(mkOf(todayK));
@@ -978,20 +984,22 @@ function wkStats(start,n,todayK){
   }
   return{done,poss,perf,pct:poss?Math.round(done/poss*100):null,sl:sn?sl/sn:null,sp:spn?sp/spn:null};
 }
-function weekCard(mon,todayK){
+function weekCard(mon,todayK,latest){
+  // latest (Home only): tiles for the latest weight, sleep and steps, shown as a second row in place of the averages
+  const lrow=latest&&latest.length?`<div class="tstats" style="margin-top:8px;grid-template-columns:repeat(${latest.length},1fr)">${latest.join("")}</div>`:"";
   // days of this week that have happened; last week is compared over the same number of days
   const dd=Math.round((new Date(todayK)-new Date(dkDate(mon)))/864e5);   // whole days since Monday (both sides parsed the same way, so no timezone/DST drift)
   const n=Math.max(0,Math.min(7,dd+1));
-  if(!n)return "";
+  if(!n)return lrow?`<div class="card" style="margin-top:14px">${lrow}</div>`:"";
   const cur=wkStats(mon,n,todayK),prevStart=new Date(mon);prevStart.setDate(mon.getDate()-7);
   const isCur=dd>=0&&dd<7,nc=isCur?n-1:n;   // today is still in progress, so the comparison only uses finished days
   const prev=nc?wkStats(prevStart,nc,todayK):{pct:null},curC=nc?wkStats(mon,nc,todayK):{pct:null};
-  if(cur.pct==null&&cur.sl==null&&cur.sp==null)return "";
+  if(cur.pct==null&&cur.sl==null&&cur.sp==null)return lrow?`<div class="card" style="margin-top:14px">${lrow}</div>`:"";
   const diff=curC.pct!=null&&prev.pct!=null&&prev.done>0?curC.pct-prev.pct:null;   // no comparison against a week where nothing was ticked (new user / didn't use the app)
   const dchip=diff==null?"":`<span class="chip" style="color:${diff>=0?"var(--good-t)":"var(--red-t)"}">${diff>=0?"▲":"▼"} ${Math.abs(diff)} pts vs last week</span>`;
   const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   return `<div class="card" style="margin-top:14px"><div class="chead"><h2>${isCur?"This week":"Week of "+shortDate(mon)}</h2>${dchip}</div>
-    <div class="tstats">${tile(cur.pct==null?"–":cur.pct+"%","completion")}${tile(cur.perf,"perfect days")}${tile(cur.sl==null?"–":cur.sl.toFixed(1)+"h","avg sleep")}${tile(cur.sp==null?"–":Math.round(cur.sp).toLocaleString(LOC),"avg steps")}</div></div>`;
+    <div class="tstats"${lrow?' style="grid-template-columns:repeat(2,1fr)"':""}>${tile(cur.pct==null?"–":cur.pct+"%","completion")}${tile(cur.perf,"perfect days")}${lrow?"":tile(cur.sl==null?"–":cur.sl.toFixed(1)+"h","avg sleep")+tile(cur.sp==null?"–":Math.round(cur.sp).toLocaleString(LOC),"avg steps")}</div>${lrow}</div>`;
 }
 
 // ================= month (journal spread) =================
@@ -1150,7 +1158,7 @@ function setBackdrop(on){for(const s of [".hud","main",".nav"]){const e=document
 let modalParent=null,wnOpen=false;
 function openModal(html){
   wnSeen();   // another sheet replaces What's new: it was seen
-  if(modalParent&&!html.includes("data-back>"))html=`<button class="mback" id="mback" aria-label="Back to More">${ic("back")}<span>More</span></button>`+html;
+  if(modalParent&&!html.includes("data-back>")){const pl=tr(modalParent.label||"More");html=`<button class="mback" id="mback" aria-label="${esc(tf("Back to {0}",pl))}">${ic("back")}<span>${esc(pl)}</span></button>`+html}
   if(typeof closeEmoji==="function")closeEmoji();
   // one history entry per open sheet, so the phone's Back button closes the sheet instead of leaving the app
   if(!modalOpen()){lastFocus=document.activeElement;try{history.pushState({m:1},"")}catch(e){}}
@@ -1209,7 +1217,6 @@ function moreModal(){
   openModal(`<h2>More</h2><div class="mg">
    ${grp("Your habits",
      row("mh","cal","Plan habits","")+
-     row("mp","prefs","Preferences","")+
      row("mr","bell","Daily reminder",rem.on?esc(rem.t):"")+
      row("mwr","history","Weekly review",esc(weekLabel(reviewWeek()))))}
    ${grp("Sync",
@@ -1217,13 +1224,12 @@ function moreModal(){
      row("mw","watch","Watch sync","")+
      (!isStandalone()&&(deferredInstall||isIOS())?row("mi","phone","Install app",""):""))}
    ${grp("Appearance",
-     `<div class="mrow"><span>${ic(th==="dark"?"moon":"theme")}</span><b>Theme</b><div class="seg" role="group" aria-label="Theme">${["auto","light","dark"].map(k=>`<button data-th="${k}" aria-pressed="${k===th}">${{auto:"Auto",light:"Light",dark:"Dark"}[k]}</button>`).join("")}</div></div>`+
-     row("ml","font","Fonts & size","")+
-     row("mg","globe","Language",langPref()==="auto"?esc(tf("Auto ({0})",LANGS[LANG])):esc(LANGS[LANG])))}
+     row("mp","prefs","Preferences",esc(langPref()==="auto"?tf("Auto ({0})",LANGS[LANG]):LANGS[LANG]))+
+     `<div class="mrow"><span>${ic(th==="dark"?"moon":"theme")}</span><b>Theme</b><div class="seg" role="group" aria-label="Theme">${["auto","light","dark"].map(k=>`<button data-th="${k}" aria-pressed="${k===th}">${{auto:"Auto",light:"Light",dark:"Dark"}[k]}</button>`).join("")}</div></div>`
+   )}
    ${grp("About",
      row("mb","data","Your data","")+
-     row("mv","lock","Privacy","")+
-     row("mn","spark","What's new",""))}
+     row("mab","spark","About",""))}
    </div>
    <div class="rowm"><button class="btn pri" id="mc">Close</button></div>`);
   $("mc").onclick=closeModal;
@@ -1233,11 +1239,8 @@ function moreModal(){
   if($("mi"))$("mi").onclick=doInstall;
   $("ma").onclick=sub(()=>accountModal("",user?null:"in"));
   $("mb").onclick=sub(()=>dataModal());
-  $("mv").onclick=sub(()=>privacyModal());
-  $("mn").onclick=sub(()=>whatsNewModal());
+  $("mab").onclick=sub(()=>aboutModal());
   $("mw").onclick=sub(()=>watchModal());
-  $("ml").onclick=sub(()=>lookModal());
-  $("mg").onclick=sub(()=>langModal());
   $("mr").onclick=sub(()=>reminderModal());
   $("mwr").onclick=sub(()=>weekReviewModal());
   document.querySelectorAll(".seg [data-th]").forEach(b=>b.onclick=()=>{
@@ -1280,6 +1283,10 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-16.9",items:[
+  "Tidier Home: all of today's habits in one list, one reminder card at a time, and this week's numbers in a single card.",
+  "Simpler More menu: fonts and language are now inside Preferences, and What's new and Privacy are under About.",
+ ]},
  {v:"2026-12-16.8",items:[
   "Android widget: tap a ticked habit to untick it. Install the newest Android app to get it.",
  ]},
@@ -1372,6 +1379,7 @@ function prefsModal(){
   openModal(`<h2>Preferences</h2>
    <div class="optrow"><span>Weight unit</span><div class="seg"><button data-u="kg" class="${O.unit==="kg"?"on":""}">kg</button><button data-u="lb" class="${O.unit==="lb"?"on":""}">lb</button></div></div>
    <div class="optrow"><span>Sleep goal</span><div class="step"><button id="gm" aria-label="Less">−</button><b>${O.goal}h</b><button id="gp" aria-label="More">+</button></div></div>
+   <div class="mg" style="margin:12px 0 4px"><div class="mgl">${navRow("pfont","font","Fonts & size","")}${navRow("plang","globe","Language",esc(langPref()==="auto"?tf("Auto ({0})",LANGS[LANG]):LANGS[LANG]))}</div></div>
    <p style="margin-top:14px"><b>Track</b></p>${row("w","Weight")}${row("s","Sleep hours")}${row("sc","Sleep score")}${row("m","Memorable moment")}
    <p>Turning something off only hides it. Everything you've logged is kept.</p>
    <div class="rowm"><button class="btn pri" id="pdone">Done</button></div>`);
@@ -1393,8 +1401,23 @@ function prefsModal(){
   $("gm").onclick=()=>{O.goal=Math.max(5,O.goal-.5);save()};
   $("gp").onclick=()=>{O.goal=Math.min(10,O.goal+.5);save()};
   $("pdone").onclick=closeModal;
+  const back=()=>{modalParent=moreModal;prefsModal()};back.label="Preferences";
+  $("pfont").onclick=()=>{modalParent=back;lookModal()};
+  $("plang").onclick=()=>{modalParent=back;langModal()};
 }
 const pushConfigOnly=()=>pushConfig();
+// a menu row like More's: icon, label, current value, chevron
+const navRow=(id,icon,label,val)=>`<button id="${id}"><span>${ic(icon)}</span><b>${label}</b>${val?`<i>${val}</i>`:""}${ic("chev","chv")}</button>`;
+// About: what's new, privacy and the app version, one row in More
+function aboutModal(){
+  openModal(`<h2>About</h2><div class="mg"><div class="mgl">${navRow("anew","spark","What's new","")}${navRow("apriv","lock","Privacy","")}</div></div>
+   <p class="note" style="text-align:center">Habit Tracker · v${esc(String(self.APP_VERSION||""))}</p>
+   <div class="rowm"><button class="btn pri" id="adone">Done</button></div>`);
+  const back=()=>{modalParent=moreModal;aboutModal()};back.label="About";
+  $("anew").onclick=()=>{modalParent=back;whatsNewModal()};
+  $("apriv").onclick=()=>{modalParent=back;privacyModal()};
+  $("adone").onclick=closeModal;
+}
 
 // Plan habits for a given month. Changes apply from that month onward (until a month with its own plan);
 // earlier months keep their habits and no ticks are ever deleted.
@@ -1562,12 +1585,11 @@ function weekReviewModal(monK){
   monK=monK||reviewWeek();
   const s=rangeStats(weekKeys(monK),3);if(!s){toast("Nothing logged that week");return}
   const pm=dateOfK(monK);pm.setDate(pm.getDate()-7);
-  const p=rangeStats(weekKeys(dkDate(pm)),3),rows=weekRows(s,p),label=weekLabel(monK),ins=insights().list[0];
+  const p=rangeStats(weekKeys(dkDate(pm)),3),rows=weekRows(s,p),label=weekLabel(monK);
   try{localStorage.setItem(KEY+".wrev",monK)}catch(e){}
   const nm=dateOfK(monK);nm.setDate(nm.getDate()+7);const nextMk=mkOf(dkDate(nm));
   openModal(`<h2>Your week</h2><p class="note" style="margin:-6px 0 10px">${esc(label)}</p>
    <div class="recap">${rows.map(([l,v,sub])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>
-   ${ins?`<div class="card" style="margin:12px 0 0;padding:12px 14px"><h2 style="margin-bottom:6px">Insight of the week</h2><div class="ins1">${ic("spark")}<span>${esc(ins.text)}</span></div></div>`:""}
    <p class="note">${esc(tr(weekLine(s)))}</p>
    <div class="rowm sp"><button class="btn" id="wimg">${ic("image")}Save as image</button><button class="btn" id="wplan">${ic("cal")}Plan next week</button><button class="btn pri" id="wclose">Close</button></div>
    <div id="wout"></div>`);

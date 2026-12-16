@@ -769,5 +769,8 @@ addL("sl",[
 "+{0} več",
 "Aplikacija za Android: pripomoček na začetnem zaslonu prikazuje današnje navade. Tapnite eno, da jo odkljukate, ne da bi odprli aplikacijo. Namestite novo aplikacijo za Android in ga dodajte s seznama pripomočkov na začetnem zaslonu.",
 "Pripomoček za Android: seznam navad se zdaj pomika, zato lahko odkljukate vse današnje. Namestite najnovejšo aplikacijo za Android.",
-"Pripomoček za Android: tapnite odkljukano navado, da odstranite kljukico. Namestite najnovejšo aplikacijo za Android."
+"Pripomoček za Android: tapnite odkljukano navado, da odstranite kljukico. Namestite najnovejšo aplikacijo za Android.",
+"Nazaj na {0}",
+"Preglednejši Domov: vse današnje navade na enem seznamu, naenkrat ena kartica z opomnikom in tedenske številke na eni kartici.",
+"Preprostejši meni Več: pisave in jezik so zdaj v Nastavitvah, Kaj je novega in Zasebnost pa pod O aplikaciji."
 ]);

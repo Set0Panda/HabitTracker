@@ -769,5 +769,8 @@ addL("lv",[
 "+{0} vēl",
 "Android lietotne: sākuma ekrāna logrīks rāda šodienas ieradumus. Pieskaries vienam, lai to atzīmētu, neatverot lietotni. Instalē jauno Android lietotni un pievieno logrīku no sākuma ekrāna logrīku saraksta.",
 "Android logrīks: ieradumu sarakstu tagad var ritināt, tāpēc vari atzīmēt visus šodienas ieradumus. Instalē jaunāko Android lietotni.",
-"Android logrīks: pieskaries atzīmētam ieradumam, lai noņemtu atzīmi. Instalē jaunāko Android lietotni."
+"Android logrīks: pieskaries atzīmētam ieradumam, lai noņemtu atzīmi. Instalē jaunāko Android lietotni.",
+"Atpakaļ uz {0}",
+"Kārtīgāks Sākums: visi šodienas ieradumi vienā sarakstā, viena atgādinājuma kartīte vienlaikus un nedēļas skaitļi vienā kartītē.",
+"Vienkāršāka izvēlne Vairāk: fonti un valoda tagad ir sadaļā Iestatījumi, bet Kas jauns un Privātums – sadaļā Par."
 ]);

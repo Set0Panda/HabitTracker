@@ -769,5 +769,8 @@ addL("pl",[
 "+{0} więcej",
 "Aplikacja na Androida: widżet na ekranie głównym pokazuje dzisiejsze nawyki. Dotknij nawyku, aby go odhaczyć bez otwierania aplikacji. Zainstaluj nową aplikację na Androida, a potem dodaj widżet z listy widżetów ekranu głównego.",
 "Widżet na Androida: lista nawyków się teraz przewija, więc odhaczysz wszystkie dzisiejsze. Zainstaluj najnowszą aplikację na Androida.",
-"Widżet na Androida: dotknij odhaczonego nawyku, aby cofnąć odhaczenie. Zainstaluj najnowszą aplikację na Androida."
+"Widżet na Androida: dotknij odhaczonego nawyku, aby cofnąć odhaczenie. Zainstaluj najnowszą aplikację na Androida.",
+"Wróć do: {0}",
+"Porządniejszy Start: wszystkie dzisiejsze nawyki na jednej liście, jedna karta przypomnienia naraz i liczby z tygodnia w jednej karcie.",
+"Prostsze menu Więcej: czcionki i język są teraz w sekcji Preferencje, a Co nowego i Prywatność w sekcji Informacje."
 ]);

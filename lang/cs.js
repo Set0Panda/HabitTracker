@@ -769,5 +769,8 @@ addL("cs",[
 "+{0} další",
 "Aplikace pro Android: widget na ploše ukazuje dnešní návyky. Klepnutím návyk odškrtnete bez otevření aplikace. Nainstalujte novou aplikaci pro Android a přidejte ho ze seznamu widgetů na ploše.",
 "Widget pro Android: seznam návyků se teď posouvá, takže odškrtnete všechny dnešní. Nainstalujte nejnovější aplikaci pro Android.",
-"Widget pro Android: klepnutím na odškrtnutý návyk odškrtnutí zrušíte. Nainstalujte nejnovější aplikaci pro Android."
+"Widget pro Android: klepnutím na odškrtnutý návyk odškrtnutí zrušíte. Nainstalujte nejnovější aplikaci pro Android.",
+"Zpět na {0}",
+"Přehlednější Domů: všechny dnešní návyky v jednom seznamu, vždy jen jedna připomínková karta a čísla za týden v jedné kartě.",
+"Jednodušší nabídka Další: písma a jazyk jsou teď v Předvolbách, Co je nového a Soukromí v O aplikaci."
 ]);

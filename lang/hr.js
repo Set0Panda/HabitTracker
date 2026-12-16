@@ -769,5 +769,8 @@ addL("hr",[
 "+{0} više",
 "Android aplikacija: widget na početnom zaslonu prikazuje današnje navike. Dodirnite jednu da je označite bez otvaranja aplikacije. Instalirajte novu Android aplikaciju pa ga dodajte s popisa widgeta na početnom zaslonu.",
 "Android widget: popis navika sada se pomiče, pa možete označiti sve današnje. Instalirajte najnoviju Android aplikaciju.",
-"Android widget: dodirnite označenu naviku da uklonite oznaku. Instalirajte najnoviju Android aplikaciju."
+"Android widget: dodirnite označenu naviku da uklonite oznaku. Instalirajte najnoviju Android aplikaciju.",
+"Natrag na {0}",
+"Uredniji Početni: sve današnje navike na jednom popisu, jedna kartica s podsjetnikom odjednom i brojke tjedna u jednoj kartici.",
+"Jednostavniji izbornik Više: fontovi i jezik sada su u Postavkama, a Što je novo i Privatnost pod O aplikaciji."
 ]);
