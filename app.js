@@ -814,7 +814,7 @@ function renderYear(){
   $("yn").onclick=()=>{yr++;renderYear()};
   if($("ynow"))$("ynow").onclick=()=>{yr=new Date().getFullYear();renderYear()};
   $("ysel").onchange=()=>{yHabit=$("ysel").value;renderYear()};
-  $("heat").querySelectorAll(".cell[data-k]").forEach(c=>c.onclick=()=>{const[y,m,d]=c.dataset.k.split("-");sel=new Date(+y,+m-1,+d);setView("today")});
+  $("heat").querySelectorAll(".cell[data-k]").forEach(c=>c.onclick=()=>{const[y,m,d]=c.dataset.k.split("-");showDay(new Date(+y,+m-1,+d))});
   const heat=$("heat");fitHeat();if(todayWeek>=0)heat.scrollLeft=Math.max(0,heat.scrollWidth*(todayWeek/weeks)-heat.clientWidth/2);
 }
 
@@ -995,7 +995,7 @@ function renderJournal(){
   for(let d=1;d<=n;d++){const e=peek(dk(y,m,d)),t=isNow&&d===td?"tdy":"";
     h+=`<span class="${t}" data-go="${d}" title="Open this day">${d}</span><input data-d="${d}" maxlength="200" class="${t}" value="${esc(e?e.m:"")}" title="${esc(e?e.m:"")}" aria-label="Memorable moment, day ${d}">`}
   $("mm").innerHTML=h;
-  $("mm").querySelectorAll("span").forEach(s=>s.onclick=()=>{sel=new Date(y,m,+s.dataset.go);setView("today")});
+  $("mm").querySelectorAll("span").forEach(s=>s.onclick=()=>{showDay(new Date(y,m,+s.dataset.go))});
   $("mm").querySelectorAll("input").forEach(i=>i.onchange=()=>{const k=dk(y,m,+i.dataset.d);day(k).m=i.value;pushDay(k);renderHUD(true);renderQuests()});
   document.querySelector(".page.right .sleep").style.display=O.f.s?"":"none";
   // steps come from the watch, so their column only appears in months that have some
@@ -1015,7 +1015,7 @@ function renderJournal(){
   }
   t+='</tbody><tfoot><tr><td class="dcol"></td>'+(O.f.w?"<td></td>":"")+hs.map(hb=>`<td title="current streak${isWk(hb)?" (weeks)":""}">🔥${streak(hb)}${isWk(hb)?"w":""}</td>`).join("")+"</tr></tfoot>";
   $("tbl").innerHTML=t;
-  $("tbl").querySelectorAll("td.dcol[data-go]").forEach(c=>c.onclick=()=>{sel=new Date(y,m,+c.dataset.go);setView("today")});
+  $("tbl").querySelectorAll("td.dcol[data-go]").forEach(c=>c.onclick=()=>{showDay(new Date(y,m,+c.dataset.go))});
   // a tap in the grid marks a number habit as fully done (or clears it); the exact count is set on Today
   $("tbl").querySelectorAll("td[data-h]").forEach(c=>c.onclick=()=>{if(c.dataset.k>dkDate(new Date())){toast("That day hasn't happened yet");return}
     const k=c.dataset.k,x=hs.find(q=>q.id===c.dataset.h)||habitById(c.dataset.h);let perfect;
@@ -1153,6 +1153,7 @@ window.addEventListener("popstate",()=>{
     exitArmed=Date.now();try{history.pushState({home:1},"")}catch(e){}
     toast("Press Back again to exit");return;
   }
+  if(drillFrom&&view==="today"){try{history.pushState({v:drillFrom.v},"")}catch(e){}undrill();return}
   if(view!=="home")setView("home",true);
 });
 
@@ -2567,11 +2568,18 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)remSoon()}
 
 // ================= wiring =================
 const VIEWS={home:["vHome","tHome"],today:["vToday","tToday"],month:["vMonth","tMonth"],year:["vYear","tYear"]};
+// Tapping a day on Month or Year opens it in Today. Back (and the top-left button) then returns to Month/Year at the same scroll.
+let drillFrom=null;
+function showDay(d){const f={v:view,y:scrollY};sel=d;setView("today");drillFrom=f;hudBack()}
+function hudBack(){const l=$("hhl");if(!l)return;const k=drillFrom?(drillFrom.v==="month"?"Month":"Year"):"Home";l.textContent=tr(k);$("hhome").setAttribute("aria-label",drillFrom?tr("Back")+": "+tr(k):tr("Back to Home"))}
+function undrill(){const f=drillFrom;drillFrom=null;setView(f.v,true);requestAnimationFrame(()=>scrollTo({top:f.y}))}
 function setView(v,fromPop){
+  if(!fromPop||v!=="today")drillFrom=null;
   view=v;try{localStorage.setItem(KEY+".view",v)}catch(e){}
   for(const k in VIEWS){$(VIEWS[k][0]).classList.toggle("show",k===v);$(VIEWS[k][1]).classList.toggle("on",k===v);if(k===v)$(VIEWS[k][1]).setAttribute("aria-current","page");else $(VIEWS[k][1]).removeAttribute("aria-current")}
   $("hhome").classList.toggle("show",v!=="home");document.querySelector(".hud").classList.toggle("sub",v!=="home");
   jScrolled="";render();scrollTo({top:0});
+  hudBack();
   if(fromPop)return;
   // keep the browser history in step with the screen, so Back means "go back" and not "close the app"
   const s=history.state||{};
@@ -2628,7 +2636,7 @@ document.addEventListener("visibilitychange",()=>{
   lastToday=t;
   if(!busy()&&!modalOpen()&&!obOpen())render();
 });
-$("hhome").onclick=()=>setView("home");
+$("hhome").onclick=()=>{if(drillFrom)history.back();else setView("home")};
 { // fresh start: make Today the entry you land on when you press Back from Month/Year (a reload keeps its stack)
   const s=history.state||{};
   if(!(s.root||s.home||s.v))try{history.replaceState({root:1},"");history.pushState({home:1},"")}catch(e){}
