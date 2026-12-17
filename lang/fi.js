@@ -825,5 +825,6 @@ addL("fi",[
 "Enää 1 tapa täydelliseen päivään! ⭐",
 "Yli puolivälin! Vielä {0} tapaa täydelliseen päivään 🔥",
 "Hyvä alku! Vielä {0} tapaa täydelliseen päivään",
-"Koti kertoo nyt, montako tapaa on jäljellä täydelliseen päivään, ja Kuukauden \"Tämä kuukausi\" näkyy ruutuina edistymispalkin kanssa."
+"Koti kertoo nyt, montako tapaa on jäljellä täydelliseen päivään, ja Kuukauden \"Tämä kuukausi\" näkyy ruutuina edistymispalkin kanssa.",
+"Helpompi värisokeille: tapojen väreillä on nyt myös muoto (● vihreä, ◆ keltainen, ■ punainen), eivätkä kaaviot enää nojaa pelkkään punaiseen ja vihreään."
 ]);

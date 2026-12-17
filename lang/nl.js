@@ -825,5 +825,6 @@ addL("nl",[
 "Nog maar 1 gewoonte tot een perfecte dag! ⭐",
 "Over de helft! Nog {0} gewoontes tot een perfecte dag 🔥",
 "Goed begin! Nog {0} gewoontes tot een perfecte dag",
-"Start laat nu zien hoeveel gewoontes er nog over zijn voor een perfecte dag, en \"Deze maand\" bij Maand bestaat uit tegels met een voortgangsbalk."
+"Start laat nu zien hoeveel gewoontes er nog over zijn voor een perfecte dag, en \"Deze maand\" bij Maand bestaat uit tegels met een voortgangsbalk.",
+"Makkelijker voor kleurenblinden: gewoontekleuren hebben nu ook een vorm (● groen, ◆ geel, ■ rood), en grafieken leunen niet meer alleen op rood en groen."
 ]);

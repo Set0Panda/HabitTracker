@@ -825,5 +825,6 @@ addL("lv",[
 "Līdz perfektai dienai atlicis tikai 1 ieradums! ⭐",
 "Vairāk nekā puse! Līdz perfektai dienai atlikuši {0} ieradumi 🔥",
 "Labs sākums! Līdz perfektai dienai atlikuši {0} ieradumi",
-"Sākums tagad rāda, cik ieradumu atlicis līdz perfektai dienai, un sadaļā Mēnesis “Šis mēnesis” ir flīzes ar progresa joslu."
+"Sākums tagad rāda, cik ieradumu atlicis līdz perfektai dienai, un sadaļā Mēnesis “Šis mēnesis” ir flīzes ar progresa joslu.",
+"Vieglāk krāsu akliem: ieradumu krāsām tagad ir arī forma (● zaļa, ◆ dzeltena, ■ sarkana), un diagrammas vairs nebalstās tikai uz sarkano un zaļo."
 ]);

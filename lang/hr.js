@@ -825,5 +825,6 @@ addL("hr",[
 "Još samo 1 navika do savršenog dana! ⭐",
 "Više od pola! Još {0} navika do savršenog dana 🔥",
 "Dobar početak! Još {0} navika do savršenog dana",
-"Početna sada pokazuje koliko je navika ostalo do savršenog dana, a „Ovaj mjesec“ u Mjesecu prikazan je pločicama s trakom napretka."
+"Početna sada pokazuje koliko je navika ostalo do savršenog dana, a „Ovaj mjesec“ u Mjesecu prikazan je pločicama s trakom napretka.",
+"Lakše za daltoniste: boje navika sada imaju i oblik (● zelena, ◆ žuta, ■ crvena), a grafikoni se više ne oslanjaju samo na crvenu i zelenu."
 ]);

@@ -825,5 +825,6 @@ addL("sv",[
 "Bara 1 vana kvar till en perfekt dag! ⭐",
 "Över halvvägs! {0} vanor kvar till en perfekt dag 🔥",
 "Bra start! {0} vanor kvar till en perfekt dag",
-"Hem visar nu hur många vanor som är kvar till en perfekt dag, och ”Den här månaden” under Månad visas som rutor med en förloppsindikator."
+"Hem visar nu hur många vanor som är kvar till en perfekt dag, och ”Den här månaden” under Månad visas som rutor med en förloppsindikator.",
+"Enklare för färgblinda: vanornas färger har nu också en form (● grön, ◆ gul, ■ röd), och diagrammen bygger inte längre bara på rött och grönt."
 ]);

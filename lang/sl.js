@@ -825,5 +825,6 @@ addL("sl",[
 "Še samo 1 navada do popolnega dne! ⭐",
 "Čez polovico! Še {0} navad do popolnega dne 🔥",
 "Dober začetek! Še {0} navad do popolnega dne",
-"Domov zdaj pokaže, koliko navad je še do popolnega dne, »Ta mesec« pod Mesec pa je prikazan v ploščicah z vrstico napredka."
+"Domov zdaj pokaže, koliko navad je še do popolnega dne, »Ta mesec« pod Mesec pa je prikazan v ploščicah z vrstico napredka.",
+"Lažje za barvno slepe: barve navad imajo zdaj tudi obliko (● zelena, ◆ rumena, ■ rdeča), grafikoni pa se ne zanašajo več le na rdečo in zeleno."
 ]);

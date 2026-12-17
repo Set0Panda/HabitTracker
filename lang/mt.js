@@ -825,5 +825,6 @@ addL("mt",[
 "Fadal biss drawwa 1 għal jum perfett! ⭐",
 "Aktar minn nofs triq! Fadal {0} drawwiet għal jum perfett 🔥",
 "Bidu tajjeb! Fadal {0} drawwiet għal jum perfett",
-"Dar issa juri kemm fadal drawwiet għal jum perfett, u \"Dan ix-xahar\" f'Xahar issa huwa kaxxi b'bar tal-progress."
+"Dar issa juri kemm fadal drawwiet għal jum perfett, u \"Dan ix-xahar\" f'Xahar issa huwa kaxxi b'bar tal-progress.",
+"Aktar faċli għal min hu għama għall-kuluri: il-kuluri tad-drawwiet issa għandhom ukoll forma (● aħdar, ◆ isfar, ■ aħmar), u l-graffs ma jiddependux aktar fuq l-aħmar u l-aħdar biss."
 ]);

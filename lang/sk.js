@@ -825,5 +825,6 @@ addL("sk",[
 "Už len 1 návyk do dokonalého dňa! ⭐",
 "Cez polovicu! Ešte {0} návykov do dokonalého dňa 🔥",
 "Dobrý začiatok! Ešte {0} návykov do dokonalého dňa",
-"Domov teraz ukazuje, koľko návykov zostáva do dokonalého dňa, a „Tento mesiac“ v Mesiaci má dlaždice s ukazovateľom priebehu."
+"Domov teraz ukazuje, koľko návykov zostáva do dokonalého dňa, a „Tento mesiac“ v Mesiaci má dlaždice s ukazovateľom priebehu.",
+"Jednoduchšie pre farboslepých: farby návykov majú teraz aj tvar (● zelená, ◆ žltá, ■ červená) a grafy sa už nespoliehajú len na červenú a zelenú."
 ]);

@@ -825,5 +825,6 @@ addL("pl",[
 "Został tylko 1 nawyk do idealnego dnia! ⭐",
 "Ponad połowa! Zostało {0} nawyków do idealnego dnia 🔥",
 "Dobry start! Zostało {0} nawyków do idealnego dnia",
-"Start pokazuje teraz, ile nawyków zostało do idealnego dnia, a „Ten miesiąc” w Miesiącu to kafelki z paskiem postępu."
+"Start pokazuje teraz, ile nawyków zostało do idealnego dnia, a „Ten miesiąc” w Miesiącu to kafelki z paskiem postępu.",
+"Łatwiej dla daltonistów: kolory nawyków mają teraz także kształt (● zielony, ◆ żółty, ■ czerwony), a wykresy nie opierają się już tylko na czerwieni i zieleni."
 ]);

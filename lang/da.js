@@ -825,5 +825,6 @@ addL("da",[
 "Kun 1 vane tilbage til en perfekt dag! ⭐",
 "Over halvvejs! {0} vaner tilbage til en perfekt dag 🔥",
 "Godt begyndt! {0} vaner tilbage til en perfekt dag",
-"Hjem viser nu, hvor mange vaner der mangler til en perfekt dag, og \"Denne måned\" under Måned er nu felter med en statuslinje."
+"Hjem viser nu, hvor mange vaner der mangler til en perfekt dag, og \"Denne måned\" under Måned er nu felter med en statuslinje.",
+"Nemmere for farveblinde: vanefarver har nu også en form (● grøn, ◆ gul, ■ rød), og diagrammer bygger ikke længere kun på rød og grøn."
 ]);

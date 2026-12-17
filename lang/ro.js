@@ -825,5 +825,6 @@ addL("ro",[
 "Mai e doar 1 obicei până la o zi perfectă! ⭐",
 "Peste jumătate! Mai sunt {0} obiceiuri până la o zi perfectă 🔥",
 "Început bun! Mai sunt {0} obiceiuri până la o zi perfectă",
-"Acasă arată acum câte obiceiuri mai sunt până la o zi perfectă, iar „Luna aceasta” din Lună e afișată în casete cu o bară de progres."
+"Acasă arată acum câte obiceiuri mai sunt până la o zi perfectă, iar „Luna aceasta” din Lună e afișată în casete cu o bară de progres.",
+"Mai ușor pentru daltoniști: culorile obiceiurilor au acum și o formă (● verde, ◆ galben, ■ roșu), iar graficele nu se mai bazează doar pe roșu și verde."
 ]);

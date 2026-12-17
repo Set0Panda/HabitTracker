@@ -825,5 +825,6 @@ addL("hu",[
 "Már csak 1 szokás a tökéletes napig! ⭐",
 "Túl a felén! Még {0} szokás a tökéletes napig 🔥",
 "Jó kezdés! Még {0} szokás a tökéletes napig",
-"A Kezdőlap most megmutatja, hány szokás van hátra a tökéletes napig, a Hónap „Ez a hónap” része pedig csempékből áll, folyamatjelzővel."
+"A Kezdőlap most megmutatja, hány szokás van hátra a tökéletes napig, a Hónap „Ez a hónap” része pedig csempékből áll, folyamatjelzővel.",
+"Könnyebb a színtévesztőknek: a szokások színeihez mostantól forma is tartozik (● zöld, ◆ sárga, ■ piros), és a diagramok már nem csak a pirosra és a zöldre építenek."
 ]);

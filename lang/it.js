@@ -825,5 +825,6 @@ addL("it",[
 "Manca solo 1 abitudine per una giornata perfetta! ⭐",
 "Oltre metà! Mancano {0} abitudini per una giornata perfetta 🔥",
 "Bell'inizio! Mancano {0} abitudini per una giornata perfetta",
-"Home ora dice quante abitudini mancano per una giornata perfetta, e «Questo mese» in Mese è fatto di riquadri con una barra di avanzamento."
+"Home ora dice quante abitudini mancano per una giornata perfetta, e «Questo mese» in Mese è fatto di riquadri con una barra di avanzamento.",
+"Più facile per chi è daltonico: i colori delle abitudini ora hanno anche una forma (● verde, ◆ giallo, ■ rosso) e i grafici non si basano più solo su rosso e verde."
 ]);

@@ -825,5 +825,6 @@ addL("lt",[
 "Liko tik 1 įprotis iki tobulos dienos! ⭐",
 "Daugiau nei pusė! Liko {0} įpročiai iki tobulos dienos 🔥",
 "Gera pradžia! Liko {0} įpročiai iki tobulos dienos",
-"Pradžia dabar rodo, kiek įpročių liko iki tobulos dienos, o „Šis mėnuo“ skiltyje Mėnuo rodomas plytelėmis su eigos juosta."
+"Pradžia dabar rodo, kiek įpročių liko iki tobulos dienos, o „Šis mėnuo“ skiltyje Mėnuo rodomas plytelėmis su eigos juosta.",
+"Lengviau spalvų neskiriantiems: įpročių spalvos dabar turi ir formą (● žalia, ◆ geltona, ■ raudona), o diagramos nebesiremia vien raudona ir žalia."
 ]);
