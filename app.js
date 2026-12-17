@@ -407,8 +407,6 @@ function schedText(x){const w=wkDays(x);return isWk(x)?`${x.f.w}× a week`:w?[1,
 // copy-on-write: edits go into this month's own plan, earlier months are never touched
 // habit colour label: red holds 0 none, 1 red, 2 yellow, 3 green (older versions only knew 0 and 1, so red habits stay red)
 const COLS=["","red","yellow","green"],colCls=x=>COLS[(x&&x.red|0)%4]||"",colName=x=>colCls(x)||"no colour";
-// a habit's colour also gets its own shape (green ●, yellow ◆, red ■), so the labels still read for colour-blind people
-const cmk=x=>colCls(x)?`<i class="cm ${colCls(x)}" aria-hidden="true"></i>`:"";
 function planFor(mk){if(!S.plans[mk])S.plans[mk]=structuredClone(habitsFor(mk));return S.plans[mk]}
 function normalizePlan(mk){if(S.plans[mk]&&JSON.stringify(S.plans[mk])===JSON.stringify(inheritedFor(mk)))delete S.plans[mk]}
 // every habit that has ever existed (newest definition wins) so history is never lost
@@ -604,7 +602,7 @@ function hbHTML(x,k,e,i){
   const hit=hitOf(e,x),v=valOf(e,x),t=tgtOf(x),num=isNum(x),off=!hit&&(!schedOn(x,k)||(isWk(x)&&weekHits(x,k)>=x.f.w));
   const st=(()=>{const s=stepsTarget(x);return s&&e.st>0?` · 👟 ${kfmt(e.st)}/${kfmt(s)}`:""})();
   const lab=num?` aria-label="${esc(x.name)}: ${v} of ${t}${x.u?" "+esc(x.u):""}${hit?", done":""}. Tap to add one"`:"";
-  const b=`<button class="hb ${colCls(x)} ${hit?"done":""} ${off?"off":""}" ${i!=null&&i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${hit}"${lab}><span class="chk${num&&!hit?" cnt":""}">${num&&!hit?(v||"+"):"✓"}</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}${cmk(x)}</b><small>${hbSub(x,k,e)}${st}</small></span>${num&&v&&!hit?`<i class="pbar" style="width:${Math.round(v/t*100)}%"></i>`:""}</button>`;
+  const b=`<button class="hb ${colCls(x)} ${hit?"done":""} ${off?"off":""}" ${i!=null&&i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${hit}"${lab}><span class="chk${num&&!hit?" cnt":""}">${num&&!hit?(v||"+"):"✓"}</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${hbSub(x,k,e)}${st}</small></span>${num&&v&&!hit?`<i class="pbar" style="width:${Math.round(v/t*100)}%"></i>`:""}</button>`;
   return num?`<div class="hbx">${b}<button class="hbm" data-m="${esc(x.id)}" aria-label="One less: ${esc(x.name)}"${v?"":" disabled"}>−</button></div>`:b;
 }
 // the line under the date once something is ticked: what's left, and a little push
@@ -832,7 +830,7 @@ function renderYear(){
         const px=habitsForDay(k).find(q=>q.id===x.id);if(!px)continue;
         if(isWk(px)){if(((d.getDay()+6)%7===6||k===todayK)&&!weekPaused(px,k)){const w=weekHits(px,k);n+=Math.min(w,px.f.w);dn+=k===todayK?Math.min(w,px.f.w):px.f.w}}
         else if(dueOn(px,k)){dn++;if(hitOf(peek(k),px))n++}}
-      return dn?`<div class="bar ${colCls(x)}"><span class="hand bn">${esc((x.e?x.e+" ":"")+x.name)}${cmk(x)}</span><div class="t"><i style="width:${Math.round(n/dn*100)}%"></i></div><em>${Math.round(n/dn*100)}%</em></div>`:"";
+      return dn?`<div class="bar ${colCls(x)}"><span class="hand bn">${esc((x.e?x.e+" ":"")+x.name)}</span><div class="t"><i style="width:${Math.round(n/dn*100)}%"></i></div><em>${Math.round(n/dn*100)}%</em></div>`:"";
     }).join("");
     if(rows)h+=`<div class="card"><h2>By habit</h2><div class="bars">${rows}</div><p class="note">Each habit is measured only over the months it was on your plan.</p></div>`;
   }
@@ -2240,7 +2238,7 @@ function obRender(){
     body=`<h1>Pick your habits</h1><p class="sub">Tap to choose. Every habit can be renamed later — make "10,000 steps" 12,000, say — and you can plan different habits each month while past months keep theirs.</p>
      <button class="btn" id="obv" style="margin-bottom:2px">${ic("spark")}Quick start: pick 11 popular habits for me</button>
      <p class="sub" style="font-size:calc(12px*var(--fs));margin:4px 0 0">${STARTER_SET.map(id=>esc(tr(obNameOf(id)[1]))).join(", ")}. You can untick any of them.</p>`+
-     PRESETS.map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}${g==="Keep an eye on"?" <span style='text-transform:none;letter-spacing:0'>(shown in red)</span>":""}</h3><div class="pchips">`+l.map(([id,nm,em,red])=>`<button class="pc ${red?"red":""} ${sel.has(id)?"on":""}" data-p="${id}">${em} ${esc(nm)}${red?`<i class="cm red" aria-hidden="true"></i>`:""}</button>`).join("")+`</div></div>`).join("")+
+     PRESETS.map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}${g==="Keep an eye on"?" <span style='text-transform:none;letter-spacing:0'>(shown in red)</span>":""}</h3><div class="pchips">`+l.map(([id,nm,em,red])=>`<button class="pc ${red?"red":""} ${sel.has(id)?"on":""}" data-p="${id}">${em} ${esc(nm)}</button>`).join("")+`</div></div>`).join("")+
      `<div class="pgroup"><h3>Your own</h3><div class="pchips">${ob.custom.map((c,i)=>`<button class="pc on ${colCls(c)}" data-cx="${i}">${esc((c.e?c.e+" ":"")+c.name)} ✕</button>`).join("")}</div>
       <div class="hrow" style="margin-top:8px"><button type="button" class="emo ${ob.cem?"":"none"}" id="cem" aria-label="Emoji for your new habit: ${ob.cem||"none"}. Tap to choose">${ob.cem||"🙂"}</button><input type="text" id="cnm" maxlength="30" placeholder="Add your own…" aria-label="Habit name"><button class="btn" id="cad">Add</button></div></div>`;
     foot=`<button class="btn" id="obb">Back</button><button class="btn pri" id="obn" ${ob.picked.length+ob.custom.length?"":"disabled"}>${ob.picked.length+ob.custom.length?`Next · ${ob.picked.length+ob.custom.length} chosen`:"Pick at least one"}</button>`;
