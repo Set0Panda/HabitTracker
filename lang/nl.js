@@ -817,5 +817,7 @@ addL("nl",[
 "Stappen, slaap en gewicht synchroniseren vanaf je horloge of fitness-app (alles wat deelt met Health Connect, zoals Samsung Health, Fitbit of Google Fit) werkt in de Android-app. Webpagina's kunnen Health Connect niet lezen.",
 "Leest stappen, slaap en gewicht uit Health Connect, dat je horloge of fitness-app vult (Samsung Health, Fitbit, Google Fit, Garmin en meer).",
 "Open de app van je horloge en laat die stappen, slaap en gewicht delen met Health Connect (in Samsung Health: Instellingen → Health Connect), en tik dan op Nu synchroniseren.",
-"Duidelijkere installatie: de laatste stap legt nu back-up, de dagelijkse herinnering, horloge-sync en de startscherm-widget uit. Horloge-sync werkt met elk horloge of elke fitness-app die deelt met Health Connect, niet alleen Samsung."
+"Duidelijkere installatie: de laatste stap legt nu back-up, de dagelijkse herinnering, horloge-sync en de startscherm-widget uit. Horloge-sync werkt met elk horloge of elke fitness-app die deelt met Health Connect, niet alleen Samsung.",
+"Je statistieken vullen zich naarmate je gewoontes afvinkt.",
+"Meldingen op je telefoon hebben de Android-app nodig. In een browser zie je bovenaan Start een herinnering als je de app na dit tijdstip opent."
 ]);

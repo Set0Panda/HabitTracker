@@ -817,5 +817,7 @@ addL("cs",[
 "Synchronizace kroků, spánku a váhy z hodinek nebo fitness aplikace (čehokoli, co sdílí do Health Connect, třeba Samsung Health, Fitbit nebo Google Fit) funguje v aplikaci pro Android. Webové stránky Health Connect číst nemohou.",
 "Čte kroky, spánek a váhu z Health Connect, kam je zapisují vaše hodinky nebo fitness aplikace (Samsung Health, Fitbit, Google Fit, Garmin a další).",
 "Otevřete aplikaci hodinek a povolte jí sdílet kroky, spánek a váhu do Health Connect (v Samsung Health: Nastavení → Health Connect), pak klepněte na Synchronizovat.",
-"Přehlednější nastavení: poslední krok teď vysvětluje zálohu, denní připomínku, synchronizaci hodinek a widget na ploše. Synchronizace funguje s jakýmikoli hodinkami nebo fitness aplikací, které sdílí do Health Connect, nejen se Samsungem."
+"Přehlednější nastavení: poslední krok teď vysvětluje zálohu, denní připomínku, synchronizaci hodinek a widget na ploše. Synchronizace funguje s jakýmikoli hodinkami nebo fitness aplikací, které sdílí do Health Connect, nejen se Samsungem.",
+"Statistiky se zaplní, jak budete odškrtávat návyky.",
+"Oznámení v telefonu vyžadují aplikaci pro Android. V prohlížeči uvidíte připomínku nahoře na stránce Domů, když aplikaci otevřete po tomto čase."
 ]);

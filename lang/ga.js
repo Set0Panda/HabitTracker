@@ -817,5 +817,7 @@ addL("ga",[
 "Oibríonn sioncronú céimeanna, codlata agus meáchain ó d'uaireadóir nó d'aip aclaíochta (aon rud a roinneann le Health Connect, mar Samsung Health, Fitbit nó Google Fit) san aip Android. Ní féidir le leathanaigh ghréasáin Health Connect a léamh.",
 "Léann sé céimeanna, codladh agus meáchan ó Health Connect, a líonann d'uaireadóir nó d'aip aclaíochta (Samsung Health, Fitbit, Google Fit, Garmin agus eile).",
 "Oscail aip d'uaireadóra agus lig di céimeanna, codladh agus meáchan a roinnt le Health Connect (in Samsung Health: Socruithe → Health Connect), ansin tapáil Sioncronaigh anois.",
-"Socrú níos soiléire: míníonn an chéim dheireanach anois an cúltaca, an meabhrúchán laethúil, sioncronú uaireadóra agus giuirléid an scáileáin baile. Oibríonn sioncronú le haon uaireadóir nó aip aclaíochta a roinneann le Health Connect, ní Samsung amháin."
+"Socrú níos soiléire: míníonn an chéim dheireanach anois an cúltaca, an meabhrúchán laethúil, sioncronú uaireadóra agus giuirléid an scáileáin baile. Oibríonn sioncronú le haon uaireadóir nó aip aclaíochta a roinneann le Health Connect, ní Samsung amháin.",
+"Líontar do staitisticí de réir mar a chuireann tú tic le nósanna.",
+"Teastaíonn an aip Android le haghaidh fógraí fóin. I mbrabhsálaí feicfidh tú meabhrúchán ag barr Baile nuair a osclaíonn tú an aip tar éis an ama seo."
 ]);

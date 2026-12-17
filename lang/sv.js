@@ -817,5 +817,7 @@ addL("sv",[
 "Synk av steg, sömn och vikt från din klocka eller träningsapp (allt som delar med Health Connect, som Samsung Health, Fitbit eller Google Fit) fungerar i Android-appen. Webbsidor kan inte läsa Health Connect.",
 "Läser steg, sömn och vikt från Health Connect, som din klocka eller träningsapp fyller på (Samsung Health, Fitbit, Google Fit, Garmin med flera).",
 "Öppna klockans app och låt den dela steg, sömn och vikt med Health Connect (i Samsung Health: Inställningar → Health Connect) och tryck sedan på Synka nu.",
-"Tydligare start: sista steget förklarar nu säkerhetskopiering, daglig påminnelse, klocksynk och widgeten för hemskärmen. Klocksynk fungerar med alla klockor och träningsappar som delar med Health Connect, inte bara Samsung."
+"Tydligare start: sista steget förklarar nu säkerhetskopiering, daglig påminnelse, klocksynk och widgeten för hemskärmen. Klocksynk fungerar med alla klockor och träningsappar som delar med Health Connect, inte bara Samsung.",
+"Din statistik fylls i när du bockar av vanor.",
+"Aviseringar på telefonen kräver Android-appen. I en webbläsare ser du en påminnelse högst upp på Hem när du öppnar appen efter den här tiden."
 ]);

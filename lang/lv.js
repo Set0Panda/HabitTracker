@@ -817,5 +817,7 @@ addL("lv",[
 "Soļu, miega un svara sinhronizācija no pulksteņa vai fitnesa lietotnes (jebkuras, kas kopīgo ar Health Connect, piem., Samsung Health, Fitbit vai Google Fit) darbojas Android lietotnē. Tīmekļa lapas nevar lasīt Health Connect.",
 "Nolasa soļus, miegu un svaru no Health Connect, ko aizpilda jūsu pulkstenis vai fitnesa lietotne (Samsung Health, Fitbit, Google Fit, Garmin un citas).",
 "Atveriet pulksteņa lietotni un ļaujiet tai kopīgot soļus, miegu un svaru ar Health Connect (Samsung Health: Iestatījumi → Health Connect), tad pieskarieties Sinhronizēt tagad.",
-"Skaidrāka iestatīšana: pēdējais solis tagad izskaidro dublēšanu, ikdienas atgādinājumu, pulksteņa sinhronizāciju un sākuma ekrāna logrīku. Sinhronizācija darbojas ar jebkuru pulksteni vai fitnesa lietotni, kas kopīgo ar Health Connect, ne tikai ar Samsung."
+"Skaidrāka iestatīšana: pēdējais solis tagad izskaidro dublēšanu, ikdienas atgādinājumu, pulksteņa sinhronizāciju un sākuma ekrāna logrīku. Sinhronizācija darbojas ar jebkuru pulksteni vai fitnesa lietotni, kas kopīgo ar Health Connect, ne tikai ar Samsung.",
+"Jūsu statistika aizpildīsies, kad atzīmēsiet ieradumus.",
+"Paziņojumiem tālrunī vajadzīga Android lietotne. Pārlūkā atgādinājumu redzēsiet sadaļas Sākums augšā, ja atvērsiet lietotni pēc šī laika."
 ]);

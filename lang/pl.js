@@ -817,5 +817,7 @@ addL("pl",[
 "Synchronizacja kroków, snu i wagi z zegarka lub aplikacji fitness (czegokolwiek, co udostępnia dane Health Connect, np. Samsung Health, Fitbit czy Google Fit) działa w aplikacji na Androida. Strony internetowe nie mogą czytać Health Connect.",
 "Odczytuje kroki, sen i wagę z Health Connect, które wypełnia Twój zegarek lub aplikacja fitness (Samsung Health, Fitbit, Google Fit, Garmin i inne).",
 "Otwórz aplikację zegarka i pozwól jej udostępniać kroki, sen i wagę Health Connect (w Samsung Health: Ustawienia → Health Connect), a potem dotknij Synchronizuj teraz.",
-"Czytelniejsza konfiguracja: ostatni krok wyjaśnia teraz kopię zapasową, codzienne przypomnienie, synchronizację z zegarkiem i widżet na ekranie głównym. Synchronizacja działa z każdym zegarkiem lub aplikacją fitness, która udostępnia dane Health Connect, nie tylko z Samsungiem."
+"Czytelniejsza konfiguracja: ostatni krok wyjaśnia teraz kopię zapasową, codzienne przypomnienie, synchronizację z zegarkiem i widżet na ekranie głównym. Synchronizacja działa z każdym zegarkiem lub aplikacją fitness, która udostępnia dane Health Connect, nie tylko z Samsungiem.",
+"Statystyki wypełnią się, gdy będziesz odhaczać nawyki.",
+"Powiadomienia na telefonie wymagają aplikacji na Androida. W przeglądarce zobaczysz przypomnienie u góry ekranu Start, jeśli otworzysz aplikację po tej godzinie."
 ]);

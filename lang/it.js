@@ -817,5 +817,7 @@ addL("it",[
 "La sincronizzazione di passi, sonno e peso dal tuo orologio o dall'app fitness (qualsiasi app che condivide con Health Connect, come Samsung Health, Fitbit o Google Fit) funziona nell'app Android. Le pagine web non possono leggere Health Connect.",
 "Legge passi, sonno e peso da Health Connect, che il tuo orologio o la tua app fitness riempie (Samsung Health, Fitbit, Google Fit, Garmin e altre).",
 "Apri l'app del tuo orologio e consentile di condividere passi, sonno e peso con Health Connect (in Samsung Health: Impostazioni → Health Connect), poi tocca Sincronizza ora.",
-"Configurazione più chiara: l'ultimo passaggio ora spiega il backup, il promemoria giornaliero, la sincronizzazione dell'orologio e il widget della schermata Home. La sincronizzazione funziona con qualsiasi orologio o app fitness che condivide con Health Connect, non solo Samsung."
+"Configurazione più chiara: l'ultimo passaggio ora spiega il backup, il promemoria giornaliero, la sincronizzazione dell'orologio e il widget della schermata Home. La sincronizzazione funziona con qualsiasi orologio o app fitness che condivide con Health Connect, non solo Samsung.",
+"Le tue statistiche si riempiono man mano che spunti le abitudini.",
+"Le notifiche sul telefono richiedono l'app Android. Nel browser vedrai un promemoria in cima a Home se apri l'app dopo quest'ora."
 ]);

@@ -817,5 +817,7 @@ addL("da",[
 "Synkronisering af skridt, søvn og vægt fra dit ur eller din træningsapp (alt, der deler med Health Connect, fx Samsung Health, Fitbit eller Google Fit) virker i Android-appen. Websider kan ikke læse Health Connect.",
 "Læser skridt, søvn og vægt fra Health Connect, som dit ur eller din træningsapp udfylder (Samsung Health, Fitbit, Google Fit, Garmin m.fl.).",
 "Åbn dit urs app og lad den dele skridt, søvn og vægt med Health Connect (i Samsung Health: Indstillinger → Health Connect), og tryk så på Synkroniser nu.",
-"Tydeligere opsætning: Sidste trin forklarer nu backup, daglig påmindelse, ursynkronisering og widgetten til startskærmen. Ursynkronisering virker med alle ure og træningsapps, der deler med Health Connect, ikke kun Samsung."
+"Tydeligere opsætning: Sidste trin forklarer nu backup, daglig påmindelse, ursynkronisering og widgetten til startskærmen. Ursynkronisering virker med alle ure og træningsapps, der deler med Health Connect, ikke kun Samsung.",
+"Din statistik fyldes ud, efterhånden som du sætter flueben ved vaner.",
+"Notifikationer på telefonen kræver Android-appen. I en browser ser du en påmindelse øverst på Hjem, når du åbner appen efter dette tidspunkt."
 ]);

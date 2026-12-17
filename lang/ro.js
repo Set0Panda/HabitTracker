@@ -817,5 +817,7 @@ addL("ro",[
 "Sincronizarea pașilor, somnului și greutății de pe ceas sau din aplicația de fitness (orice partajează cu Health Connect, ca Samsung Health, Fitbit sau Google Fit) funcționează în aplicația Android. Paginile web nu pot citi Health Connect.",
 "Citește pașii, somnul și greutatea din Health Connect, pe care îl completează ceasul sau aplicația ta de fitness (Samsung Health, Fitbit, Google Fit, Garmin și altele).",
 "Deschide aplicația ceasului și las-o să partajeze pași, somn și greutate cu Health Connect (în Samsung Health: Setări → Health Connect), apoi atinge Sincronizează acum.",
-"Configurare mai clară: ultimul pas explică acum copia de rezervă, mementoul zilnic, sincronizarea ceasului și widgetul de pe ecranul de pornire. Sincronizarea funcționează cu orice ceas sau aplicație de fitness care partajează cu Health Connect, nu doar Samsung."
+"Configurare mai clară: ultimul pas explică acum copia de rezervă, mementoul zilnic, sincronizarea ceasului și widgetul de pe ecranul de pornire. Sincronizarea funcționează cu orice ceas sau aplicație de fitness care partajează cu Health Connect, nu doar Samsung.",
+"Statisticile se completează pe măsură ce bifezi obiceiuri.",
+"Notificările pe telefon necesită aplicația Android. În browser vei vedea un memento în partea de sus a ecranului Acasă dacă deschizi aplicația după această oră."
 ]);

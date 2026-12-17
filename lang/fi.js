@@ -817,5 +817,7 @@ addL("fi",[
 "Askelten, unen ja painon synkronointi kellosta tai kuntosovelluksesta (mistä tahansa, joka jakaa tietoja Health Connectiin, kuten Samsung Health, Fitbit tai Google Fit) toimii Android-sovelluksessa. Verkkosivut eivät voi lukea Health Connectia.",
 "Lukee askeleet, unen ja painon Health Connectista, jota kellosi tai kuntosovelluksesi täyttää (Samsung Health, Fitbit, Google Fit, Garmin ja muut).",
 "Avaa kellosi sovellus ja anna sen jakaa askeleet, uni ja paino Health Connectiin (Samsung Healthissa: Asetukset → Health Connect), ja napauta sitten Synkronoi nyt.",
-"Selkeämpi käyttöönotto: viimeinen vaihe kertoo nyt varmuuskopioinnista, päivittäisestä muistutuksesta, kellon synkronoinnista ja aloitusnäytön widgetistä. Kellon synkronointi toimii minkä tahansa Health Connectiin tietoja jakavan kellon tai kuntosovelluksen kanssa, ei vain Samsungin."
+"Selkeämpi käyttöönotto: viimeinen vaihe kertoo nyt varmuuskopioinnista, päivittäisestä muistutuksesta, kellon synkronoinnista ja aloitusnäytön widgetistä. Kellon synkronointi toimii minkä tahansa Health Connectiin tietoja jakavan kellon tai kuntosovelluksen kanssa, ei vain Samsungin.",
+"Tilastosi täyttyvät, kun merkitset tapoja tehdyiksi.",
+"Puhelimen ilmoitukset vaativat Android-sovelluksen. Selaimessa näet muistutuksen Kodin yläreunassa, kun avaat sovelluksen tämän ajan jälkeen."
 ]);

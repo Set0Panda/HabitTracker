@@ -817,5 +817,7 @@ addL("mt",[
 "Is-sinkronizzazzjoni tal-passi, l-irqad u l-piż mill-arloġġ jew mill-app tal-fitness tiegħek (kull app li taqsam ma' Health Connect, bħal Samsung Health, Fitbit jew Google Fit) taħdem fl-app tal-Android. Il-paġni tal-web ma jistgħux jaqraw Health Connect.",
 "Jaqra l-passi, l-irqad u l-piż minn Health Connect, li jimlih l-arloġġ jew l-app tal-fitness tiegħek (Samsung Health, Fitbit, Google Fit, Garmin u oħrajn).",
 "Iftaħ l-app tal-arloġġ u ħalliha taqsam il-passi, l-irqad u l-piż ma' Health Connect (f'Samsung Health: Settings → Health Connect), imbagħad agħfas Issinkronizza issa.",
-"Setup aktar ċar: l-aħħar pass issa jispjega l-backup, it-tfakkira ta' kuljum, is-sinkronizzazzjoni tal-arloġġ u l-widget tal-iskrin ewlieni. Is-sinkronizzazzjoni taħdem ma' kull arloġġ jew app tal-fitness li taqsam ma' Health Connect, mhux biss Samsung."
+"Setup aktar ċar: l-aħħar pass issa jispjega l-backup, it-tfakkira ta' kuljum, is-sinkronizzazzjoni tal-arloġġ u l-widget tal-iskrin ewlieni. Is-sinkronizzazzjoni taħdem ma' kull arloġġ jew app tal-fitness li taqsam ma' Health Connect, mhux biss Samsung.",
+"L-istatistika tiegħek timtela hekk kif timmarka d-drawwiet.",
+"In-notifiki fuq il-mowbajl jeħtieġu l-app tal-Android. Fil-browser tara tfakkira fuq nett ta' Dar meta tiftaħ l-app wara dan il-ħin."
 ]);

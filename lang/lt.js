@@ -817,5 +817,7 @@ addL("lt",[
 "Žingsnių, miego ir svorio sinchronizavimas iš laikrodžio ar sporto programėlės (bet kurios, kuri dalijasi su Health Connect, pvz., Samsung Health, Fitbit ar Google Fit) veikia Android programėlėje. Tinklalapiai negali skaityti Health Connect.",
 "Skaito žingsnius, miegą ir svorį iš Health Connect, kurį pildo jūsų laikrodis ar sporto programėlė (Samsung Health, Fitbit, Google Fit, Garmin ir kt.).",
 "Atidarykite laikrodžio programėlę ir leiskite jai dalytis žingsniais, miegu ir svoriu su Health Connect (Samsung Health: Nustatymai → Health Connect), tada bakstelėkite Sinchronizuoti dabar.",
-"Aiškesnis nustatymas: paskutinis žingsnis dabar paaiškina atsarginę kopiją, kasdienį priminimą, laikrodžio sinchronizavimą ir pradžios ekrano valdiklį. Laikrodžio sinchronizavimas veikia su bet kuriuo laikrodžiu ar sporto programėle, kuri dalijasi su Health Connect, ne tik su Samsung."
+"Aiškesnis nustatymas: paskutinis žingsnis dabar paaiškina atsarginę kopiją, kasdienį priminimą, laikrodžio sinchronizavimą ir pradžios ekrano valdiklį. Laikrodžio sinchronizavimas veikia su bet kuriuo laikrodžiu ar sporto programėle, kuri dalijasi su Health Connect, ne tik su Samsung.",
+"Statistika pildysis, kai žymėsite įpročius.",
+"Pranešimams telefone reikia Android programėlės. Naršyklėje priminimą matysite skilties Pradžia viršuje, jei atidarysite programėlę po šio laiko."
 ]);

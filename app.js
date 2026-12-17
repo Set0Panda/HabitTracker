@@ -567,7 +567,7 @@ function hbSub(x,k,e){
   if(pz)bits.push("⏸ Paused"+(pz[1]?" until "+shortDate(dateOfK(pz[1])):""));
   else if(isWk(x)){const w=weekHits(x,k);bits.push(w>=x.f.w?`✓ week done (${w}/${x.f.w})`:`${w}/${x.f.w} this week`)}
   else if(!schedOn(x,k))bits.push("Not due today · "+schedText(x));
-  bits.push(streakTxt(x,2));
+  if(streak(x.id))bits.push(streakTxt(x,2));   // no "No streak yet" on every card: an empty line says the same
   return bits.join(" · ");
 }
 
@@ -811,14 +811,14 @@ function renderYear(){
    <div class="legend"><span class="cell rest"></span> <span>rest day</span> &nbsp; <span>Less</span> <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> <span>More</span></div></div>
    ${trendsHTML()}
    ${yHabit==="all"?insightsCard(8,"year"):""}
-   <div class="card"><h2>${yHabit==="all"?"The year so far":"Habit stats"}</h2><div class="stats">
+   ${!active&&!ticks?`<div class="card"><h2>${yHabit==="all"?"The year so far":"Habit stats"}</h2><p class="note" style="margin:0">Your stats fill in as you tick off habits.</p></div>`:`<div class="card"><h2>${yHabit==="all"?"The year so far":"Habit stats"}</h2><div class="stats">
     <div class="stat"><b>${ticks}</b><span>✕ marked</span></div>
     <div class="stat"><b>${active}</b><span>days active (${Math.round(active/den*100)}%)</span></div>
     <div class="stat"><b>🔥 ${best}</b><span>${yx&&isWk(yx)?"longest run of days":"best streak"}</span></div>
     <div class="stat"><b>${cur2}</b><span>current streak${yx&&isWk(yx)?" (weeks)":""}</span></div>
     ${yHabit==="all"?`<div class="stat"><b>⭐ ${perfect}</b><span>perfect days</span></div>`:""}
-   </div></div>`;
-  if(yHabit==="all"&&AH.length){
+   </div></div>`}`;
+  if(yHabit==="all"&&AH.length&&(active||ticks)){
     const rows=AH.map(x=>{
       // daily / weekday habits: share of due days done. Weekly ones: days done against the weekly target
       // (finished weeks count in full; this week only counts what you've done so far, so it can't drag the number down)
@@ -2853,12 +2853,12 @@ let remTimer=0;
 function remSoon(){clearTimeout(remTimer);remTimer=setTimeout(scheduleReminders,1500)}
 function reminderModal(msg){
   const c=remCfg(),nat=isNativeApp();
-  openModal(`<h2>Daily check-in</h2>
+  openModal(`<h2>Daily reminder</h2>
    <p>A nudge at the time you choose, so you remember to log your day.${nat?" If you've already logged today, that day's reminder is skipped.":""}</p>
    <div class="optrow"><span>Remind me every day</span><button class="tg ${c.on?"on":""}" id="rtg" role="switch" aria-checked="${c.on}" aria-label="Daily reminder"></button></div>
    <div class="optrow"><span>Time</span><input type="time" id="rtime" class="fld" value="${esc(c.t)}" style="width:auto" aria-label="Reminder time"></div>
    ${msg?`<p class="note" style="color:var(--ink)">${esc(msg)}</p>`:""}
-   ${nat?"":`<p class="note">Phone notifications need the Android app. In a browser you'll see a check-in reminder at the top of Today when you open the app after this time.</p>`}
+   ${nat?"":`<p class="note">Phone notifications need the Android app. In a browser you'll see a check-in reminder at the top of Home when you open the app after this time.</p>`}
    <div class="rowm sp">${nat?`<button class="btn" id="rtest">Send a test</button>`:"<span></span>"}<button class="btn pri" id="rdone">Done</button></div>`);
   $("rdone").onclick=closeModal;
   $("rtg").onclick=async()=>{
