@@ -821,5 +821,9 @@ addL("ga",[
 "Líontar do staitisticí de réir mar a chuireann tú tic le nósanna.",
 "Teastaíonn an aip Android le haghaidh fógraí fóin. I mbrabhsálaí feicfidh tú meabhrúchán ag barr Baile nuair a osclaíonn tú an aip tar éis an ama seo.",
 "laethanta logáilte",
-"laethanta scíthe"
+"laethanta scíthe",
+"Níl ach 1 nós fágtha go lá foirfe! ⭐",
+"Thar leath slí! {0} nós fágtha go lá foirfe 🔥",
+"Tús maith! {0} nós fágtha go lá foirfe",
+"Insíonn Baile anois cé mhéad nós atá fágtha go lá foirfe, agus is tíleanna le barra dul chun cinn anois é \"An mhí seo\" ar Mí."
 ]);

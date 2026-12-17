@@ -821,5 +821,9 @@ addL("lv",[
 "Jūsu statistika aizpildīsies, kad atzīmēsiet ieradumus.",
 "Paziņojumiem tālrunī vajadzīga Android lietotne. Pārlūkā atgādinājumu redzēsiet sadaļas Sākums augšā, ja atvērsiet lietotni pēc šī laika.",
 "reģistrētās dienas",
-"atpūtas dienas"
+"atpūtas dienas",
+"Līdz perfektai dienai atlicis tikai 1 ieradums! ⭐",
+"Vairāk nekā puse! Līdz perfektai dienai atlikuši {0} ieradumi 🔥",
+"Labs sākums! Līdz perfektai dienai atlikuši {0} ieradumi",
+"Sākums tagad rāda, cik ieradumu atlicis līdz perfektai dienai, un sadaļā Mēnesis “Šis mēnesis” ir flīzes ar progresa joslu."
 ]);

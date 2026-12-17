@@ -821,5 +821,9 @@ addL("hr",[
 "Statistika se popunjava kako označavaš navike.",
 "Obavijesti na mobitelu trebaju Android aplikaciju. U pregledniku ćeš vidjeti podsjetnik na vrhu Početne kad otvoriš aplikaciju nakon tog vremena.",
 "zabilježeni dani",
-"dani odmora"
+"dani odmora",
+"Još samo 1 navika do savršenog dana! ⭐",
+"Više od pola! Još {0} navika do savršenog dana 🔥",
+"Dobar početak! Još {0} navika do savršenog dana",
+"Početna sada pokazuje koliko je navika ostalo do savršenog dana, a „Ovaj mjesec“ u Mjesecu prikazan je pločicama s trakom napretka."
 ]);

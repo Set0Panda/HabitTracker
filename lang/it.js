@@ -821,5 +821,9 @@ addL("it",[
 "Le tue statistiche si riempiono man mano che spunti le abitudini.",
 "Le notifiche sul telefono richiedono l'app Android. Nel browser vedrai un promemoria in cima a Home se apri l'app dopo quest'ora.",
 "giorni registrati",
-"giorni di riposo"
+"giorni di riposo",
+"Manca solo 1 abitudine per una giornata perfetta! ⭐",
+"Oltre metà! Mancano {0} abitudini per una giornata perfetta 🔥",
+"Bell'inizio! Mancano {0} abitudini per una giornata perfetta",
+"Home ora dice quante abitudini mancano per una giornata perfetta, e «Questo mese» in Mese è fatto di riquadri con una barra di avanzamento."
 ]);

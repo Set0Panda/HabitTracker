@@ -821,5 +821,9 @@ addL("pl",[
 "Statystyki wypełnią się, gdy będziesz odhaczać nawyki.",
 "Powiadomienia na telefonie wymagają aplikacji na Androida. W przeglądarce zobaczysz przypomnienie u góry ekranu Start, jeśli otworzysz aplikację po tej godzinie.",
 "zapisane dni",
-"dni odpoczynku"
+"dni odpoczynku",
+"Został tylko 1 nawyk do idealnego dnia! ⭐",
+"Ponad połowa! Zostało {0} nawyków do idealnego dnia 🔥",
+"Dobry start! Zostało {0} nawyków do idealnego dnia",
+"Start pokazuje teraz, ile nawyków zostało do idealnego dnia, a „Ten miesiąc” w Miesiącu to kafelki z paskiem postępu."
 ]);

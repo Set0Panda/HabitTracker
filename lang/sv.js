@@ -821,5 +821,9 @@ addL("sv",[
 "Din statistik fylls i när du bockar av vanor.",
 "Aviseringar på telefonen kräver Android-appen. I en webbläsare ser du en påminnelse högst upp på Hem när du öppnar appen efter den här tiden.",
 "loggade dagar",
-"vilodagar"
+"vilodagar",
+"Bara 1 vana kvar till en perfekt dag! ⭐",
+"Över halvvägs! {0} vanor kvar till en perfekt dag 🔥",
+"Bra start! {0} vanor kvar till en perfekt dag",
+"Hem visar nu hur många vanor som är kvar till en perfekt dag, och ”Den här månaden” under Månad visas som rutor med en förloppsindikator."
 ]);

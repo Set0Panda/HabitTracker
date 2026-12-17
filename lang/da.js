@@ -821,5 +821,9 @@ addL("da",[
 "Din statistik fyldes ud, efterhånden som du sætter flueben ved vaner.",
 "Notifikationer på telefonen kræver Android-appen. I en browser ser du en påmindelse øverst på Hjem, når du åbner appen efter dette tidspunkt.",
 "loggede dage",
-"hviledage"
+"hviledage",
+"Kun 1 vane tilbage til en perfekt dag! ⭐",
+"Over halvvejs! {0} vaner tilbage til en perfekt dag 🔥",
+"Godt begyndt! {0} vaner tilbage til en perfekt dag",
+"Hjem viser nu, hvor mange vaner der mangler til en perfekt dag, og \"Denne måned\" under Måned er nu felter med en statuslinje."
 ]);

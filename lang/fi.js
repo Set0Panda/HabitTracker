@@ -821,5 +821,9 @@ addL("fi",[
 "Tilastosi täyttyvät, kun merkitset tapoja tehdyiksi.",
 "Puhelimen ilmoitukset vaativat Android-sovelluksen. Selaimessa näet muistutuksen Kodin yläreunassa, kun avaat sovelluksen tämän ajan jälkeen.",
 "kirjattuja päiviä",
-"lepopäiviä"
+"lepopäiviä",
+"Enää 1 tapa täydelliseen päivään! ⭐",
+"Yli puolivälin! Vielä {0} tapaa täydelliseen päivään 🔥",
+"Hyvä alku! Vielä {0} tapaa täydelliseen päivään",
+"Koti kertoo nyt, montako tapaa on jäljellä täydelliseen päivään, ja Kuukauden \"Tämä kuukausi\" näkyy ruutuina edistymispalkin kanssa."
 ]);

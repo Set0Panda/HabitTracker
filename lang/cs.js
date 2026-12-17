@@ -821,5 +821,9 @@ addL("cs",[
 "Statistiky se zaplní, jak budete odškrtávat návyky.",
 "Oznámení v telefonu vyžadují aplikaci pro Android. V prohlížeči uvidíte připomínku nahoře na stránce Domů, když aplikaci otevřete po tomto čase.",
 "zapsané dny",
-"dny volna"
+"dny volna",
+"Už jen 1 návyk do dokonalého dne! ⭐",
+"Přes polovinu! Ještě {0} návyků do dokonalého dne 🔥",
+"Dobrý začátek! Ještě {0} návyků do dokonalého dne",
+"Domů teď ukazuje, kolik návyků zbývá do dokonalého dne, a „Tento měsíc“ v Měsíci má dlaždice s ukazatelem průběhu."
 ]);

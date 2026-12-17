@@ -821,5 +821,9 @@ addL("et",[
 "Sinu statistika täitub, kui harjumusi märgid.",
 "Telefoni teavitused vajavad Androidi rakendust. Brauseris näed meeldetuletust Avalehe ülaosas, kui avad rakenduse pärast seda kellaaega.",
 "logitud päevi",
-"puhkepäevi"
+"puhkepäevi",
+"Veel vaid 1 harjumus täiusliku päevani! ⭐",
+"Üle poole! Veel {0} harjumust täiusliku päevani 🔥",
+"Hea algus! Veel {0} harjumust täiusliku päevani",
+"Avaleht näitab nüüd, mitu harjumust on täiusliku päevani jäänud, ja Kuu „See kuu“ on ruutudena koos edenemisribaga."
 ]);

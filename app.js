@@ -603,6 +603,8 @@ function hbHTML(x,k,e,i){
   const b=`<button class="hb ${colCls(x)} ${hit?"done":""} ${off?"off":""}" ${i!=null&&i<10?`data-n="${(i+1)%10}"`:""} data-id="${esc(x.id)}" aria-pressed="${hit}"${lab}><span class="chk${num&&!hit?" cnt":""}">${num&&!hit?(v||"+"):"✓"}</span><span class="nm"><b>${x.e?`<span class="em">${esc(x.e)}</span> `:""}${esc(x.name)}</b><small>${hbSub(x,k,e)}${st}</small></span>${num&&v&&!hit?`<i class="pbar" style="width:${Math.round(v/t*100)}%"></i>`:""}</button>`;
   return num?`<div class="hbx">${b}<button class="hbm" data-m="${esc(x.id)}" aria-label="One less: ${esc(x.name)}"${v?"":" disabled"}>−</button></div>`:b;
 }
+// the line under the date once something is ticked: what's left, and a little push
+const leftMsg=(n,f)=>n===1?"Just 1 habit left for a perfect day! ⭐":f>=.5?`Over halfway! ${n} habits left for a perfect day 🔥`:`Nice start! ${n} habits left for a perfect day`;
 function renderToday(){
   const k=dkDate(sel),e=peek(k)||{h:{},w:"",s:"",sc:"",m:""},O=opts();
   const hs=habitsForDay(k),rest=!!e.rest;
@@ -618,7 +620,7 @@ function renderToday(){
   const diff=Math.round((new Date(todayK)-new Date(k))/864e5);
   const sub=isT?sel.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"}):
     `${sel.toLocaleDateString(LOC,{day:"numeric",month:"long"})} · ${diff>0?diff+" day"+(diff>1?"s":"")+" ago":"in "+(-diff)+" day"+(diff<-1?"s":"")}`;
-  const msg=!hs.length?"Add some habits to begin":!total?"Nothing due today":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
+  const msg=!hs.length?"Add some habits to begin":!total?"Nothing due today":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?leftMsg(total-done,done/total):"Tap a habit to tick it off";
   let h=(isT?"":`<div class="tdyrow"><button class="btn" id="gotoday">↩ Back to today</button></div>`)+`<div class="week">${wk}</div>`;
   // Home already greets, shows the quote, the ring and reminders: Today just says which day it is and how it's going
   h+=`<div class="head"><div class="txt"><h1>${isT?esc(tr("Today")):esc(cap1(sel.toLocaleDateString(LOC,{weekday:"long"})))}</h1><p>${esc(sub)}</p><p><b>${esc(total?done+"/"+total+" · ":"")}${esc(msg)}</b></p></div></div>`;
@@ -712,7 +714,7 @@ function renderHome(){
   const now=new Date(),todayK=dkDate(now),hs=habitsForDay(todayK),e=peek(todayK)||{h:{}},O=opts();
   const done=doneCount(todayK),total=countedFor(todayK).length,rest=isRest(todayK),p=total?done/total:0;
   const hr=now.getHours(),greet=hr<5?"Still up?":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
-  const msg=!hs.length?"Plan some habits to begin":!total?"Nothing due today":done===total?"Perfect day!":rest&&!done?"Rest day — your streaks are safe":done?`${total-done} to go`:"Tap a habit to tick it off";
+  const msg=!hs.length?"Plan some habits to begin":!total?"Nothing due today":done===total?"Perfect day! ⭐":rest&&!done?"Rest day — your streaks are safe":done?leftMsg(total-done,done/total):"Tap a habit to tick it off";
   const R=32,C=2*Math.PI*R;
   let h=`<div class="head"><div class="txt"><h1>${esc(greet)}</h1><p>${esc(now.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"}))}</p><p><b>${esc(msg)}</b></p></div>
    <div class="ring ${total&&done===total?"full":""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="${R}"/><circle class="fg" cx="40" cy="40" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><div class="num">${rest&&!done?"Rest":done+"/"+total}</div></div></div>`;
@@ -1281,6 +1283,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-17.5",items:[
+  "Home now says how many habits are left for a perfect day, and Month's \"This month\" is a set of tiles with a progress bar.",
+ ]},
  {v:"2026-12-17.4",items:[
   "Clearer setup: the last step now covers backing up, the daily reminder, watch sync and the home-screen widget. Watch sync works with any watch or fitness app that shares with Health Connect, not just Samsung.",
  ]},

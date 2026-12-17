@@ -821,5 +821,9 @@ addL("sl",[
 "Statistika se bo polnila, ko boste kljukali navade.",
 "Obvestila na telefonu potrebujejo aplikacijo za Android. V brskalniku boste videli opomnik na vrhu strani Domov, ko aplikacijo odprete po tem času.",
 "vpisani dnevi",
-"dnevi počitka"
+"dnevi počitka",
+"Še samo 1 navada do popolnega dne! ⭐",
+"Čez polovico! Še {0} navad do popolnega dne 🔥",
+"Dober začetek! Še {0} navad do popolnega dne",
+"Domov zdaj pokaže, koliko navad je še do popolnega dne, »Ta mesec« pod Mesec pa je prikazan v ploščicah z vrstico napredka."
 ]);

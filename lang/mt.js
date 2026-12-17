@@ -821,5 +821,9 @@ addL("mt",[
 "L-istatistika tiegħek timtela hekk kif timmarka d-drawwiet.",
 "In-notifiki fuq il-mowbajl jeħtieġu l-app tal-Android. Fil-browser tara tfakkira fuq nett ta' Dar meta tiftaħ l-app wara dan il-ħin.",
 "jiem irreġistrati",
-"jiem ta' mistrieħ"
+"jiem ta' mistrieħ",
+"Fadal biss drawwa 1 għal jum perfett! ⭐",
+"Aktar minn nofs triq! Fadal {0} drawwiet għal jum perfett 🔥",
+"Bidu tajjeb! Fadal {0} drawwiet għal jum perfett",
+"Dar issa juri kemm fadal drawwiet għal jum perfett, u \"Dan ix-xahar\" f'Xahar issa huwa kaxxi b'bar tal-progress."
 ]);

@@ -821,5 +821,9 @@ addL("sk",[
 "Štatistiky sa zaplnia, keď budete odškrtávať návyky.",
 "Upozornenia v telefóne vyžadujú aplikáciu pre Android. V prehliadači uvidíte pripomienku hore v sekcii Domov, keď aplikáciu otvoríte po tomto čase.",
 "zapísané dni",
-"dni voľna"
+"dni voľna",
+"Už len 1 návyk do dokonalého dňa! ⭐",
+"Cez polovicu! Ešte {0} návykov do dokonalého dňa 🔥",
+"Dobrý začiatok! Ešte {0} návykov do dokonalého dňa",
+"Domov teraz ukazuje, koľko návykov zostáva do dokonalého dňa, a „Tento mesiac“ v Mesiaci má dlaždice s ukazovateľom priebehu."
 ]);

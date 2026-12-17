@@ -821,5 +821,9 @@ addL("lt",[
 "Statistika pildysis, kai žymėsite įpročius.",
 "Pranešimams telefone reikia Android programėlės. Naršyklėje priminimą matysite skilties Pradžia viršuje, jei atidarysite programėlę po šio laiko.",
 "užpildytos dienos",
-"poilsio dienos"
+"poilsio dienos",
+"Liko tik 1 įprotis iki tobulos dienos! ⭐",
+"Daugiau nei pusė! Liko {0} įpročiai iki tobulos dienos 🔥",
+"Gera pradžia! Liko {0} įpročiai iki tobulos dienos",
+"Pradžia dabar rodo, kiek įpročių liko iki tobulos dienos, o „Šis mėnuo“ skiltyje Mėnuo rodomas plytelėmis su eigos juosta."
 ]);

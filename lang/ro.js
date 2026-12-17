@@ -821,5 +821,9 @@ addL("ro",[
 "Statisticile se completează pe măsură ce bifezi obiceiuri.",
 "Notificările pe telefon necesită aplicația Android. În browser vei vedea un memento în partea de sus a ecranului Acasă dacă deschizi aplicația după această oră.",
 "zile înregistrate",
-"zile de odihnă"
+"zile de odihnă",
+"Mai e doar 1 obicei până la o zi perfectă! ⭐",
+"Peste jumătate! Mai sunt {0} obiceiuri până la o zi perfectă 🔥",
+"Început bun! Mai sunt {0} obiceiuri până la o zi perfectă",
+"Acasă arată acum câte obiceiuri mai sunt până la o zi perfectă, iar „Luna aceasta” din Lună e afișată în casete cu o bară de progres."
 ]);

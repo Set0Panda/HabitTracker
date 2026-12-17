@@ -821,5 +821,9 @@ addL("hu",[
 "A statisztikáid ahogy kipipálod a szokásokat, úgy telnek meg.",
 "A telefonos értesítésekhez az Android-alkalmazás kell. Böngészőben a Kezdőlap tetején látsz emlékeztetőt, ha ezután az időpont után nyitod meg az alkalmazást.",
 "rögzített nap",
-"pihenőnap"
+"pihenőnap",
+"Már csak 1 szokás a tökéletes napig! ⭐",
+"Túl a felén! Még {0} szokás a tökéletes napig 🔥",
+"Jó kezdés! Még {0} szokás a tökéletes napig",
+"A Kezdőlap most megmutatja, hány szokás van hátra a tökéletes napig, a Hónap „Ez a hónap” része pedig csempékből áll, folyamatjelzővel."
 ]);

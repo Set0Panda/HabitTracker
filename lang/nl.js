@@ -821,5 +821,9 @@ addL("nl",[
 "Je statistieken vullen zich naarmate je gewoontes afvinkt.",
 "Meldingen op je telefoon hebben de Android-app nodig. In een browser zie je bovenaan Start een herinnering als je de app na dit tijdstip opent.",
 "gelogde dagen",
-"rustdagen"
+"rustdagen",
+"Nog maar 1 gewoonte tot een perfecte dag! ⭐",
+"Over de helft! Nog {0} gewoontes tot een perfecte dag 🔥",
+"Goed begin! Nog {0} gewoontes tot een perfecte dag",
+"Start laat nu zien hoeveel gewoontes er nog over zijn voor een perfecte dag, en \"Deze maand\" bij Maand bestaat uit tegels met een voortgangsbalk."
 ]);
