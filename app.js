@@ -38,6 +38,8 @@ const ICONS={
   eye:'<path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.7"/>',
   history:'<path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3L4.6 9"/><path d="M4.6 4.6V9H9"/><path d="M12 8.2v4l2.8 1.7"/>',
   trash:'<path d="M5 7h14M9.8 7V4.6h4.4V7M6.6 7l1 12.9h8.8l1-12.9"/>',
+  up:'<path d="m6 14.5 6-6 6 6"/>',
+  down:'<path d="m6 9.5 6 6 6-6"/>',
   pause:'<path d="M9.5 6.5v11M14.5 6.5v11"/>',
   back:'<path d="M15 5.5 8.5 12l6.5 6.5"/>',
   spark:'<path d="M12 4.5 13.6 10.4 19.5 12 13.6 13.6 12 19.5 10.4 13.6 4.5 12 10.4 10.4z"/>',
@@ -1457,9 +1459,9 @@ function habitsModal(mk,confirmId){
     h+=`<div class="hrow"><button class="dot ${colCls(x)}" data-c="${i}" aria-label="Colour for ${esc(x.name)}: ${colName(x)}. Tap to change"></button>
     <button type="button" class="emo ${x.e?"":"none"}" data-e="${i}" aria-label="Emoji for ${esc(x.name)}: ${x.e?esc(x.e):"none"}. Tap to choose">${x.e?esc(x.e):"🙂"}</button>
     <input type="text" data-n="${i}" value="${esc(x.name)}" maxlength="30" aria-label="Habit name">
-    <button class="btn ${confirmId===x.id?"danger":""}" data-x="${i}" aria-label="Remove from this month">${confirmId===x.id?"Sure?":"✕"}</button></div>
+    <button class="btn ${confirmId===x.id?"danger":"rm"}" data-x="${i}" aria-label="Remove from this month">${confirmId===x.id?"Sure?":ic("trash")}</button></div>
     <div class="hsub"><button class="hopt" data-o="${i}" aria-label="How often and how much for ${esc(x.name)}: ${esc(optText(x))}. Tap to change">${ic("cal")}${esc(optText(x))} ›</button>
-    <button class="btn mvb" data-u="${i}" aria-label="Move up" ${i?"":"disabled"}>↑</button><button class="btn mvb" data-d="${i}" aria-label="Move down" ${i<L.length-1?"":"disabled"}>↓</button></div>`});
+    <button class="btn mvb" data-u="${i}" aria-label="Move up" ${i?"":"disabled"}>${ic("up")}</button><button class="btn mvb" data-d="${i}" aria-label="Move down" ${i<L.length-1?"":"disabled"}>${ic("down")}</button></div>`});
   if(!L.length)h+=`<p>No habits in this month yet.</p>`;
   if(gone.length)h+=`<p style="margin-top:12px"><b>Used before</b> — tap to bring one back with its history:</p><div class="pchips">${gone.map(x=>`<button class="pc ${colCls(x)}" data-b="${esc(x.id)}">+ ${esc((x.e?x.e+" ":"")+x.name)}</button>`).join("")}</div><button class="hopt" id="hclean" style="margin:6px 0 0">${ic("trash")}Remove old habits for good…</button>`;
   h+=`<div class="rowm sp"><button class="btn" id="hadd">+ New habit</button>${own?`<button class="btn" id="hreset">Reset to previous plan</button>`:"<span></span>"}</div>
