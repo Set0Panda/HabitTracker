@@ -1275,6 +1275,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-17.3",items:[
+  "Insights reworked: days you didn't log no longer count as misses, so odd \"100% vs 0%\" patterns are gone. New ones follow each habit's last 2 weeks, sleep and steps, and weight, each with a small chart and a tip. Home shows a different one each day.",
+ ]},
  {v:"2026-12-17.2",items:[
   "Daily log: each box shows ✓ Saved as soon as what you typed is saved, and filled boxes get a green edge. There's no button to press.",
  ]},
@@ -1624,67 +1627,114 @@ function insights(){
   for(let i=1;i<=90;i++){d.setDate(d.getDate()-1);const k=dkDate(d);if(startK()&&k<startK())break;keys.push(k)}
   keys.reverse();
   const out=[],O=opts();
+  // A day only counts for habit patterns if something was logged on it. A day the app was never opened is unknown,
+  // not "did nothing": counting it as 0% made most patterns just "days I logged vs days I didn't".
+  // Watch data (steps, auto-ticked steps habits, synced sleep/weight) doesn't count as logging.
+  const logged=k=>{const e=peek(k);if(!e)return false;
+    if(e.rest||(e.m&&String(e.m).trim())||(e.w!==""&&e.w!=null&&!(e.hs&&e.hs.w)))return true;
+    return habitsForDay(k).some(x=>!stepsTarget(x)&&hitOf(e,x))};
   const pctDay=k=>{const n=countedFor(k).length,c=doneCount(k);if(!n||(isRest(k)&&!c))return null;return c/n};
-  const days=keys.filter(k=>pctDay(k)!=null);
+  const days=keys.filter(k=>logged(k)&&pctDay(k)!=null);
   const res={enough:!!startK()&&days.length>=14,list:out,days:days.length};
   if(!res.enough){_insK=sig;return _ins=res}
   const nextK=k=>{const t=dateOfK(k);t.setDate(t.getDate()+1);return dkDate(t)};
   const sleep=k=>{const e=peek(k);return e&&+e.s>0?+e.s:null},steps=k=>{const e=peek(k);return e&&+e.st>0?+e.st:null};
-  const add=(score,kind,text)=>out.push({score:Math.abs(score),kind,text});
-  // 1. sleep and the next day's habits
+  const P=v=>pc(v)+"%",H=v=>v.toFixed(1)+"h",N=v=>(Math.round(v/100)*100).toLocaleString(LOC);
+  const W=v=>(v>0.05?"+":v<-0.05?"−":"")+Math.abs(v).toFixed(1)+" "+O.unit;
+  const wdLow=w=>new Date(2026,0,4+w).toLocaleDateString(LOC,{weekday:"long"}),wdCap=w=>cap1(wdLow(w));
+  const ago=n=>dkDate(new Date(Date.now()-n*864e5));
+  // bars: two [label, value, format] pairs drawn as a small chart under the sentence
+  const add=(score,kind,text,bars,nudge)=>out.push({score:Math.abs(score),kind,text,bars,nudge:nudge||""});
+  // 1. sleep and that day's habits (a day's sleep is the night before it)
   {const a=[],b=[];for(const k of days){const s=sleep(k);if(s==null)continue;(s>=O.goal?a:b).push(pctDay(k))}
-   if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(Math.abs(t)>=3&&Math.abs(dd)>=.1)add(t/3,"sleep",tf("On days after {0}h+ of sleep you complete {1}% of your habits, vs {2}% after less.",O.goal,pc(mean(a)),pc(mean(b))))}}
-  // 2. weekday: the strongest day overall
+   if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(Math.abs(t)>=3&&Math.abs(dd)>=.1)
+     add(t/3,"sleep",tf("After {0}h+ of sleep you do {1}% of your habits, vs {2}% after less.",O.goal,pc(mean(a)),pc(mean(b))),
+       [[tf("{0}h+ sleep",O.goal),mean(a),P],[tr("Less sleep"),mean(b),P]],dd>0?tf("Aim for {0}h tonight.",O.goal):"")}}
+  // 2. sleep and that day's steps (every day with both, logged or not: both come from the watch)
+  {const a=[],b=[];for(const k of keys){const s=sleep(k),st=steps(k);if(s==null||st==null)continue;(s>=O.goal?a:b).push(st)}
+   if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(t>=3&&dd>=1000&&dd/mean(a)>=.15)
+     add(t/3,"sleepsteps",tf("After less than {0}h of sleep you walk {1} fewer steps.",O.goal,N(dd)),
+       [[tf("{0}h+ sleep",O.goal),mean(a),N],[tr("Less sleep"),mean(b),N]],tr("An earlier night helps tomorrow's walk."))}}
+  // 3. the last 4 weeks against the 4 before
+  {const a=days.filter(k=>k>=ago(28)).map(pctDay),b=days.filter(k=>k<ago(28)&&k>=ago(56)).map(pctDay);
+   if(a.length>=10&&b.length>=10){const t=tStat(a,b),dd=pc(mean(a))-pc(mean(b));if(Math.abs(t)>=3&&Math.abs(dd)>=8)
+     add(t/3*.8,"trend",tf(dd>0?"Over the last 4 weeks you've done {0}% of your habits, up {1} points on the 4 weeks before.":"Over the last 4 weeks you've done {0}% of your habits, down {1} points on the 4 weeks before.",pc(mean(a)),Math.abs(dd)),
+       [[tr("Last 4 weeks"),mean(a),P],[tr("4 weeks before"),mean(b),P]],dd>0?tr("Keep it going."):"")}}
+  // 4. weekday: the strongest day overall
   {const by=[[],[],[],[],[],[],[]];for(const k of days)by[wdOf(k)].push(pctDay(k));
    let best=null;for(let w=0;w<7;w++){if(by[w].length<4)continue;const rest=by.filter((_,j)=>j!==w).flat();if(rest.length<8)continue;const t=tStat(by[w],rest),dd=mean(by[w])-mean(rest);if(t>=3&&dd>=.15&&(!best||t>best.t))best={w,t,a:mean(by[w]),b:mean(rest)}}
-   if(best)add(best.t/3,"wday",tf("Your strongest day is {0}: {1}% of habits done, vs {2}% on other days.",new Date(2026,0,4+best.w).toLocaleDateString(LOC,{weekday:"long"}),pc(best.a),pc(best.b)))}
-  // 3. the last 4 weeks against the 4 before
-  {const a=days.filter(k=>k>=dkDate(new Date(Date.now()-28*864e5))).map(pctDay),b=days.filter(k=>k<dkDate(new Date(Date.now()-28*864e5))&&k>=dkDate(new Date(Date.now()-56*864e5))).map(pctDay);
-   if(a.length>=10&&b.length>=10){const t=tStat(a,b),dd=pc(mean(a))-pc(mean(b));if(Math.abs(t)>=2.5&&Math.abs(dd)>=8)add(t/2.5*.8,"trend",tf(dd>0?"Over the last 4 weeks you've done {0}% of your habits, up {1} points on the 4 weeks before.":"Over the last 4 weeks you've done {0}% of your habits, down {1} points on the 4 weeks before.",pc(mean(a)),Math.abs(dd)))}}
+   if(best)add(best.t/3,"wday",tf("Your strongest day is {0}: {1}% of habits done, vs {2}% on other days.",wdLow(best.w),pc(best.a),pc(best.b)),
+     [[wdCap(best.w),best.a,P],[tr("Other days"),best.b,P]])}
+  // 5. weight: weekly change in strong weeks (70%+ of habits) against the rest
+  {const wk=[],mon=new Date();mon.setDate(mon.getDate()-1);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+   for(let i=0;i<13;i++){const m=new Date(mon);m.setDate(m.getDate()-7*i);const ks=weekKeys(dkDate(m)).filter(k=>keys.includes(k));
+     const ws=ks.map(k=>{const e=peek(k);return e&&+e.w>0?+e.w:null}).filter(v=>v!=null),ps=ks.filter(k=>days.includes(k)).map(pctDay);
+     wk.unshift({w:ws.length>=2?mean(ws):null,p:ps.length>=3?mean(ps):null})}
+   const a=[],b=[];for(let i=1;i<wk.length;i++){const c=wk[i],p=wk[i-1];if(c.w==null||p.w==null||c.p==null)continue;(c.p>=.7?a:b).push(c.w-p.w)}
+   if(a.length>=3&&b.length>=3&&a.length+b.length>=6){const t=tStat(b,a),dd=mean(b)-mean(a);if(t>=2.5&&dd>=(O.unit==="lb"?.6:.3))
+     add(t/2.5*.8,"weight",tf("In weeks you do 70%+ of your habits, your weight changes by {0} a week on average, vs {1} in other weeks.",W(mean(a)),W(mean(b))),
+       [[tr("Strong weeks"),mean(a),W],[tr("Other weeks"),mean(b),W]])}}
   // per habit
   const hs=new Map();for(const k of days)for(const x of habitsForDay(k))if(!hs.has(x.id))hs.set(x.id,x);
   const nm=x=>(x.e?x.e+" ":"")+x.name,daily=[...hs.values()].filter(x=>!isWk(x));
+  const tick=x=>(x.e||x.name.slice(0,12))+" ✓",cross=x=>(x.e||x.name.slice(0,12))+" ✗";
   const doneOn=(x,k)=>hitOf(peek(k),x);
   const dueDays=x=>days.filter(k=>habitsForDay(k).some(h=>h.id===x.id)&&dueOn(x,k)&&!isRest(k));
   for(const x of hs.values()){
     const dk=isWk(x)?days.filter(k=>habitsForDay(k).some(h=>h.id===x.id)):dueDays(x);
-    // 4. steps on days you do it (not for habits that are about steps)
+    // 6. steps on days you do it (not for habits that are about steps)
     if(!stepsTarget(x)){const a=[],b=[];for(const k of dk){const s=steps(k);if(s!=null)(doneOn(x,k)?a:b).push(s)}
-      if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(Math.abs(t)>=3&&Math.abs(dd)>=1000&&Math.abs(dd)/mean(b)>=.15)
-        add(t/3,"steps",tf(dd>0?"On days you do {0}, you walk {1} more steps on average.":"On days you do {0}, you walk {1} fewer steps on average.",nm(x),(Math.round(Math.abs(dd)/100)*100).toLocaleString(LOC)))}}
-    // 5. sleep the night after
+      if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(Math.abs(t)>=3.3&&Math.abs(dd)>=1000&&Math.abs(dd)/mean(b)>=.15)
+        add(t/3.3,"steps",tf(dd>0?"On days you do {0}, you walk {1} more steps on average.":"On days you do {0}, you walk {1} fewer steps on average.",nm(x),N(Math.abs(dd))),
+          [[tick(x),mean(a),N],[cross(x),mean(b),N]])}}
+    // 7. sleep the night after
     {const a=[],b=[];for(const k of dk){const s=sleep(nextK(k));if(s!=null)(doneOn(x,k)?a:b).push(s)}
-      if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(Math.abs(t)>=3&&Math.abs(dd)>=.4)
-        add(t/3,"night",tf(dd>0?"On days you do {0}, you sleep {1}h longer that night.":"On days you do {0}, you sleep {1}h less that night.",nm(x),Math.abs(dd).toFixed(1)))}}
+      if(a.length>=5&&b.length>=5){const t=tStat(a,b),dd=mean(a)-mean(b);if(Math.abs(t)>=3.3&&Math.abs(dd)>=.4)
+        add(t/3.3,"night",tf(dd>0?"On days you do {0}, you sleep {1}h longer that night.":"On days you do {0}, you sleep {1}h less that night.",nm(x),Math.abs(dd).toFixed(1)),
+          [[tick(x),mean(a),H],[cross(x),mean(b),H]])}}
     if(isWk(x))continue;
-    // 6. the weekday it slips most
+    // 8. momentum: the last 2 weeks against the 4 before
+    {const on=dk.filter(k=>k>=ago(14)),off=dk.filter(k=>k<ago(14)&&k>=ago(42));
+     if(on.length>=7&&off.length>=10){const h1=on.filter(k=>doneOn(x,k)).length,h2=off.filter(k=>doneOn(x,k)).length,z=zStat(h1,on.length,h2,off.length),dd=h1/on.length-h2/off.length;
+       if(Math.abs(z)>=3&&Math.abs(dd)>=.3)
+         add(z/3,"momentum",tf(dd>0?"{0}: {1}% in the last 2 weeks, up from {2}%.":"{0}: {1}% in the last 2 weeks, down from {2}%.",nm(x),pc(h1/on.length),pc(h2/off.length)),
+           [[tr("Last 2 weeks"),h1/on.length,P],[tr("Before"),h2/off.length,P]],tr(dd>0?"Keep it going.":"Pick one day this week to restart it."))}}
+    // 9. the weekday it slips most
     {let worst=null;for(let w=0;w<7;w++){const on=dk.filter(k=>wdOf(k)===w),off=dk.filter(k=>wdOf(k)!==w);if(on.length<4||off.length<8)continue;
        const h1=on.filter(k=>doneOn(x,k)).length,h2=off.filter(k=>doneOn(x,k)).length,z=zStat(h1,on.length,h2,off.length),dd=h1/on.length-h2/off.length;
        if(z<=-3.3&&dd<=-.25&&(!worst||z<worst.z))worst={w,z,a:h1/on.length,b:h2/off.length}}
-     if(worst)add(worst.z/3.3,"slip",tf("{0}: your weakest day is {1}, with {2}% done vs {3}% on other days.",nm(x),new Date(2026,0,4+worst.w).toLocaleDateString(LOC,{weekday:"long"}),pc(worst.a),pc(worst.b)))}
+     if(worst)add(worst.z/3.3,"slip",tf("{0}: your weakest day is {1}, with {2}% done vs {3}% on other days.",nm(x),wdLow(worst.w),pc(worst.a),pc(worst.b)),
+       [[wdCap(worst.w),worst.a,P],[tr("Other days"),worst.b,P]],tr("Try it earlier on that day, or make it a rest day."))}
   }
-  // 7. habits that go together: the strongest partner for each habit
+  // 10. habits that go together: only very clear pairs, now that unlogged days no longer inflate them
   const seenPair=new Set();
   for(const x of daily){let best=null;
     const dx=dueDays(x);
     for(const y of daily){if(y.id===x.id||seenPair.has(y.id+"|"+x.id))continue;
       const both=dx.filter(k=>dueOn(y,k)&&habitsForDay(k).some(h=>h.id===y.id)),on=both.filter(k=>doneOn(x,k)),off=both.filter(k=>!doneOn(x,k));
-      if(on.length<5||off.length<5)continue;
+      if(on.length<7||off.length<7)continue;
       const h1=on.filter(k=>doneOn(y,k)).length,h2=off.filter(k=>doneOn(y,k)).length,z=zStat(h1,on.length,h2,off.length),dd=h1/on.length-h2/off.length;
-      if(z>=3.5&&dd>=.3&&(!best||z>best.z))best={y,z,a:h1/on.length,b:h2/off.length}}
-    if(best){seenPair.add(x.id+"|"+best.y.id);add(best.z/3.5*.9,"pair",tf("When you do {0}, you also do {1} {2}% of the time, vs {3}% otherwise.",nm(x),nm(best.y),pc(best.a),pc(best.b)))}
+      if(z>=4&&dd>=.35&&(!best||z>best.z))best={y,z,a:h1/on.length,b:h2/off.length}}
+    if(best){seenPair.add(x.id+"|"+best.y.id);add(best.z/4*.8,"pair",tf("When you do {0}, you also do {1} {2}% of the time, vs {3}% otherwise.",nm(x),nm(best.y),pc(best.a),pc(best.b)),
+      [[tick(x),best.a,P],[cross(x),best.b,P]],tr("Try doing them back to back."))}
   }
   out.sort((a,b)=>b.score-a.score);
   _insK=sig;return _ins=res;
 }
+function insightHTML(i){
+  const mx=i.bars?Math.max(...i.bars.map(b=>Math.abs(b[1])))||1:1;
+  return `<li>${ic("spark")}<div class="ib0"><span>${esc(i.text)}</span>`+
+    (i.bars?`<div class="ibars">${i.bars.map(([l,v,f],j)=>`<div class="ib${j?" o":""}"><span>${esc(l)}</span><i><u style="width:${Math.max(3,Math.round(Math.abs(v)/mx*100))}%"></u></i><b>${esc(f(v))}</b></div>`).join("")}</div>`:"")+
+    (i.nudge?`<small class="nudge">${esc(i.nudge)}</small>`:"")+`</div></li>`;
+}
 function insightsCard(n,where){
   const r=insights();
   if(!r.enough)return where==="year"?`<div class="card"><h2>Insights</h2><p class="note" style="margin:0">${esc(tr("Insights appear once you've logged about two weeks."))}</p></div>`:"";
-  // Home shows a mix: the best of each kind first
-  const kinds=new Set(),firsts=r.list.filter(i=>!kinds.has(i.kind)&&kinds.add(i.kind));
-  const pick=where==="home"?[...firsts,...r.list.filter(i=>!firsts.includes(i))]:r.list;
   if(!r.list.length)return where==="year"?`<div class="card"><h2>Insights</h2><p class="note" style="margin:0">${esc(tr("No clear patterns in your last 90 days yet. Keep logging and they'll show up here."))}</p></div>`:"";
-  return `<div class="card"><div class="chead"><h2>Insights</h2>${where==="home"&&r.list.length>n?`<button class="btn" id="hins">${esc(tr("All insights"))} ›</button>`:""}</div><ul class="ins">${pick.slice(0,n).map(i=>`<li>${ic("spark")}<span>${esc(i.text)}</span></li>`).join("")}</ul>${where==="year"?`<p class="note" style="margin:8px 0 0">${esc(tr("From your last 90 days. Patterns, not proof."))}</p>`:""}</div>`;
+  // Home shows one a day, taking turns through the strongest few
+  let pick=r.list;
+  if(where==="home"){const top=r.list.slice(0,6),day=Math.round(dateOfK(dkDate(new Date())).getTime()/864e5);pick=[top[day%top.length]]}
+  return `<div class="card"><div class="chead"><h2>Insights</h2>${where==="home"&&r.list.length>1?`<button class="btn" id="hins">${esc(tr("All insights"))} ›</button>`:""}</div><ul class="ins">${pick.slice(0,n).map(insightHTML).join("")}</ul>${where==="year"?`<p class="note" style="margin:8px 0 0">${esc(tr("From the days you logged in the last 90. Patterns, not proof."))}</p>`:""}</div>`;
 }
 // ================= month recap =================
 // A look back at one month: completion (vs the month before), perfect days, XP, best habit, longest streak,
