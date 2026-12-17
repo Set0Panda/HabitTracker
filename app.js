@@ -2290,6 +2290,8 @@ function finishOb(createAccount){
   // keep the order the person chose
   hs.sort((a,b)=>ob.picked.indexOf(a.id)-ob.picked.indexOf(b.id));
   for(const c of ob.custom)hs.push({id:c.id,name:c.name,red:0,...(c.e?{e:c.e}:{})});
+  // then group by colour: green first, uncoloured, yellow, and red ("keep an eye on") last; the chosen order stays within each group
+  const rank={3:0,0:1,2:2,1:3};hs.sort((a,b)=>rank[(a.red|0)%4]-rank[(b.red|0)%4]);
   S.habits=hs;S.plans={};S.opts={...ob.opts,since:dkDate(new Date()),ui:(S.opts&&S.opts.ui)||undefined};
   try{localStorage.setItem(KEY+".ob","1")}catch(e){}
   pushConfig();
