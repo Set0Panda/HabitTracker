@@ -226,7 +226,7 @@ begin
   if p_key is null or p_key !~ '^[0-9a-f]{64}$' then raise exception 'bad key'; end if;
   select b.user_id into uid from bg_keys b where b.key_hash = encode(sha256(convert_to(p_key,'UTF8')),'hex');
   if uid is null then raise exception 'unknown key'; end if;
-  if p_box is null or p_box !~ '^[A-Za-z0-9+/=]{40,12000}$' then raise exception 'bad input'; end if;
+  if p_box is null or length(p_box) not between 40 and 12000 or p_box !~ '^[A-Za-z0-9+/=]+$' then raise exception 'bad input'; end if;
   insert into journal_inbox(user_id, box) values (uid, p_box);
   -- a phone that never opens the app again can't fill the database: keep the newest 300
   delete from journal_inbox where user_id = uid and id not in
