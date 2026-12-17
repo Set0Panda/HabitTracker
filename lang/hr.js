@@ -819,5 +819,7 @@ addL("hr",[
 "Otvori aplikaciju sata i dopusti joj da dijeli korake, san i težinu s Health Connectom (u Samsung Healthu: Postavke → Health Connect), zatim dodirni Sinkroniziraj sada.",
 "Jasnije postavljanje: zadnji korak sada objašnjava sigurnosnu kopiju, dnevni podsjetnik, sinkronizaciju sata i widget za početni zaslon. Sinkronizacija sata radi s bilo kojim satom ili fitness aplikacijom koja dijeli s Health Connectom, ne samo sa Samsungom.",
 "Statistika se popunjava kako označavaš navike.",
-"Obavijesti na mobitelu trebaju Android aplikaciju. U pregledniku ćeš vidjeti podsjetnik na vrhu Početne kad otvoriš aplikaciju nakon tog vremena."
+"Obavijesti na mobitelu trebaju Android aplikaciju. U pregledniku ćeš vidjeti podsjetnik na vrhu Početne kad otvoriš aplikaciju nakon tog vremena.",
+"zabilježeni dani",
+"dani odmora"
 ]);

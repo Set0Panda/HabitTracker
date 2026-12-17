@@ -819,5 +819,7 @@ addL("sl",[
 "Odprite aplikacijo ure in ji dovolite, da deli korake, spanec in težo s Health Connect (v Samsung Health: Nastavitve → Health Connect), nato tapnite Sinhroniziraj zdaj.",
 "Jasnejša nastavitev: zadnji korak zdaj razloži varnostno kopijo, dnevni opomnik, sinhronizacijo ure in pripomoček za začetni zaslon. Sinhronizacija deluje s katero koli uro ali aplikacijo za fitnes, ki deli s Health Connect, ne le s Samsungom.",
 "Statistika se bo polnila, ko boste kljukali navade.",
-"Obvestila na telefonu potrebujejo aplikacijo za Android. V brskalniku boste videli opomnik na vrhu strani Domov, ko aplikacijo odprete po tem času."
+"Obvestila na telefonu potrebujejo aplikacijo za Android. V brskalniku boste videli opomnik na vrhu strani Domov, ko aplikacijo odprete po tem času.",
+"vpisani dnevi",
+"dnevi počitka"
 ]);

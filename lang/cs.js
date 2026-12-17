@@ -819,5 +819,7 @@ addL("cs",[
 "Otevřete aplikaci hodinek a povolte jí sdílet kroky, spánek a váhu do Health Connect (v Samsung Health: Nastavení → Health Connect), pak klepněte na Synchronizovat.",
 "Přehlednější nastavení: poslední krok teď vysvětluje zálohu, denní připomínku, synchronizaci hodinek a widget na ploše. Synchronizace funguje s jakýmikoli hodinkami nebo fitness aplikací, které sdílí do Health Connect, nejen se Samsungem.",
 "Statistiky se zaplní, jak budete odškrtávat návyky.",
-"Oznámení v telefonu vyžadují aplikaci pro Android. V prohlížeči uvidíte připomínku nahoře na stránce Domů, když aplikaci otevřete po tomto čase."
+"Oznámení v telefonu vyžadují aplikaci pro Android. V prohlížeči uvidíte připomínku nahoře na stránce Domů, když aplikaci otevřete po tomto čase.",
+"zapsané dny",
+"dny volna"
 ]);

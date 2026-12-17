@@ -819,5 +819,7 @@ addL("fi",[
 "Avaa kellosi sovellus ja anna sen jakaa askeleet, uni ja paino Health Connectiin (Samsung Healthissa: Asetukset → Health Connect), ja napauta sitten Synkronoi nyt.",
 "Selkeämpi käyttöönotto: viimeinen vaihe kertoo nyt varmuuskopioinnista, päivittäisestä muistutuksesta, kellon synkronoinnista ja aloitusnäytön widgetistä. Kellon synkronointi toimii minkä tahansa Health Connectiin tietoja jakavan kellon tai kuntosovelluksen kanssa, ei vain Samsungin.",
 "Tilastosi täyttyvät, kun merkitset tapoja tehdyiksi.",
-"Puhelimen ilmoitukset vaativat Android-sovelluksen. Selaimessa näet muistutuksen Kodin yläreunassa, kun avaat sovelluksen tämän ajan jälkeen."
+"Puhelimen ilmoitukset vaativat Android-sovelluksen. Selaimessa näet muistutuksen Kodin yläreunassa, kun avaat sovelluksen tämän ajan jälkeen.",
+"kirjattuja päiviä",
+"lepopäiviä"
 ]);

@@ -319,8 +319,12 @@ td.x::after{content:"✕";font-weight:700;font-size:15px;position:relative;displ
 .sleep .ax span:first-child{transform:none}.sleep .ax span:last-child{transform:translateX(-100%)}
 .sleep svg{display:block;border-left:2px solid var(--line)}
 .sleep svg .gl{stroke:var(--grid,var(--line))}.sleep svg text{fill:var(--muted)}.sleep svg .ln{stroke:var(--ink)}.sleep svg .dm{fill:var(--ink)}
-.quests{font-family:var(--ui);font-size:13px;margin-top:12px;line-height:1.7;color:var(--ink)}
-.quests b{color:var(--accent-t)}
+.quests{font-family:var(--ui);margin-top:14px;color:var(--ink)}
+.quests .qt{grid-template-columns:repeat(3,minmax(0,1fr))}
+.quests .qt .wide{grid-column:1/-1}
+.quests .qt .wide span{overflow-wrap:anywhere}
+.mbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.mbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 /* ---------- sheets, toast, confetti ---------- */
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-size:calc(14px*var(--fs));opacity:0;pointer-events:none;transition:.3s;z-index:30;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}

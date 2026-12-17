@@ -819,5 +819,7 @@ addL("sk",[
 "Otvorte aplikáciu hodiniek a povoľte jej zdieľať kroky, spánok a váhu s Health Connect (v Samsung Health: Nastavenia → Health Connect), potom ťuknite na Synchronizovať teraz.",
 "Prehľadnejšie nastavenie: posledný krok teraz vysvetľuje zálohu, dennú pripomienku, synchronizáciu hodiniek a miniaplikáciu na ploche. Synchronizácia funguje s akýmikoľvek hodinkami alebo fitness aplikáciou, ktorá zdieľa s Health Connect, nielen so Samsungom.",
 "Štatistiky sa zaplnia, keď budete odškrtávať návyky.",
-"Upozornenia v telefóne vyžadujú aplikáciu pre Android. V prehliadači uvidíte pripomienku hore v sekcii Domov, keď aplikáciu otvoríte po tomto čase."
+"Upozornenia v telefóne vyžadujú aplikáciu pre Android. V prehliadači uvidíte pripomienku hore v sekcii Domov, keď aplikáciu otvoríte po tomto čase.",
+"zapísané dni",
+"dni voľna"
 ]);

@@ -819,5 +819,7 @@ addL("et",[
 "Ava oma kella rakendus ja luba sel jagada samme, und ja kaalu Health Connectiga (Samsung Healthis: Seaded → Health Connect), siis puuduta Sünkrooni kohe.",
 "Selgem seadistus: viimane samm selgitab nüüd varundust, igapäevast meeldetuletust, kella sünkroonimist ja avakuva vidinat. Kella sünkroonimine töötab iga kella või treeningurakendusega, mis jagab Health Connectiga, mitte ainult Samsungiga.",
 "Sinu statistika täitub, kui harjumusi märgid.",
-"Telefoni teavitused vajavad Androidi rakendust. Brauseris näed meeldetuletust Avalehe ülaosas, kui avad rakenduse pärast seda kellaaega."
+"Telefoni teavitused vajavad Androidi rakendust. Brauseris näed meeldetuletust Avalehe ülaosas, kui avad rakenduse pärast seda kellaaega.",
+"logitud päevi",
+"puhkepäevi"
 ]);

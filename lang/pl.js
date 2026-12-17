@@ -819,5 +819,7 @@ addL("pl",[
 "Otwórz aplikację zegarka i pozwól jej udostępniać kroki, sen i wagę Health Connect (w Samsung Health: Ustawienia → Health Connect), a potem dotknij Synchronizuj teraz.",
 "Czytelniejsza konfiguracja: ostatni krok wyjaśnia teraz kopię zapasową, codzienne przypomnienie, synchronizację z zegarkiem i widżet na ekranie głównym. Synchronizacja działa z każdym zegarkiem lub aplikacją fitness, która udostępnia dane Health Connect, nie tylko z Samsungiem.",
 "Statystyki wypełnią się, gdy będziesz odhaczać nawyki.",
-"Powiadomienia na telefonie wymagają aplikacji na Androida. W przeglądarce zobaczysz przypomnienie u góry ekranu Start, jeśli otworzysz aplikację po tej godzinie."
+"Powiadomienia na telefonie wymagają aplikacji na Androida. W przeglądarce zobaczysz przypomnienie u góry ekranu Start, jeśli otworzysz aplikację po tej godzinie.",
+"zapisane dni",
+"dni odpoczynku"
 ]);

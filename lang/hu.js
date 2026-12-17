@@ -819,5 +819,7 @@ addL("hu",[
 "Nyisd meg az órád alkalmazását, és engedd, hogy megossza a lépéseket, az alvást és a testsúlyt a Health Connecttel (Samsung Healthben: Beállítások → Health Connect), majd koppints a Szinkronizálás most gombra.",
 "Érthetőbb beállítás: az utolsó lépés most elmagyarázza a mentést, a napi emlékeztetőt, az óra szinkronizálását és a kezdőképernyő-modult. Az óra szinkronizálása bármilyen órával vagy fitneszalkalmazással működik, amely a Health Connecttel oszt meg adatot, nem csak Samsunggal.",
 "A statisztikáid ahogy kipipálod a szokásokat, úgy telnek meg.",
-"A telefonos értesítésekhez az Android-alkalmazás kell. Böngészőben a Kezdőlap tetején látsz emlékeztetőt, ha ezután az időpont után nyitod meg az alkalmazást."
+"A telefonos értesítésekhez az Android-alkalmazás kell. Böngészőben a Kezdőlap tetején látsz emlékeztetőt, ha ezután az időpont után nyitod meg az alkalmazást.",
+"rögzített nap",
+"pihenőnap"
 ]);

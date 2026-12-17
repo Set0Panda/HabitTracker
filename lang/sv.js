@@ -819,5 +819,7 @@ addL("sv",[
 "Öppna klockans app och låt den dela steg, sömn och vikt med Health Connect (i Samsung Health: Inställningar → Health Connect) och tryck sedan på Synka nu.",
 "Tydligare start: sista steget förklarar nu säkerhetskopiering, daglig påminnelse, klocksynk och widgeten för hemskärmen. Klocksynk fungerar med alla klockor och träningsappar som delar med Health Connect, inte bara Samsung.",
 "Din statistik fylls i när du bockar av vanor.",
-"Aviseringar på telefonen kräver Android-appen. I en webbläsare ser du en påminnelse högst upp på Hem när du öppnar appen efter den här tiden."
+"Aviseringar på telefonen kräver Android-appen. I en webbläsare ser du en påminnelse högst upp på Hem när du öppnar appen efter den här tiden.",
+"loggade dagar",
+"vilodagar"
 ]);

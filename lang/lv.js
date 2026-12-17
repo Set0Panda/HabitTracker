@@ -819,5 +819,7 @@ addL("lv",[
 "Atveriet pulksteņa lietotni un ļaujiet tai kopīgot soļus, miegu un svaru ar Health Connect (Samsung Health: Iestatījumi → Health Connect), tad pieskarieties Sinhronizēt tagad.",
 "Skaidrāka iestatīšana: pēdējais solis tagad izskaidro dublēšanu, ikdienas atgādinājumu, pulksteņa sinhronizāciju un sākuma ekrāna logrīku. Sinhronizācija darbojas ar jebkuru pulksteni vai fitnesa lietotni, kas kopīgo ar Health Connect, ne tikai ar Samsung.",
 "Jūsu statistika aizpildīsies, kad atzīmēsiet ieradumus.",
-"Paziņojumiem tālrunī vajadzīga Android lietotne. Pārlūkā atgādinājumu redzēsiet sadaļas Sākums augšā, ja atvērsiet lietotni pēc šī laika."
+"Paziņojumiem tālrunī vajadzīga Android lietotne. Pārlūkā atgādinājumu redzēsiet sadaļas Sākums augšā, ja atvērsiet lietotni pēc šī laika.",
+"reģistrētās dienas",
+"atpūtas dienas"
 ]);

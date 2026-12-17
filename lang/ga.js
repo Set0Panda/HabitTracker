@@ -819,5 +819,7 @@ addL("ga",[
 "Oscail aip d'uaireadóra agus lig di céimeanna, codladh agus meáchan a roinnt le Health Connect (in Samsung Health: Socruithe → Health Connect), ansin tapáil Sioncronaigh anois.",
 "Socrú níos soiléire: míníonn an chéim dheireanach anois an cúltaca, an meabhrúchán laethúil, sioncronú uaireadóra agus giuirléid an scáileáin baile. Oibríonn sioncronú le haon uaireadóir nó aip aclaíochta a roinneann le Health Connect, ní Samsung amháin.",
 "Líontar do staitisticí de réir mar a chuireann tú tic le nósanna.",
-"Teastaíonn an aip Android le haghaidh fógraí fóin. I mbrabhsálaí feicfidh tú meabhrúchán ag barr Baile nuair a osclaíonn tú an aip tar éis an ama seo."
+"Teastaíonn an aip Android le haghaidh fógraí fóin. I mbrabhsálaí feicfidh tú meabhrúchán ag barr Baile nuair a osclaíonn tú an aip tar éis an ama seo.",
+"laethanta logáilte",
+"laethanta scíthe"
 ]);

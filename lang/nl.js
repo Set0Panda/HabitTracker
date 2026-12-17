@@ -819,5 +819,7 @@ addL("nl",[
 "Open de app van je horloge en laat die stappen, slaap en gewicht delen met Health Connect (in Samsung Health: Instellingen → Health Connect), en tik dan op Nu synchroniseren.",
 "Duidelijkere installatie: de laatste stap legt nu back-up, de dagelijkse herinnering, horloge-sync en de startscherm-widget uit. Horloge-sync werkt met elk horloge of elke fitness-app die deelt met Health Connect, niet alleen Samsung.",
 "Je statistieken vullen zich naarmate je gewoontes afvinkt.",
-"Meldingen op je telefoon hebben de Android-app nodig. In een browser zie je bovenaan Start een herinnering als je de app na dit tijdstip opent."
+"Meldingen op je telefoon hebben de Android-app nodig. In een browser zie je bovenaan Start een herinnering als je de app na dit tijdstip opent.",
+"gelogde dagen",
+"rustdagen"
 ]);

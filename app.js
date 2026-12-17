@@ -1123,9 +1123,15 @@ function renderQuests(){
   const pc=poss?Math.round(done/poss*100):0;
   const best=hs.filter(h=>!isWk(h)).map(h=>[h.name,streak(h)]).sort((a,b)=>b[1]-a[1])[0];
   const sk=startK(),qFrom=sk>mk+"-99"?last+1:sk.slice(0,7)===mk?+sk.slice(8):1;   // days before someone started don't count
-  $("quests").innerHTML=`<b>This month</b><br>Completion: ${pc}% (${done}/${poss})<br>⭐ Perfect days: ${perfect}<br>Days logged: ${logged}/${Math.max(0,last-qFrom+1)}`+
-   (rests?`<br>😴 Rest days: ${rests}`:"")+
-   (sn?`<br>Avg sleep: ${(sl/sn).toFixed(1)}h`:"")+(stn?`<br>👟 Avg steps: ${Math.round(stp/stn).toLocaleString(LOC)}`:"")+(best&&best[1]?`<br>Best streak: ${esc(best[0])} 🔥${best[1]}`:"");
+  // the same number tiles as Home's "This week"; a tile only shows when it has something to say
+  const tile=(v,l,c)=>`<div${c?` class="${c}"`:""}><b>${v}</b><span>${l}</span></div>`;
+  const tiles=[tile(`${pc}%`,"completion"),tile(`⭐ ${perfect}`,"perfect days"),tile(`${logged}/${Math.max(0,last-qFrom+1)}`,"days logged")];
+  if(rests)tiles.push(tile(`😴 ${rests}`,"rest days"));
+  if(sn)tiles.push(tile(`${(sl/sn).toFixed(1)}h`,"avg sleep"));
+  if(stn)tiles.push(tile(Math.round(stp/stn).toLocaleString(LOC),"avg steps"));
+  if(tiles.length%3)tiles[tiles.length-1]=tiles[tiles.length-1].replace("<div","<div style=\"grid-column:span "+(4-tiles.length%3)+"\""); // no empty slot at the end of a row
+  $("quests").innerHTML=last?`<h3>This month</h3><div class="mbar" role="img" aria-label="${pc}%"><i style="width:${pc}%"></i></div><div class="tstats qt">${tiles.join("")}`+
+   (best&&best[1]?tile(`🔥 ${best[1]}`,`best streak · ${esc(best[0])}`,"wide"):"")+`</div>`:"";
   setFace(last?pc:null,perfect,logged,last);
 }
 // the face beside the monthly quote reacts to how the month is going, and picks a different one of its mood each day

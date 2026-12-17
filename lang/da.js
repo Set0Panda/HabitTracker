@@ -819,5 +819,7 @@ addL("da",[
 "Åbn dit urs app og lad den dele skridt, søvn og vægt med Health Connect (i Samsung Health: Indstillinger → Health Connect), og tryk så på Synkroniser nu.",
 "Tydeligere opsætning: Sidste trin forklarer nu backup, daglig påmindelse, ursynkronisering og widgetten til startskærmen. Ursynkronisering virker med alle ure og træningsapps, der deler med Health Connect, ikke kun Samsung.",
 "Din statistik fyldes ud, efterhånden som du sætter flueben ved vaner.",
-"Notifikationer på telefonen kræver Android-appen. I en browser ser du en påmindelse øverst på Hjem, når du åbner appen efter dette tidspunkt."
+"Notifikationer på telefonen kræver Android-appen. I en browser ser du en påmindelse øverst på Hjem, når du åbner appen efter dette tidspunkt.",
+"loggede dage",
+"hviledage"
 ]);
