@@ -781,5 +781,6 @@ addL("hr",[
 "Sinkronizacija u pozadini nije uspjela: {0}",
 "nepoznata pogreška",
 "Pojedinosti",
-"Ako sinkronizacija u pozadini ne uspije, aplikacija vam to sada jednom javlja, s gumbom za pojedinosti."
+"Ako sinkronizacija u pozadini ne uspije, aplikacija vam to sada jednom javlja, s gumbom za pojedinosti.",
+"Dnevni zapis: svako polje prikazuje ✓ Spremljeno čim se ono što ste upisali spremi, a ispunjena polja dobivaju zeleni rub. Nema gumba koji treba pritisnuti."
 ]);

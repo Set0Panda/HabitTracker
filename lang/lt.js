@@ -781,5 +781,6 @@ addL("lt",[
 "Sinchronizavimas fone nepavyko: {0}",
 "nežinoma klaida",
 "Išsamiau",
-"Jei sinchronizavimas fone nepavyksta, programėlė dabar vieną kartą apie tai praneša, su mygtuku išsamiai informacijai."
+"Jei sinchronizavimas fone nepavyksta, programėlė dabar vieną kartą apie tai praneša, su mygtuku išsamiai informacijai.",
+"Dienos žurnalas: kiekvienas laukelis rodo ✓ Išsaugota, kai tik įvesta išsaugoma, o užpildyti laukeliai gauna žalią kraštą. Jokio mygtuko spausti nereikia."
 ]);

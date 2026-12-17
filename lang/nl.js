@@ -781,5 +781,6 @@ addL("nl",[
 "Synchronisatie op de achtergrond mislukt: {0}",
 "onbekende fout",
 "Details",
-"Als synchronisatie op de achtergrond mislukt, laat de app je dat nu één keer weten, met een knop voor de details."
+"Als synchronisatie op de achtergrond mislukt, laat de app je dat nu één keer weten, met een knop voor de details.",
+"Dagelijks logboek: elk vak toont ✓ Opgeslagen zodra wat je typte is opgeslagen, en ingevulde vakken krijgen een groene rand. Er is geen knop om op te drukken."
 ]);

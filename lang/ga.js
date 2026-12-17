@@ -781,5 +781,6 @@ addL("ga",[
 "Theip ar an sioncronú cúlra: {0}",
 "earráid anaithnid",
 "Sonraí",
-"Má theipeann ar an sioncronú cúlra, insíonn an aip duit anois uair amháin é, le cnaipe chun na sonraí a fheiceáil."
+"Má theipeann ar an sioncronú cúlra, insíonn an aip duit anois uair amháin é, le cnaipe chun na sonraí a fheiceáil.",
+"Logáil laethúil: taispeánann gach bosca ✓ Sábháilte a luaithe a shábháiltear an méid a chlóscríobh tú, agus faigheann boscaí líonta imeall glas. Níl aon chnaipe le brú."
 ]);

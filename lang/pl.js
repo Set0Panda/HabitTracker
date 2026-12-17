@@ -781,5 +781,6 @@ addL("pl",[
 "Synchronizacja w tle nie powiodła się: {0}",
 "nieznany błąd",
 "Szczegóły",
-"Jeśli synchronizacja w tle się nie powiedzie, aplikacja teraz raz o tym informuje, z przyciskiem do szczegółów."
+"Jeśli synchronizacja w tle się nie powiedzie, aplikacja teraz raz o tym informuje, z przyciskiem do szczegółów.",
+"Dziennik dnia: każde pole pokazuje ✓ Zapisano, gdy tylko wpisana wartość zostanie zapisana, a wypełnione pola mają zieloną ramkę. Nie trzeba naciskać żadnego przycisku."
 ]);

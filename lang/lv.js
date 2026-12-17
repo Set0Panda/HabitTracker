@@ -781,5 +781,6 @@ addL("lv",[
 "Fona sinhronizācija neizdevās: {0}",
 "nezināma kļūda",
 "Sīkāk",
-"Ja fona sinhronizācija neizdodas, lietotne tagad par to vienreiz paziņo, ar pogu sīkākai informācijai."
+"Ja fona sinhronizācija neizdodas, lietotne tagad par to vienreiz paziņo, ar pogu sīkākai informācijai.",
+"Dienas žurnāls: katrs lauks rāda ✓ Saglabāts, tiklīdz ierakstītais ir saglabāts, un aizpildītiem laukiem ir zaļa mala. Nav jāspiež neviena poga."
 ]);

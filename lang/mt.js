@@ -781,5 +781,6 @@ addL("mt",[
 "Is-sinkronizzazzjoni fl-isfond falliet: {0}",
 "żball mhux magħruf",
 "Dettalji",
-"Jekk is-sinkronizzazzjoni fl-isfond tfalli, l-app issa tgħidlek darba, b'buttuna biex tara d-dettalji."
+"Jekk is-sinkronizzazzjoni fl-isfond tfalli, l-app issa tgħidlek darba, b'buttuna biex tara d-dettalji.",
+"Reġistru ta' kuljum: kull kaxxa turi ✓ Issejvjat hekk kif dak li ktibt jiġi ssejvjat, u l-kaxxi mimlija jieħdu tarf aħdar. M'hemmx buttuna x'tagħfas."
 ]);

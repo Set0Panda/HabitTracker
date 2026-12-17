@@ -781,5 +781,6 @@ addL("it",[
 "Sincronizzazione in background non riuscita: {0}",
 "errore sconosciuto",
 "Dettagli",
-"Se la sincronizzazione in background non riesce, l'app ora te lo dice una volta, con un pulsante per vedere i dettagli."
+"Se la sincronizzazione in background non riesce, l'app ora te lo dice una volta, con un pulsante per vedere i dettagli.",
+"Registro giornaliero: ogni casella mostra ✓ Salvato appena ciò che hai scritto viene salvato, e le caselle compilate hanno un bordo verde. Non c'è nessun pulsante da premere."
 ]);

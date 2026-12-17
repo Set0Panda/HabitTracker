@@ -781,5 +781,6 @@ addL("et",[
 "Taustasünkroonimine ebaõnnestus: {0}",
 "tundmatu viga",
 "Üksikasjad",
-"Kui taustasünkroonimine ebaõnnestub, annab rakendus sellest nüüd ühe korra teada, koos nupuga üksikasjade vaatamiseks."
+"Kui taustasünkroonimine ebaõnnestub, annab rakendus sellest nüüd ühe korra teada, koos nupuga üksikasjade vaatamiseks.",
+"Päevalogi: iga lahter näitab ✓ Salvestatud kohe, kui sisestatu on salvestatud, ja täidetud lahtrid saavad rohelise ääre. Ühtegi nuppu vajutama ei pea."
 ]);

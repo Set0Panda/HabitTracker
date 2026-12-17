@@ -781,5 +781,6 @@ addL("cs",[
 "Synchronizace na pozadí selhala: {0}",
 "neznámá chyba",
 "Podrobnosti",
-"Když synchronizace na pozadí selže, aplikace vám to nyní jednou oznámí, s tlačítkem pro zobrazení podrobností."
+"Když synchronizace na pozadí selže, aplikace vám to nyní jednou oznámí, s tlačítkem pro zobrazení podrobností.",
+"Denní záznam: každé pole ukáže ✓ Uloženo, jakmile se to, co jste napsali, uloží, a vyplněná pole mají zelený okraj. Není potřeba mačkat žádné tlačítko."
 ]);

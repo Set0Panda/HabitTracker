@@ -781,5 +781,6 @@ addL("hu",[
 "A háttérszinkronizálás nem sikerült: {0}",
 "ismeretlen hiba",
 "Részletek",
-"Ha a háttérszinkronizálás nem sikerül, az app most egyszer szól róla, egy gombbal a részletekhez."
+"Ha a háttérszinkronizálás nem sikerül, az app most egyszer szól róla, egy gombbal a részletekhez.",
+"Napi napló: minden mező mutatja, hogy ✓ Mentve, amint a beírtak elmentődnek, a kitöltött mezők pedig zöld keretet kapnak. Nincs megnyomandó gomb."
 ]);

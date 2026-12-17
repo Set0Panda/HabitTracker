@@ -781,5 +781,6 @@ addL("ro",[
 "Sincronizarea în fundal a eșuat: {0}",
 "eroare necunoscută",
 "Detalii",
-"Dacă sincronizarea în fundal eșuează, aplicația îți spune acum o dată, cu un buton pentru detalii."
+"Dacă sincronizarea în fundal eșuează, aplicația îți spune acum o dată, cu un buton pentru detalii.",
+"Jurnal zilnic: fiecare câmp arată ✓ Salvat imediat ce ce ai scris este salvat, iar câmpurile completate primesc o margine verde. Nu trebuie apăsat niciun buton."
 ]);

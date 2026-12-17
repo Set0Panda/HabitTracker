@@ -781,5 +781,6 @@ addL("sl",[
 "Sinhronizacija v ozadju ni uspela: {0}",
 "neznana napaka",
 "Podrobnosti",
-"Če sinhronizacija v ozadju ne uspe, vam aplikacija to zdaj enkrat sporoči, z gumbom za podrobnosti."
+"Če sinhronizacija v ozadju ne uspe, vam aplikacija to zdaj enkrat sporoči, z gumbom za podrobnosti.",
+"Dnevni zapis: vsako polje pokaže ✓ Shranjeno, takoj ko se vpisano shrani, izpolnjena polja pa dobijo zelen rob. Ni gumba, ki bi ga bilo treba pritisniti."
 ]);

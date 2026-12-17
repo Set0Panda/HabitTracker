@@ -114,6 +114,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .log>div{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}   /* when one label wraps to two lines, the boxes still line up */
 .log label,.mom label{display:block;font-size:calc(12px*var(--fs));color:var(--muted);margin-bottom:4px}
 .log input,.mom textarea{width:100%;font:inherit;font-size:calc(16px*var(--fs));padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.log>div,.mom{position:relative}
+.log input.on,.mom textarea.on{border-color:var(--good-t)}   /* a filled box */
+.sv{position:absolute;right:10px;bottom:11px;color:var(--good-t);font-weight:700;font-size:calc(13px*var(--fs));pointer-events:none;background:var(--bg);padding-left:4px}
+.sv i{font-style:normal}
+@media(max-width:420px){.log .sv i{display:none}}
+.sv.go{animation:svfade 2.4s forwards}
+@keyframes svfade{0%,70%{opacity:1}100%{opacity:0}}
 .mom{margin-top:12px}
 .mom textarea{min-height:76px;resize:vertical;font-family:var(--hand)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}

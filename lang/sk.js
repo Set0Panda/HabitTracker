@@ -781,5 +781,6 @@ addL("sk",[
 "Synchronizácia na pozadí zlyhala: {0}",
 "neznáma chyba",
 "Podrobnosti",
-"Keď synchronizácia na pozadí zlyhá, aplikácia vám to teraz raz oznámi, s tlačidlom na zobrazenie podrobností."
+"Keď synchronizácia na pozadí zlyhá, aplikácia vám to teraz raz oznámi, s tlačidlom na zobrazenie podrobností.",
+"Denný záznam: každé pole ukáže ✓ Uložené, hneď ako sa to, čo ste napísali, uloží, a vyplnené polia majú zelený okraj. Netreba stláčať žiadne tlačidlo."
 ]);

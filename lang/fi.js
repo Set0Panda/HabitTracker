@@ -781,5 +781,6 @@ addL("fi",[
 "Taustasynkronointi epäonnistui: {0}",
 "tuntematon virhe",
 "Tiedot",
-"Jos taustasynkronointi epäonnistuu, sovellus kertoo siitä nyt kerran, ja siinä on painike tietojen näyttämiseen."
+"Jos taustasynkronointi epäonnistuu, sovellus kertoo siitä nyt kerran, ja siinä on painike tietojen näyttämiseen.",
+"Päiväkirjaus: jokainen kenttä näyttää ✓ Tallennettu heti, kun kirjoittamasi on tallennettu, ja täytetyt kentät saavat vihreän reunan. Painiketta ei tarvitse painaa."
 ]);

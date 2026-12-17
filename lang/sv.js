@@ -781,5 +781,6 @@ addL("sv",[
 "Bakgrundssynkroniseringen misslyckades: {0}",
 "okänt fel",
 "Detaljer",
-"Om bakgrundssynkroniseringen misslyckas säger appen nu till en gång, med en knapp för detaljerna."
+"Om bakgrundssynkroniseringen misslyckas säger appen nu till en gång, med en knapp för detaljerna.",
+"Daglig logg: varje ruta visar ✓ Sparat så fort det du skrev har sparats, och ifyllda rutor får en grön kant. Det finns ingen knapp att trycka på."
 ]);

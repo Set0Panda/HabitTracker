@@ -654,17 +654,21 @@ function renderToday(){
     else if(was)toast(nm+" unticked","Undo",()=>{toggle(k,id);renderHUD(true);renderToday()});
   });
   $("vToday").querySelectorAll(".hbm").forEach(b=>b.onclick=()=>{toggle(k,b.dataset.m,-1);renderHUD(false);renderToday()});
+  // a short "✓ Saved" beside the label each time a box is saved, so it is clear nothing more is needed
+  const saved=id=>{const box=$(id)&&$(id).parentNode;if(!box)return;let s=box.querySelector(".sv");
+    if(!s){s=document.createElement("span");s.className="sv";s.setAttribute("role","status");box.appendChild(s)}s.innerHTML=`✓<i> ${esc(tr("Saved"))}</i>`;s.classList.remove("go");void s.offsetWidth;s.classList.add("go")};
   const f=(id,key)=>{
     const el=$(id);if(!el)return;let t;
+    const mark=()=>el.classList.toggle("on",el.value.trim()!=="");mark();el.addEventListener("input",mark);
     // sensible limits so a typo (75 instead of 7.5 hours) can't wreck the charts and averages
     const lim=key==="w"?(O.unit==="lb"?[40,900]:[20,400]):key==="s"?[0,24]:key==="sc"?[0,100]:null;
     const what={w:"Weight",s:"Sleep",sc:"Sleep score"}[key];
     const bad=v=>lim&&v!==""&&!(+v>=lim[0]&&+v<=lim[1]);
     if(lim){el.min=lim[0];el.max=lim[1]}
-    el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{if(bad(el.value))return;setField(k,key,el.value);pushDay(k);renderHUD(false)},600)};
+    el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{if(bad(el.value))return;setField(k,key,el.value);pushDay(k);renderHUD(false);saved(id)},600)};
     el.onchange=()=>{clearTimeout(t);
       if(bad(el.value)){const was=peek(k);el.value=was&&was[key]!=null?was[key]:"";toast(`${what} should be between ${lim[0]} and ${lim[1]}${key==="s"?" hours":key==="w"?" "+O.unit:""}`);return}
-      setField(k,key,el.value);pushDay(k);renderHUD(true);renderToday()};
+      setField(k,key,el.value);pushDay(k);renderHUD(true);renderToday();saved(id)};
   };
   f("fw","w");f("fs","s");f("fsc","sc");f("fm","m");
 }
@@ -1271,6 +1275,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-17.2",items:[
+  "Daily log: each box shows ✓ Saved as soon as what you typed is saved, and filled boxes get a green edge. There's no button to press.",
+ ]},
  {v:"2026-12-17",items:[
   "If background sync fails, the app now tells you once, with a button to see the details.",
  ]},

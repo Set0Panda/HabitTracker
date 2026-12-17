@@ -781,5 +781,6 @@ addL("da",[
 "Baggrundssynkronisering mislykkedes: {0}",
 "ukendt fejl",
 "Detaljer",
-"Hvis baggrundssynkroniseringen mislykkes, fortæller appen dig det nu én gang, med en knap til detaljerne."
+"Hvis baggrundssynkroniseringen mislykkes, fortæller appen dig det nu én gang, med en knap til detaljerne.",
+"Daglig log: hvert felt viser ✓ Gemt, så snart det, du skrev, er gemt, og udfyldte felter får en grøn kant. Der er ingen knap at trykke på."
 ]);
