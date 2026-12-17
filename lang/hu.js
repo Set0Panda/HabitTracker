@@ -826,5 +826,8 @@ addL("hu",[
 "Túl a felén! Még {0} szokás a tökéletes napig 🔥",
 "Jó kezdés! Még {0} szokás a tökéletes napig",
 "A Kezdőlap most megmutatja, hány szokás van hátra a tökéletes napig, a Hónap „Ez a hónap” része pedig csempékből áll, folyamatjelzővel.",
-"Könnyebb a színtévesztőknek: a szokások színeihez mostantól forma is tartozik (● zöld, ◆ sárga, ■ piros), és a diagramok már nem csak a pirosra és a zöldre építenek."
+"Könnyebb a színtévesztőknek: a szokások színeihez mostantól forma is tartozik (● zöld, ◆ sárga, ■ piros), és a diagramok már nem csak a pirosra és a zöldre építenek.",
+"Rendezés szín szerint: zöld elöl, piros a végén",
+"Szín szerint rendezve",
+"Újdonság: egy koppintással szín szerint rendezheted a szokásaidat a tervezőben, elöl a zöldek, a végén a pirosak („figyelj rá“). Az új beállítások már így rendezve indulnak."
 ]);

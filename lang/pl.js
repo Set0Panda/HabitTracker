@@ -826,5 +826,8 @@ addL("pl",[
 "Ponad połowa! Zostało {0} nawyków do idealnego dnia 🔥",
 "Dobry start! Zostało {0} nawyków do idealnego dnia",
 "Start pokazuje teraz, ile nawyków zostało do idealnego dnia, a „Ten miesiąc” w Miesiącu to kafelki z paskiem postępu.",
-"Łatwiej dla daltonistów: kolory nawyków mają teraz także kształt (● zielony, ◆ żółty, ■ czerwony), a wykresy nie opierają się już tylko na czerwieni i zieleni."
+"Łatwiej dla daltonistów: kolory nawyków mają teraz także kształt (● zielony, ◆ żółty, ■ czerwony), a wykresy nie opierają się już tylko na czerwieni i zieleni.",
+"Sortuj według koloru: zielone pierwsze, czerwone na końcu",
+"Posortowano według koloru",
+"Nowość: jednym dotknięciem posortujesz nawyki według koloru w planerze, zielone na początku, a czerwone („miej na oku”) na końcu. Nowe konfiguracje startują już tak posortowane."
 ]);

@@ -826,5 +826,8 @@ addL("fi",[
 "Yli puolivälin! Vielä {0} tapaa täydelliseen päivään 🔥",
 "Hyvä alku! Vielä {0} tapaa täydelliseen päivään",
 "Koti kertoo nyt, montako tapaa on jäljellä täydelliseen päivään, ja Kuukauden \"Tämä kuukausi\" näkyy ruutuina edistymispalkin kanssa.",
-"Helpompi värisokeille: tapojen väreillä on nyt myös muoto (● vihreä, ◆ keltainen, ■ punainen), eivätkä kaaviot enää nojaa pelkkään punaiseen ja vihreään."
+"Helpompi värisokeille: tapojen väreillä on nyt myös muoto (● vihreä, ◆ keltainen, ■ punainen), eivätkä kaaviot enää nojaa pelkkään punaiseen ja vihreään.",
+"Lajittele värin mukaan: vihreä ensin, punainen viimeisenä",
+"Lajiteltu värin mukaan",
+"Uutta: yksi napautus lajittelee suunnittelijassa tapasi värin mukaan, vihreät ensin ja punaiset (\"pidä silmällä\") viimeisinä. Uudet käyttöönotot alkavat valmiiksi näin."
 ]);

@@ -826,5 +826,8 @@ addL("it",[
 "Oltre metà! Mancano {0} abitudini per una giornata perfetta 🔥",
 "Bell'inizio! Mancano {0} abitudini per una giornata perfetta",
 "Home ora dice quante abitudini mancano per una giornata perfetta, e «Questo mese» in Mese è fatto di riquadri con una barra di avanzamento.",
-"Più facile per chi è daltonico: i colori delle abitudini ora hanno anche una forma (● verde, ◆ giallo, ■ rosso) e i grafici non si basano più solo su rosso e verde."
+"Più facile per chi è daltonico: i colori delle abitudini ora hanno anche una forma (● verde, ◆ giallo, ■ rosso) e i grafici non si basano più solo su rosso e verde.",
+"Ordina per colore: verde prima, rosso per ultimo",
+"Ordinate per colore",
+"Novità: con un tocco ordini le abitudini per colore nel pianificatore, il verde prima e il rosso (\"da tenere d'occhio\") per ultimo. Le nuove configurazioni partono già così."
 ]);

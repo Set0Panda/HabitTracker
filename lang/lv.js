@@ -826,5 +826,8 @@ addL("lv",[
 "Vairāk nekā puse! Līdz perfektai dienai atlikuši {0} ieradumi 🔥",
 "Labs sākums! Līdz perfektai dienai atlikuši {0} ieradumi",
 "Sākums tagad rāda, cik ieradumu atlicis līdz perfektai dienai, un sadaļā Mēnesis “Šis mēnesis” ir flīzes ar progresa joslu.",
-"Vieglāk krāsu akliem: ieradumu krāsām tagad ir arī forma (● zaļa, ◆ dzeltena, ■ sarkana), un diagrammas vairs nebalstās tikai uz sarkano un zaļo."
+"Vieglāk krāsu akliem: ieradumu krāsām tagad ir arī forma (● zaļa, ◆ dzeltena, ■ sarkana), un diagrammas vairs nebalstās tikai uz sarkano un zaļo.",
+"Kārtot pēc krāsas: zaļā pirmā, sarkanā pēdējā",
+"Sakārtots pēc krāsas",
+"Jaunums: ar vienu pieskārienu plānotājā sakārto ieradumus pēc krāsas, zaļos pirmos un sarkanos (“uzmanīt”) pēdējos. Jauni iestatījumi sākas jau tā sakārtoti."
 ]);

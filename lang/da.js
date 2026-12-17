@@ -826,5 +826,8 @@ addL("da",[
 "Over halvvejs! {0} vaner tilbage til en perfekt dag 🔥",
 "Godt begyndt! {0} vaner tilbage til en perfekt dag",
 "Hjem viser nu, hvor mange vaner der mangler til en perfekt dag, og \"Denne måned\" under Måned er nu felter med en statuslinje.",
-"Nemmere for farveblinde: vanefarver har nu også en form (● grøn, ◆ gul, ■ rød), og diagrammer bygger ikke længere kun på rød og grøn."
+"Nemmere for farveblinde: vanefarver har nu også en form (● grøn, ◆ gul, ■ rød), og diagrammer bygger ikke længere kun på rød og grøn.",
+"Sortér efter farve: grøn først, rød sidst",
+"Sorteret efter farve",
+"Nyt: Ét tryk sorterer dine vaner efter farve i planlæggeren, grøn først og rød („hold øje med“) sidst. Nye opsætninger starter sorteret sådan."
 ]);

@@ -407,6 +407,8 @@ function schedText(x){const w=wkDays(x);return isWk(x)?`${x.f.w}× a week`:w?[1,
 // copy-on-write: edits go into this month's own plan, earlier months are never touched
 // habit colour label: red holds 0 none, 1 red, 2 yellow, 3 green (older versions only knew 0 and 1, so red habits stay red)
 const COLS=["","red","yellow","green"],colCls=x=>COLS[(x&&x.red|0)%4]||"",colName=x=>colCls(x)||"no colour";
+// colour order for sorting: green, no colour, yellow, red ("keep an eye on") last
+const colRank=x=>({3:0,0:1,2:2,1:3})[(x&&x.red|0)%4],byColour=l=>[...l].sort((a,b)=>colRank(a)-colRank(b));
 function planFor(mk){if(!S.plans[mk])S.plans[mk]=structuredClone(habitsFor(mk));return S.plans[mk]}
 function normalizePlan(mk){if(S.plans[mk]&&JSON.stringify(S.plans[mk])===JSON.stringify(inheritedFor(mk)))delete S.plans[mk]}
 // every habit that has ever existed (newest definition wins) so history is never lost
@@ -1286,6 +1288,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-17.7",items:[
+  "New: one tap sorts your habits by colour in the planner, with green first and red (\"keep an eye on\") last. New setups start sorted this way.",
+ ]},
  {v:"2026-12-17.6",items:[
   "Easier for colour-blind eyes: habit colours now also have a shape (● green, ◆ yellow, ■ red), and charts no longer rely on red and green alone.",
  ]},
@@ -1463,6 +1468,7 @@ function habitsModal(mk,confirmId){
   let h=`<h2>Plan your habits</h2>
    <div class="ynav" style="margin:6px 0 4px"><button class="ibtn" id="pm" aria-label="Previous month">‹</button><b>${esc(mkLabel(mk))}</b><button class="ibtn" id="nm" aria-label="Next month">›</button></div>
    <p>${esc(inheritTxt)}</p><p>${esc("Changes start in "+mkLabel(mk)+". Earlier months keep their own habits, and nothing you've ticked is ever deleted.")}</p><p class="note">Tap a habit's dot to give it a colour. Tap the line under it to choose how often, or set a daily target.</p>`;
+  const sorted=byColour(L);if(L.some((x,i)=>x!==sorted[i]))h+=`<button class="hopt" id="hsort" style="margin:0 0 10px">${ic("flag")}Sort by colour: green first, red last</button>`;
   L.forEach((x,i)=>{
     h+=`<div class="hrow"><button class="dot ${colCls(x)}" data-c="${i}" aria-label="Colour for ${esc(x.name)}: ${colName(x)}. Tap to change"></button>
     <button type="button" class="emo ${x.e?"":"none"}" data-e="${i}" aria-label="Emoji for ${esc(x.name)}: ${x.e?esc(x.e):"none"}. Tap to choose">${x.e?esc(x.e):"🙂"}</button>
@@ -1488,6 +1494,7 @@ function habitsModal(mk,confirmId){
   m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.x];
     if(confirmId===x.id){planFor(mk).splice(+b.dataset.x,1);redo()}else habitsModal(mk,x.id)});
   m.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const x=allHabits().find(q=>q.id===b.dataset.b);if(x){planFor(mk).push({...x});redo()}});
+  if($("hsort"))$("hsort").onclick=()=>{const p=planFor(mk),s=byColour(p);p.splice(0,p.length,...s);redo();toast("Sorted by colour")};
   $("hadd").onclick=()=>{if(planFor(mk).length>=MAX_HABITS){toast("That's the maximum: "+MAX_HABITS+" habits in a month");return}planFor(mk).push({id:"h"+Date.now().toString(36),name:tr("New habit"),red:0});pushConfig();habitsModal(mk);
     const ins=$("modal").querySelectorAll("[data-n]");const l=ins[ins.length-1];l.focus();l.select()};
   m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>habitOptsModal(mk,+b.dataset.o));
@@ -2291,7 +2298,7 @@ function finishOb(createAccount){
   hs.sort((a,b)=>ob.picked.indexOf(a.id)-ob.picked.indexOf(b.id));
   for(const c of ob.custom)hs.push({id:c.id,name:c.name,red:0,...(c.e?{e:c.e}:{})});
   // then group by colour: green first, uncoloured, yellow, and red ("keep an eye on") last; the chosen order stays within each group
-  const rank={3:0,0:1,2:2,1:3};hs.sort((a,b)=>rank[(a.red|0)%4]-rank[(b.red|0)%4]);
+  hs.sort((a,b)=>colRank(a)-colRank(b));
   S.habits=hs;S.plans={};S.opts={...ob.opts,since:dkDate(new Date()),ui:(S.opts&&S.opts.ui)||undefined};
   try{localStorage.setItem(KEY+".ob","1")}catch(e){}
   pushConfig();

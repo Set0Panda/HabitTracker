@@ -826,5 +826,8 @@ addL("lt",[
 "Daugiau nei pusė! Liko {0} įpročiai iki tobulos dienos 🔥",
 "Gera pradžia! Liko {0} įpročiai iki tobulos dienos",
 "Pradžia dabar rodo, kiek įpročių liko iki tobulos dienos, o „Šis mėnuo“ skiltyje Mėnuo rodomas plytelėmis su eigos juosta.",
-"Lengviau spalvų neskiriantiems: įpročių spalvos dabar turi ir formą (● žalia, ◆ geltona, ■ raudona), o diagramos nebesiremia vien raudona ir žalia."
+"Lengviau spalvų neskiriantiems: įpročių spalvos dabar turi ir formą (● žalia, ◆ geltona, ■ raudona), o diagramos nebesiremia vien raudona ir žalia.",
+"Rikiuoti pagal spalvą: žalia pirma, raudona paskutinė",
+"Surikiuota pagal spalvą",
+"Nauja: vienu bakstelėjimu planuoklyje surikiuosi įpročius pagal spalvą, žalius pirmus, o raudonus („stebėti“) paskutinius. Nauji nustatymai prasideda jau taip surikiuoti."
 ]);

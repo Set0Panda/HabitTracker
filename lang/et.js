@@ -826,5 +826,8 @@ addL("et",[
 "Üle poole! Veel {0} harjumust täiusliku päevani 🔥",
 "Hea algus! Veel {0} harjumust täiusliku päevani",
 "Avaleht näitab nüüd, mitu harjumust on täiusliku päevani jäänud, ja Kuu „See kuu“ on ruutudena koos edenemisribaga.",
-"Värvipimedatele lihtsam: harjumuste värvidel on nüüd ka kuju (● roheline, ◆ kollane, ■ punane) ja graafikud ei tugine enam ainult punasele ja rohelisele."
+"Värvipimedatele lihtsam: harjumuste värvidel on nüüd ka kuju (● roheline, ◆ kollane, ■ punane) ja graafikud ei tugine enam ainult punasele ja rohelisele.",
+"Sordi värvi järgi: roheline ees, punane lõpus",
+"Sorditud värvi järgi",
+"Uus: üks puudutus sordib planeerijas su harjumused värvi järgi, rohelised ees ja punased („jälgi“) lõpus. Uued seadistused algavad nii sorditult."
 ]);

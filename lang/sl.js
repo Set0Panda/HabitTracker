@@ -826,5 +826,8 @@ addL("sl",[
 "Čez polovico! Še {0} navad do popolnega dne 🔥",
 "Dober začetek! Še {0} navad do popolnega dne",
 "Domov zdaj pokaže, koliko navad je še do popolnega dne, »Ta mesec« pod Mesec pa je prikazan v ploščicah z vrstico napredka.",
-"Lažje za barvno slepe: barve navad imajo zdaj tudi obliko (● zelena, ◆ rumena, ■ rdeča), grafikoni pa se ne zanašajo več le na rdečo in zeleno."
+"Lažje za barvno slepe: barve navad imajo zdaj tudi obliko (● zelena, ◆ rumena, ■ rdeča), grafikoni pa se ne zanašajo več le na rdečo in zeleno.",
+"Razvrsti po barvi: zelena prva, rdeča zadnja",
+"Razvrščeno po barvi",
+"Novo: z enim dotikom razvrstiš navade po barvi v načrtovalniku, zelene prve in rdeče (»pazi nanje«) zadnje. Nove nastavitve se že začnejo tako razvrščene."
 ]);

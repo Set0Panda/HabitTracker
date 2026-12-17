@@ -826,5 +826,8 @@ addL("ga",[
 "Thar leath slí! {0} nós fágtha go lá foirfe 🔥",
 "Tús maith! {0} nós fágtha go lá foirfe",
 "Insíonn Baile anois cé mhéad nós atá fágtha go lá foirfe, agus is tíleanna le barra dul chun cinn anois é \"An mhí seo\" ar Mí.",
-"Níos fusa do dhaoine dath-dhalla: tá cruth anois ag dathanna na nósanna freisin (● glas, ◆ buí, ■ dearg), agus ní bhíonn na cairteacha ag brath ar dhearg agus ghlas amháin a thuilleadh."
+"Níos fusa do dhaoine dath-dhalla: tá cruth anois ag dathanna na nósanna freisin (● glas, ◆ buí, ■ dearg), agus ní bhíonn na cairteacha ag brath ar dhearg agus ghlas amháin a thuilleadh.",
+"Sórtáil de réir datha: glas ar dtús, dearg ag an deireadh",
+"Sórtáilte de réir datha",
+"Nua: sórtálann tapáil amháin do nósanna de réir datha sa phleanálaí, glas ar dtús agus dearg (\"coinnigh súil air\") ag an deireadh. Tosaíonn socruithe nua sórtáilte mar seo."
 ]);

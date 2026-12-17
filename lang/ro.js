@@ -826,5 +826,8 @@ addL("ro",[
 "Peste jumătate! Mai sunt {0} obiceiuri până la o zi perfectă 🔥",
 "Început bun! Mai sunt {0} obiceiuri până la o zi perfectă",
 "Acasă arată acum câte obiceiuri mai sunt până la o zi perfectă, iar „Luna aceasta” din Lună e afișată în casete cu o bară de progres.",
-"Mai ușor pentru daltoniști: culorile obiceiurilor au acum și o formă (● verde, ◆ galben, ■ roșu), iar graficele nu se mai bazează doar pe roșu și verde."
+"Mai ușor pentru daltoniști: culorile obiceiurilor au acum și o formă (● verde, ◆ galben, ■ roșu), iar graficele nu se mai bazează doar pe roșu și verde.",
+"Sortează după culoare: verde primul, roșu ultimul",
+"Sortat după culoare",
+"Nou: o singură atingere îți sortează obiceiurile după culoare în planificator, verde primul și roșu („de urmărit”) ultimul. Configurările noi pornesc deja așa."
 ]);

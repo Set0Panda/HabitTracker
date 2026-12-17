@@ -826,5 +826,8 @@ addL("cs",[
 "Přes polovinu! Ještě {0} návyků do dokonalého dne 🔥",
 "Dobrý začátek! Ještě {0} návyků do dokonalého dne",
 "Domů teď ukazuje, kolik návyků zbývá do dokonalého dne, a „Tento měsíc“ v Měsíci má dlaždice s ukazatelem průběhu.",
-"Snazší pro barvoslepé: barvy návyků mají nyní i tvar (● zelená, ◆ žlutá, ■ červená) a grafy už nespoléhají jen na červenou a zelenou."
+"Snazší pro barvoslepé: barvy návyků mají nyní i tvar (● zelená, ◆ žlutá, ■ červená) a grafy už nespoléhají jen na červenou a zelenou.",
+"Seřadit podle barvy: zelená první, červená poslední",
+"Seřazeno podle barvy",
+"Novinka: jedním klepnutím seřadíte návyky v plánovači podle barvy, zelené první a červené („hlídat“) poslední. Nová nastavení začínají seřazená takto."
 ]);
