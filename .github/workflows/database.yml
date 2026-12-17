@@ -1,0 +1,31 @@
+name: Check database
+
+on:
+  push:
+    paths: ["supabase/**", ".github/workflows/database.yml"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Supabase stand-ins
+        run: psql -v ON_ERROR_STOP=1 -f supabase/test/stubs.sql
+      - name: Run schema.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Run schema.sql again (must be re-runnable)
+        run: psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Call every database function
+        run: psql -v ON_ERROR_STOP=1 -f supabase/test/smoke.sql
