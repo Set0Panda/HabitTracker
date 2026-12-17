@@ -777,5 +777,9 @@ addL("sv",[
 "Tryck på ett diagram för att se en dags värde",
 "Mindre röra: Idag upprepar inte längre det Hem visar, Månad på mobilen visar bara dagar med ett ögonblick och Trender har ett tips i stället för tre.",
 "Minnesvärda ögonblick på mobilen: alla dagar i månaden är tillbaka, i en kort lista du scrollar i, öppnad vid idag.",
-"Android-widget: ett tryck på rubriken öppnar nu alltid dagens sida, även om appen var kvar på en annan sida. Installera den senaste Android-appen."
+"Android-widget: ett tryck på rubriken öppnar nu alltid dagens sida, även om appen var kvar på en annan sida. Installera den senaste Android-appen.",
+"Bakgrundssynkroniseringen misslyckades: {0}",
+"okänt fel",
+"Detaljer",
+"Om bakgrundssynkroniseringen misslyckas säger appen nu till en gång, med en knapp för detaljerna."
 ]);

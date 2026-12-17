@@ -777,5 +777,9 @@ addL("cs",[
 "Klepněte na graf a uvidíte hodnotu dne",
 "Méně nepořádku: Dnes už neopakuje, co ukazuje Domů, Měsíc na telefonu ukazuje jen dny s momentem a Trendy mají jednu nápovědu místo tří.",
 "Nezapomenutelné momenty na telefonu: všechny dny měsíce jsou zpět v krátkém posuvném seznamu, který se otevře u dneška.",
-"Widget pro Android: klepnutí na jeho název teď vždy otevře dnešní stránku, i když aplikace zůstala na jiné stránce. Nainstalujte nejnovější aplikaci pro Android."
+"Widget pro Android: klepnutí na jeho název teď vždy otevře dnešní stránku, i když aplikace zůstala na jiné stránce. Nainstalujte nejnovější aplikaci pro Android.",
+"Synchronizace na pozadí selhala: {0}",
+"neznámá chyba",
+"Podrobnosti",
+"Když synchronizace na pozadí selže, aplikace vám to nyní jednou oznámí, s tlačítkem pro zobrazení podrobností."
 ]);

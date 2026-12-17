@@ -777,5 +777,9 @@ addL("pl",[
 "Dotknij wykresu, aby zobaczyć wartość z danego dnia",
 "Mniej bałaganu: Dziś nie powtarza już Startu, Miesiąc na telefonie pokazuje tylko dni z chwilą, a Trendy mają jedną podpowiedź zamiast trzech.",
 "Niezapomniane chwile na telefonie: wróciły wszystkie dni miesiąca, w krótkiej przewijanej liście otwartej na dzisiejszym dniu.",
-"Widżet Androida: dotknięcie tytułu zawsze otwiera teraz dzisiejszą stronę, nawet jeśli aplikacja została na innej stronie. Zainstaluj najnowszą aplikację na Androida."
+"Widżet Androida: dotknięcie tytułu zawsze otwiera teraz dzisiejszą stronę, nawet jeśli aplikacja została na innej stronie. Zainstaluj najnowszą aplikację na Androida.",
+"Synchronizacja w tle nie powiodła się: {0}",
+"nieznany błąd",
+"Szczegóły",
+"Jeśli synchronizacja w tle się nie powiedzie, aplikacja teraz raz o tym informuje, z przyciskiem do szczegółów."
 ]);

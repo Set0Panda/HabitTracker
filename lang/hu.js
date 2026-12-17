@@ -777,5 +777,9 @@ addL("hu",[
 "Koppints egy diagramra egy nap értékéért",
 "Kevesebb zsúfoltság: a Ma már nem ismétli a Kezdőlapot, a Hónap telefonon csak a pillanatos napokat mutatja, a Trendeknél pedig három helyett egy tipp van.",
 "Emlékezetes pillanatok telefonon: a hónap minden napja visszakerült egy rövid, görgethető listába, amely a mai napnál nyílik meg.",
-"Android-widget: a címére koppintva most mindig a mai oldal nyílik meg, akkor is, ha az alkalmazás másik oldalon maradt. Telepítsd a legújabb Android-alkalmazást."
+"Android-widget: a címére koppintva most mindig a mai oldal nyílik meg, akkor is, ha az alkalmazás másik oldalon maradt. Telepítsd a legújabb Android-alkalmazást.",
+"A háttérszinkronizálás nem sikerült: {0}",
+"ismeretlen hiba",
+"Részletek",
+"Ha a háttérszinkronizálás nem sikerül, az app most egyszer szól róla, egy gombbal a részletekhez."
 ]);

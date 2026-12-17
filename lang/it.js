@@ -777,5 +777,9 @@ addL("it",[
 "Tocca un grafico per vedere il valore di un giorno",
 "Meno confusione: Oggi non ripete più ciò che mostra la Home, Mese sul telefono elenca solo i giorni con un momento e Andamenti ha un solo suggerimento invece di tre.",
 "Momenti memorabili sul telefono: tornano tutti i giorni del mese, in un breve elenco da scorrere che si apre su oggi.",
-"Widget Android: toccando il titolo ora si apre sempre la pagina di oggi, anche se l'app era rimasta su un'altra pagina. Installa l'ultima app Android per averlo."
+"Widget Android: toccando il titolo ora si apre sempre la pagina di oggi, anche se l'app era rimasta su un'altra pagina. Installa l'ultima app Android per averlo.",
+"Sincronizzazione in background non riuscita: {0}",
+"errore sconosciuto",
+"Dettagli",
+"Se la sincronizzazione in background non riesce, l'app ora te lo dice una volta, con un pulsante per vedere i dettagli."
 ]);

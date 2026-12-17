@@ -777,5 +777,9 @@ addL("et",[
 "Puuduta graafikut, et näha päeva väärtust",
 "Vähem segadust: Täna ei korda enam avalehte, Kuu näitab telefonis ainult hetkega päevi ja Trendidel on kolme asemel üks vihje.",
 "Meeldejäävad hetked telefonis: kõik kuu päevad on tagasi lühikeses keritavas loendis, mis avaneb tänase juures.",
-"Androidi vidin: pealkirja puudutamine avab nüüd alati tänase lehe, isegi kui rakendus jäi teisele lehele. Selleks paigalda uusim Androidi rakendus."
+"Androidi vidin: pealkirja puudutamine avab nüüd alati tänase lehe, isegi kui rakendus jäi teisele lehele. Selleks paigalda uusim Androidi rakendus.",
+"Taustasünkroonimine ebaõnnestus: {0}",
+"tundmatu viga",
+"Üksikasjad",
+"Kui taustasünkroonimine ebaõnnestub, annab rakendus sellest nüüd ühe korra teada, koos nupuga üksikasjade vaatamiseks."
 ]);

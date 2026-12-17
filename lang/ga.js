@@ -777,5 +777,9 @@ addL("ga",[
 "Tapáil cairt chun luach lae a fheiceáil",
 "Níos lú bruscair: ní athdhéanann Inniu a thaispeánann an Baile a thuilleadh, ní liostaíonn Mí ar fhón ach laethanta le nóiméad, agus tá leid amháin ag Treochtaí in ionad trí cinn.",
 "Nóiméid chuimhneacháin ar fhón: tá gach lá den mhí ar ais, i liosta gearr a scrollaíonn tú tríd, oscailte ag an lá inniu.",
-"Giuirléid Android: osclaíonn tapáil ar a teideal leathanach an lae inniu i gcónaí anois, fiú má fágadh an aip ar leathanach eile. Suiteáil an aip Android is nuaí."
+"Giuirléid Android: osclaíonn tapáil ar a teideal leathanach an lae inniu i gcónaí anois, fiú má fágadh an aip ar leathanach eile. Suiteáil an aip Android is nuaí.",
+"Theip ar an sioncronú cúlra: {0}",
+"earráid anaithnid",
+"Sonraí",
+"Má theipeann ar an sioncronú cúlra, insíonn an aip duit anois uair amháin é, le cnaipe chun na sonraí a fheiceáil."
 ]);

@@ -777,5 +777,9 @@ addL("mt",[
 "Agħfas fuq grafika biex tara l-valur ta' ġurnata",
 "Inqas taħwid: Illum m'għadux jirrepeti dak li turi d-Dar, Xahar fuq il-mowbajl juri biss il-jiem b'mument, u x-Xejriet għandhom ħjiel wieħed minflok tlieta.",
 "Mumenti memorabbli fuq il-mowbajl: il-jiem kollha tax-xahar reġgħu lura, f'lista qasira li tiskrollja, miftuħa fuq illum.",
-"Widget Android: meta tagħfas fuq it-titlu issa dejjem tinfetaħ il-paġna tal-lum, anke jekk l-app tkun tħalliet fuq paġna oħra. Installa l-aħħar app Android."
+"Widget Android: meta tagħfas fuq it-titlu issa dejjem tinfetaħ il-paġna tal-lum, anke jekk l-app tkun tħalliet fuq paġna oħra. Installa l-aħħar app Android.",
+"Is-sinkronizzazzjoni fl-isfond falliet: {0}",
+"żball mhux magħruf",
+"Dettalji",
+"Jekk is-sinkronizzazzjoni fl-isfond tfalli, l-app issa tgħidlek darba, b'buttuna biex tara d-dettalji."
 ]);

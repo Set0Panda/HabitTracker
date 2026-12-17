@@ -777,5 +777,9 @@ addL("sl",[
 "Tapnite graf, da vidite vrednost dneva",
 "Manj nereda: Danes ne ponavlja več Domov, Mesec na telefonu prikaže le dneve s trenutkom, Trendi pa imajo en namig namesto treh.",
 "Nepozabni trenutki na telefonu: vsi dnevi v mesecu so spet tu, v kratkem seznamu za pomikanje, odprtem pri današnjem dnevu.",
-"Pripomoček za Android: dotik naslova zdaj vedno odpre današnjo stran, tudi če je aplikacija ostala na drugi strani. Namestite najnovejšo aplikacijo za Android."
+"Pripomoček za Android: dotik naslova zdaj vedno odpre današnjo stran, tudi če je aplikacija ostala na drugi strani. Namestite najnovejšo aplikacijo za Android.",
+"Sinhronizacija v ozadju ni uspela: {0}",
+"neznana napaka",
+"Podrobnosti",
+"Če sinhronizacija v ozadju ne uspe, vam aplikacija to zdaj enkrat sporoči, z gumbom za podrobnosti."
 ]);

@@ -777,5 +777,9 @@ addL("nl",[
 "Tik op een grafiek om de waarde van een dag te zien",
 "Minder rommel: Vandaag herhaalt niet meer wat Start laat zien, Maand toont op de telefoon alleen dagen met een moment en Trends heeft één tip in plaats van drie.",
 "Mooie momenten op de telefoon: alle dagen van de maand zijn terug, in een korte lijst om door te scrollen die bij vandaag opent.",
-"Android-widget: tikken op de titel opent nu altijd de pagina van vandaag, ook als de app op een andere pagina stond. Installeer de nieuwste Android-app."
+"Android-widget: tikken op de titel opent nu altijd de pagina van vandaag, ook als de app op een andere pagina stond. Installeer de nieuwste Android-app.",
+"Synchronisatie op de achtergrond mislukt: {0}",
+"onbekende fout",
+"Details",
+"Als synchronisatie op de achtergrond mislukt, laat de app je dat nu één keer weten, met een knop voor de details."
 ]);

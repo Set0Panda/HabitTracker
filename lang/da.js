@@ -777,5 +777,9 @@ addL("da",[
 "Tryk på et diagram for at se en dags værdi",
 "Mindre rod: I dag gentager ikke længere det, Hjem viser, Måned på telefonen viser kun dage med et øjeblik, og Tendenser har ét tip i stedet for tre.",
 "Mindeværdige øjeblikke på telefonen: alle månedens dage er tilbage i en kort liste, du kan rulle i, åbnet ved i dag.",
-"Android-widget: tryk på titlen åbner nu altid dagens side, også hvis appen stod på en anden side. Installer den nyeste Android-app for at få det."
+"Android-widget: tryk på titlen åbner nu altid dagens side, også hvis appen stod på en anden side. Installer den nyeste Android-app for at få det.",
+"Baggrundssynkronisering mislykkedes: {0}",
+"ukendt fejl",
+"Detaljer",
+"Hvis baggrundssynkroniseringen mislykkes, fortæller appen dig det nu én gang, med en knap til detaljerne."
 ]);

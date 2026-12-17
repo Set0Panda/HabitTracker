@@ -777,5 +777,9 @@ addL("ro",[
 "Atinge un grafic ca să vezi valoarea unei zile",
 "Mai puțină aglomerare: Azi nu mai repetă ce arată Acasă, Luna pe telefon arată doar zilele cu un moment, iar Tendințe are un singur indiciu în loc de trei.",
 "Momente memorabile pe telefon: toate zilele lunii au revenit, într-o listă scurtă pe care o derulezi, deschisă la ziua de azi.",
-"Widget Android: atingerea titlului deschide acum mereu pagina de azi, chiar dacă aplicația a rămas pe altă pagină. Instalează cea mai nouă aplicație Android."
+"Widget Android: atingerea titlului deschide acum mereu pagina de azi, chiar dacă aplicația a rămas pe altă pagină. Instalează cea mai nouă aplicație Android.",
+"Sincronizarea în fundal a eșuat: {0}",
+"eroare necunoscută",
+"Detalii",
+"Dacă sincronizarea în fundal eșuează, aplicația îți spune acum o dată, cu un buton pentru detalii."
 ]);

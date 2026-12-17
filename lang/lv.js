@@ -777,5 +777,9 @@ addL("lv",[
 "Pieskarieties diagrammai, lai redzētu dienas vērtību",
 "Mazāk jucekļa: Šodien vairs neatkārto Sākumu, Mēnesis tālrunī rāda tikai dienas ar mirkli, un Tendencēs ir viens padoms trīs vietā.",
 "Neaizmirstami mirkļi tālrunī: atgrieztas visas mēneša dienas īsā ritināmā sarakstā, kas atveras pie šodienas.",
-"Android logrīks: pieskaroties virsrakstam, tagad vienmēr atveras šodienas lapa, pat ja lietotne palika citā lapā. Instalējiet jaunāko Android lietotni."
+"Android logrīks: pieskaroties virsrakstam, tagad vienmēr atveras šodienas lapa, pat ja lietotne palika citā lapā. Instalējiet jaunāko Android lietotni.",
+"Fona sinhronizācija neizdevās: {0}",
+"nezināma kļūda",
+"Sīkāk",
+"Ja fona sinhronizācija neizdodas, lietotne tagad par to vienreiz paziņo, ar pogu sīkākai informācijai."
 ]);

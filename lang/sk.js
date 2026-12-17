@@ -777,5 +777,9 @@ addL("sk",[
 "Ťuknite na graf a uvidíte hodnotu dňa",
 "Menej neporiadku: Dnes už neopakuje Domov, Mesiac na telefóne ukazuje len dni s momentom a Trendy majú jednu nápovedu namiesto troch.",
 "Nezabudnuteľné momenty na telefóne: všetky dni mesiaca sú späť v krátkom posúvateľnom zozname, ktorý sa otvorí pri dnešku.",
-"Widget pre Android: ťuknutie na jeho názov teraz vždy otvorí dnešnú stránku, aj keď aplikácia zostala na inej stránke. Nainštalujte najnovšiu aplikáciu pre Android."
+"Widget pre Android: ťuknutie na jeho názov teraz vždy otvorí dnešnú stránku, aj keď aplikácia zostala na inej stránke. Nainštalujte najnovšiu aplikáciu pre Android.",
+"Synchronizácia na pozadí zlyhala: {0}",
+"neznáma chyba",
+"Podrobnosti",
+"Keď synchronizácia na pozadí zlyhá, aplikácia vám to teraz raz oznámi, s tlačidlom na zobrazenie podrobností."
 ]);

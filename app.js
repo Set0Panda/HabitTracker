@@ -1271,6 +1271,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-17",items:[
+  "If background sync fails, the app now tells you once, with a button to see the details.",
+ ]},
  {v:"2026-12-16.12",items:[
   "Android widget: tapping its title now always opens today's page, even if the app was left on another page. Install the newest Android app to get it.",
  ]},
@@ -2709,6 +2712,17 @@ async function bgRefresh(){
   if(!isNativeApp()||!bgOn())return;
   if(!user){bgDisable();return}
   try{await bgs().configure({enabled:true,...bgSettings()})}catch(e){}
+  bgWarn();
+}
+// the last background run failed: say so once (per failed run), with a way to the details
+async function bgWarn(){
+  try{
+    const st=await bgs().status();
+    if(!st||!st.enabled||!st.lastRun||st.lastOk)return;
+    const seen=String(st.lastRun);if(localStorage.getItem("ht-bgwarn")===seen)return;
+    localStorage.setItem("ht-bgwarn",seen);
+    setTimeout(()=>toast(tf("Background sync failed: {0}",st.lastResult||tr("unknown error")),tr("Details"),()=>watchModal(),9000),1200);
+  }catch(e){}
 }
 function bgStatusLine(st){
   if(!st||!st.enabled)return"";
