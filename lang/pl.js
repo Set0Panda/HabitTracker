@@ -804,5 +804,18 @@ addL("pl",[
 "Spróbuj wcześniej tego dnia albo zrób z niego dzień odpoczynku.",
 "Spróbuj robić je jeden po drugim.",
 "Z dni zapisanych w ostatnich 90. Wzorce, nie dowody.",
-"Wnioski odświeżone: dni bez wpisów nie liczą się już jako opuszczone, więc dziwne wzorce „100% vs 0%” zniknęły. Nowe śledzą ostatnie 2 tygodnie każdego nawyku, sen i kroki oraz wagę, każdy z małym wykresem i wskazówką. Start pokazuje codziennie inny."
+"Wnioski odświeżone: dni bez wpisów nie liczą się już jako opuszczone, więc dziwne wzorce „100% vs 0%” zniknęły. Nowe śledzą ostatnie 2 tygodnie każdego nawyku, sen i kroki oraz wagę, każdy z małym wykresem i wskazówką. Start pokazuje codziennie inny.",
+"1 nawyk gotowy. Dotknij go w Start, aby odhaczyć.",
+"{0} nawyków gotowych. Dotknij ich w Start, aby odhaczyć.",
+"Kopia zapasowa i synchronizacja",
+"Bez konta Twój dziennik jest tylko na tym urządzeniu. Załóż darmowe konto, by był bezpieczny i dostępny na telefonie i komputerze. Tylko Ty możesz go czytać.",
+"Dostawaj przypomnienie codziennie o wybranej godzinie: Więcej → Codzienne przypomnienie.",
+"Połącz zegarek",
+"Więcej → Synchronizacja z zegarkiem pobiera kroki, sen i wagę z Health Connect.",
+"Odhaczaj z ekranu głównego",
+"Przytrzymaj ekran główny, dotknij Widżety i dodaj Habit Tracker.",
+"Synchronizacja kroków, snu i wagi z zegarka lub aplikacji fitness (czegokolwiek, co udostępnia dane Health Connect, np. Samsung Health, Fitbit czy Google Fit) działa w aplikacji na Androida. Strony internetowe nie mogą czytać Health Connect.",
+"Odczytuje kroki, sen i wagę z Health Connect, które wypełnia Twój zegarek lub aplikacja fitness (Samsung Health, Fitbit, Google Fit, Garmin i inne).",
+"Otwórz aplikację zegarka i pozwól jej udostępniać kroki, sen i wagę Health Connect (w Samsung Health: Ustawienia → Health Connect), a potem dotknij Synchronizuj teraz.",
+"Czytelniejsza konfiguracja: ostatni krok wyjaśnia teraz kopię zapasową, codzienne przypomnienie, synchronizację z zegarkiem i widżet na ekranie głównym. Synchronizacja działa z każdym zegarkiem lub aplikacją fitness, która udostępnia dane Health Connect, nie tylko z Samsungiem."
 ]);

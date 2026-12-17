@@ -804,5 +804,18 @@ addL("nl",[
 "Probeer het die dag eerder, of maak er een rustdag van.",
 "Probeer ze direct na elkaar te doen.",
 "Uit de dagen die je de laatste 90 hebt gelogd. Patronen, geen bewijs.",
-"Inzichten vernieuwd: dagen zonder log tellen niet meer als gemist, dus vreemde \"100% vs 0%\"-patronen zijn weg. De nieuwe volgen de laatste 2 weken van elke gewoonte, slaap en stappen, en gewicht, elk met een kleine grafiek en een tip. Start toont elke dag een andere."
+"Inzichten vernieuwd: dagen zonder log tellen niet meer als gemist, dus vreemde \"100% vs 0%\"-patronen zijn weg. De nieuwe volgen de laatste 2 weken van elke gewoonte, slaap en stappen, en gewicht, elk met een kleine grafiek en een tip. Start toont elke dag een andere.",
+"1 gewoonte klaar. Tik erop bij Start om hem af te vinken.",
+"{0} gewoontes klaar. Tik erop bij Start om ze af te vinken.",
+"Back-up en synchronisatie",
+"Zonder account staat je dagboek alleen op dit apparaat. Maak een gratis account om het veilig te bewaren en op je telefoon en computer te gebruiken. Alleen jij kunt het lezen.",
+"Krijg elke dag een herinnering op een tijd die jij kiest: Meer → Dagelijkse herinnering.",
+"Koppel je horloge",
+"Meer → Horloge-sync haalt stappen, slaap en gewicht op uit Health Connect.",
+"Afvinken vanaf je startscherm",
+"Houd je startscherm ingedrukt, tik op Widgets en voeg Habit Tracker toe.",
+"Stappen, slaap en gewicht synchroniseren vanaf je horloge of fitness-app (alles wat deelt met Health Connect, zoals Samsung Health, Fitbit of Google Fit) werkt in de Android-app. Webpagina's kunnen Health Connect niet lezen.",
+"Leest stappen, slaap en gewicht uit Health Connect, dat je horloge of fitness-app vult (Samsung Health, Fitbit, Google Fit, Garmin en meer).",
+"Open de app van je horloge en laat die stappen, slaap en gewicht delen met Health Connect (in Samsung Health: Instellingen → Health Connect), en tik dan op Nu synchroniseren.",
+"Duidelijkere installatie: de laatste stap legt nu back-up, de dagelijkse herinnering, horloge-sync en de startscherm-widget uit. Horloge-sync werkt met elk horloge of elke fitness-app die deelt met Health Connect, niet alleen Samsung."
 ]);

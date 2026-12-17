@@ -804,5 +804,18 @@ addL("mt",[
 "Ipprova aktar kmieni dak il-jum, jew agħmlu jum ta' mistrieħ.",
 "Ipprova agħmilhom wieħed wara l-ieħor.",
 "Mill-jiem li rreġistrajt fl-aħħar 90. Xejriet, mhux prova.",
-"Għarfien imġedded: il-jiem mhux irreġistrati m'għadhomx jgħoddu bħala maqbuża, għalhekk ix-xejriet strambi \"100% kontra 0%\" spiċċaw. Il-ġodda jsegwu l-aħħar ġimagħtejn ta' kull drawwa, l-irqad u l-passi, u l-piż, kull wieħed b'ċart żgħir u ħjiel. Id-Dar turi wieħed differenti kuljum."
+"Għarfien imġedded: il-jiem mhux irreġistrati m'għadhomx jgħoddu bħala maqbuża, għalhekk ix-xejriet strambi \"100% kontra 0%\" spiċċaw. Il-ġodda jsegwu l-aħħar ġimagħtejn ta' kull drawwa, l-irqad u l-passi, u l-piż, kull wieħed b'ċart żgħir u ħjiel. Id-Dar turi wieħed differenti kuljum.",
+"Drawwa 1 lesta. Agħfas fuqha f'Dar biex timmarkaha.",
+"{0} drawwiet lesti. Agħfas fuqhom f'Dar biex timmarkahom.",
+"Backup u sinkronizzazzjoni",
+"Mingħajr kont, id-djarju tiegħek jinsab biss fuq dan l-apparat. Agħmel kont b'xejn biex iżżommu sigur u tużah fuq il-mowbajl u l-kompjuter. Int biss tista' taqrah.",
+"Irċievi tfakkira kuljum fil-ħin li tagħżel: Aktar → Tfakkira ta' kuljum.",
+"Qabbad l-arloġġ tiegħek",
+"Aktar → Sinkronizzazzjoni tal-arloġġ iġġib il-passi, l-irqad u l-piż minn Health Connect.",
+"Immarka mill-iskrin ewlieni",
+"Żomm ippressat l-iskrin ewlieni, agħfas Widgets u żid Habit Tracker.",
+"Is-sinkronizzazzjoni tal-passi, l-irqad u l-piż mill-arloġġ jew mill-app tal-fitness tiegħek (kull app li taqsam ma' Health Connect, bħal Samsung Health, Fitbit jew Google Fit) taħdem fl-app tal-Android. Il-paġni tal-web ma jistgħux jaqraw Health Connect.",
+"Jaqra l-passi, l-irqad u l-piż minn Health Connect, li jimlih l-arloġġ jew l-app tal-fitness tiegħek (Samsung Health, Fitbit, Google Fit, Garmin u oħrajn).",
+"Iftaħ l-app tal-arloġġ u ħalliha taqsam il-passi, l-irqad u l-piż ma' Health Connect (f'Samsung Health: Settings → Health Connect), imbagħad agħfas Issinkronizza issa.",
+"Setup aktar ċar: l-aħħar pass issa jispjega l-backup, it-tfakkira ta' kuljum, is-sinkronizzazzjoni tal-arloġġ u l-widget tal-iskrin ewlieni. Is-sinkronizzazzjoni taħdem ma' kull arloġġ jew app tal-fitness li taqsam ma' Health Connect, mhux biss Samsung."
 ]);

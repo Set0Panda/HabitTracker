@@ -804,5 +804,18 @@ addL("lt",[
 "Pabandykite tą dieną anksčiau arba paverskite ją poilsio diena.",
 "Pabandykite juos atlikti vieną po kito.",
 "Iš dienų, kurias įrašėte per paskutines 90. Dėsningumai, ne įrodymai.",
-"Įžvalgos atnaujintos: neįrašytos dienos nebeskaičiuojamos kaip praleistos, tad keisti „100% prieš 0%“ dėsningumai dingo. Naujos seka kiekvieno įpročio paskutines 2 savaites, miegą ir žingsnius bei svorį, kiekviena su mažu grafiku ir patarimu. Pradžia kasdien rodo vis kitą."
+"Įžvalgos atnaujintos: neįrašytos dienos nebeskaičiuojamos kaip praleistos, tad keisti „100% prieš 0%“ dėsningumai dingo. Naujos seka kiekvieno įpročio paskutines 2 savaites, miegą ir žingsnius bei svorį, kiekviena su mažu grafiku ir patarimu. Pradžia kasdien rodo vis kitą.",
+"1 įprotis paruoštas. Bakstelėkite jį skiltyje Pradžia, kad pažymėtumėte.",
+"{0} įpročiai paruošti. Bakstelėkite juos skiltyje Pradžia, kad pažymėtumėte.",
+"Atsarginė kopija ir sinchronizavimas",
+"Be paskyros jūsų dienoraštis yra tik šiame įrenginyje. Susikurkite nemokamą paskyrą, kad jis būtų saugus ir galėtumėte jį naudoti telefone ir kompiuteryje. Skaityti jį galite tik jūs.",
+"Gaukite priminimą kasdien jūsų pasirinktu laiku: Daugiau → Kasdienis priminimas.",
+"Prijunkite laikrodį",
+"Daugiau → Laikrodžio sinchronizavimas atsiunčia žingsnius, miegą ir svorį iš Health Connect.",
+"Žymėkite iš pradžios ekrano",
+"Ilgai paspauskite pradžios ekraną, bakstelėkite Valdikliai ir pridėkite Habit Tracker.",
+"Žingsnių, miego ir svorio sinchronizavimas iš laikrodžio ar sporto programėlės (bet kurios, kuri dalijasi su Health Connect, pvz., Samsung Health, Fitbit ar Google Fit) veikia Android programėlėje. Tinklalapiai negali skaityti Health Connect.",
+"Skaito žingsnius, miegą ir svorį iš Health Connect, kurį pildo jūsų laikrodis ar sporto programėlė (Samsung Health, Fitbit, Google Fit, Garmin ir kt.).",
+"Atidarykite laikrodžio programėlę ir leiskite jai dalytis žingsniais, miegu ir svoriu su Health Connect (Samsung Health: Nustatymai → Health Connect), tada bakstelėkite Sinchronizuoti dabar.",
+"Aiškesnis nustatymas: paskutinis žingsnis dabar paaiškina atsarginę kopiją, kasdienį priminimą, laikrodžio sinchronizavimą ir pradžios ekrano valdiklį. Laikrodžio sinchronizavimas veikia su bet kuriuo laikrodžiu ar sporto programėle, kuri dalijasi su Health Connect, ne tik su Samsung."
 ]);

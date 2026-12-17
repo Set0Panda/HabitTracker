@@ -804,5 +804,18 @@ addL("it",[
 "Provala prima quel giorno, o rendilo un giorno di riposo.",
 "Prova a farle una dopo l'altra.",
 "Dai giorni che hai registrato negli ultimi 90. Tendenze, non prove.",
-"Spunti rinnovati: i giorni non registrati non contano più come mancati, quindi gli strani schemi \"100% contro 0%\" sono spariti. I nuovi seguono le ultime 2 settimane di ogni abitudine, sonno e passi, e peso, ognuno con un piccolo grafico e un consiglio. La Home ne mostra uno diverso ogni giorno."
+"Spunti rinnovati: i giorni non registrati non contano più come mancati, quindi gli strani schemi \"100% contro 0%\" sono spariti. I nuovi seguono le ultime 2 settimane di ogni abitudine, sonno e passi, e peso, ognuno con un piccolo grafico e un consiglio. La Home ne mostra uno diverso ogni giorno.",
+"1 abitudine pronta. Toccala in Home per spuntarla.",
+"{0} abitudini pronte. Toccale in Home per spuntarle.",
+"Backup e sincronizzazione",
+"Senza un account, il tuo diario è solo su questo dispositivo. Crea un account gratuito per tenerlo al sicuro e usarlo su telefono e computer. Solo tu puoi leggerlo.",
+"Ricevi un promemoria ogni giorno all'ora che scegli: Altro → Promemoria giornaliero.",
+"Collega l'orologio",
+"Altro → Sincronizzazione orologio importa passi, sonno e peso da Health Connect.",
+"Spunta dalla schermata Home",
+"Tieni premuto sulla schermata Home, tocca Widget e aggiungi Habit Tracker.",
+"La sincronizzazione di passi, sonno e peso dal tuo orologio o dall'app fitness (qualsiasi app che condivide con Health Connect, come Samsung Health, Fitbit o Google Fit) funziona nell'app Android. Le pagine web non possono leggere Health Connect.",
+"Legge passi, sonno e peso da Health Connect, che il tuo orologio o la tua app fitness riempie (Samsung Health, Fitbit, Google Fit, Garmin e altre).",
+"Apri l'app del tuo orologio e consentile di condividere passi, sonno e peso con Health Connect (in Samsung Health: Impostazioni → Health Connect), poi tocca Sincronizza ora.",
+"Configurazione più chiara: l'ultimo passaggio ora spiega il backup, il promemoria giornaliero, la sincronizzazione dell'orologio e il widget della schermata Home. La sincronizzazione funziona con qualsiasi orologio o app fitness che condivide con Health Connect, non solo Samsung."
 ]);

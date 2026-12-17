@@ -804,5 +804,18 @@ addL("lv",[
 "Mēģiniet tajā dienā agrāk vai padariet to par atpūtas dienu.",
 "Mēģiniet tos veikt vienu pēc otra.",
 "No dienām, ko ierakstījāt pēdējās 90. Likumsakarības, ne pierādījumi.",
-"Ieskati pārstrādāti: neierakstītas dienas vairs neskaitās kā izlaistas, tāpēc dīvainās “100% pret 0%” likumsakarības ir pazudušas. Jaunie seko katra ieraduma pēdējām 2 nedēļām, miegam un soļiem, kā arī svaram, katrs ar nelielu grafiku un padomu. Sākums katru dienu rāda citu."
+"Ieskati pārstrādāti: neierakstītas dienas vairs neskaitās kā izlaistas, tāpēc dīvainās “100% pret 0%” likumsakarības ir pazudušas. Jaunie seko katra ieraduma pēdējām 2 nedēļām, miegam un soļiem, kā arī svaram, katrs ar nelielu grafiku un padomu. Sākums katru dienu rāda citu.",
+"1 ieradums gatavs. Pieskarieties tam sadaļā Sākums, lai atzīmētu.",
+"{0} ieradumi gatavi. Pieskarieties tiem sadaļā Sākums, lai atzīmētu.",
+"Dublēšana un sinhronizācija",
+"Bez konta jūsu dienasgrāmata ir tikai šajā ierīcē. Izveidojiet bezmaksas kontu, lai tā būtu drošībā un to varētu lietot tālrunī un datorā. Lasīt to varat tikai jūs.",
+"Saņemiet atgādinājumu katru dienu jūsu izvēlētā laikā: Vairāk → Ikdienas atgādinājums.",
+"Pievienojiet pulksteni",
+"Vairāk → Pulksteņa sinhronizācija ienes soļus, miegu un svaru no Health Connect.",
+"Atzīmējiet no sākuma ekrāna",
+"Ilgi nospiediet sākuma ekrānu, pieskarieties Logrīki un pievienojiet Habit Tracker.",
+"Soļu, miega un svara sinhronizācija no pulksteņa vai fitnesa lietotnes (jebkuras, kas kopīgo ar Health Connect, piem., Samsung Health, Fitbit vai Google Fit) darbojas Android lietotnē. Tīmekļa lapas nevar lasīt Health Connect.",
+"Nolasa soļus, miegu un svaru no Health Connect, ko aizpilda jūsu pulkstenis vai fitnesa lietotne (Samsung Health, Fitbit, Google Fit, Garmin un citas).",
+"Atveriet pulksteņa lietotni un ļaujiet tai kopīgot soļus, miegu un svaru ar Health Connect (Samsung Health: Iestatījumi → Health Connect), tad pieskarieties Sinhronizēt tagad.",
+"Skaidrāka iestatīšana: pēdējais solis tagad izskaidro dublēšanu, ikdienas atgādinājumu, pulksteņa sinhronizāciju un sākuma ekrāna logrīku. Sinhronizācija darbojas ar jebkuru pulksteni vai fitnesa lietotni, kas kopīgo ar Health Connect, ne tikai ar Samsung."
 ]);

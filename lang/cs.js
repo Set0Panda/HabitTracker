@@ -804,5 +804,18 @@ addL("cs",[
 "Zkuste to ten den dřív, nebo z něj udělejte den volna.",
 "Zkuste je dělat hned po sobě.",
 "Ze dnů, které jste zapsali za posledních 90. Vzorce, ne důkazy.",
-"Přepracované postřehy: nezapsané dny se už nepočítají jako vynechané, takže zmizely podivné vzorce „100 % vs 0 %“. Nové sledují poslední 2 týdny každého návyku, spánek a kroky a váhu, každý s malým grafem a tipem. Domů ukazuje každý den jiný."
+"Přepracované postřehy: nezapsané dny se už nepočítají jako vynechané, takže zmizely podivné vzorce „100 % vs 0 %“. Nové sledují poslední 2 týdny každého návyku, spánek a kroky a váhu, každý s malým grafem a tipem. Domů ukazuje každý den jiný.",
+"1 návyk připraven. Klepnutím na Domů ho odškrtnete.",
+"{0} návyků připraveno. Klepnutím na Domů je odškrtnete.",
+"Záloha a synchronizace",
+"Bez účtu je váš deník jen v tomto zařízení. Vytvořte si zdarma účet, ať je v bezpečí a můžete ho používat v telefonu i počítači. Číst ho můžete jen vy.",
+"Nechte si každý den připomenout ve zvolený čas: Další → Denní připomínka.",
+"Připojte hodinky",
+"Další → Synchronizace hodinek načte kroky, spánek a váhu z Health Connect.",
+"Odškrtávejte z plochy",
+"Podržte prst na ploše, klepněte na Widgety a přidejte Habit Tracker.",
+"Synchronizace kroků, spánku a váhy z hodinek nebo fitness aplikace (čehokoli, co sdílí do Health Connect, třeba Samsung Health, Fitbit nebo Google Fit) funguje v aplikaci pro Android. Webové stránky Health Connect číst nemohou.",
+"Čte kroky, spánek a váhu z Health Connect, kam je zapisují vaše hodinky nebo fitness aplikace (Samsung Health, Fitbit, Google Fit, Garmin a další).",
+"Otevřete aplikaci hodinek a povolte jí sdílet kroky, spánek a váhu do Health Connect (v Samsung Health: Nastavení → Health Connect), pak klepněte na Synchronizovat.",
+"Přehlednější nastavení: poslední krok teď vysvětluje zálohu, denní připomínku, synchronizaci hodinek a widget na ploše. Synchronizace funguje s jakýmikoli hodinkami nebo fitness aplikací, které sdílí do Health Connect, nejen se Samsungem."
 ]);

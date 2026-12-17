@@ -804,5 +804,18 @@ addL("sl",[
 "Poskusite tisti dan prej ali naredite iz njega dan počitka.",
 "Poskusite jih opraviti eno za drugo.",
 "Iz dni, ki ste jih zapisali v zadnjih 90. Vzorci, ne dokazi.",
-"Vpogledi prenovljeni: nezapisani dnevi ne štejejo več kot zamujeni, zato so čudni vzorci »100 % proti 0 %« izginili. Novi spremljajo zadnja 2 tedna vsake navade, spanec in korake ter težo, vsak z majhnim grafom in nasvetom. Domov vsak dan pokaže drugega."
+"Vpogledi prenovljeni: nezapisani dnevi ne štejejo več kot zamujeni, zato so čudni vzorci »100 % proti 0 %« izginili. Novi spremljajo zadnja 2 tedna vsake navade, spanec in korake ter težo, vsak z majhnim grafom in nasvetom. Domov vsak dan pokaže drugega.",
+"1 navada pripravljena. Tapnite jo na Domov, da jo odkljukate.",
+"{0} navad pripravljenih. Tapnite jih na Domov, da jih odkljukate.",
+"Varnostna kopija in sinhronizacija",
+"Brez računa je vaš dnevnik samo v tej napravi. Ustvarite brezplačen račun, da bo varen in ga boste lahko uporabljali na telefonu in računalniku. Brati ga lahko samo vi.",
+"Prejmite opomnik vsak dan ob izbrani uri: Več → Dnevni opomnik.",
+"Povežite uro",
+"Več → Sinhronizacija ure prenese korake, spanec in težo iz Health Connect.",
+"Kljukajte z začetnega zaslona",
+"Pridržite začetni zaslon, tapnite Pripomočki in dodajte Habit Tracker.",
+"Sinhronizacija korakov, spanca in teže z ure ali aplikacije za fitnes (česarkoli, kar deli s Health Connect, npr. Samsung Health, Fitbit ali Google Fit) deluje v aplikaciji za Android. Spletne strani ne morejo brati Health Connect.",
+"Bere korake, spanec in težo iz Health Connect, ki ga polni vaša ura ali aplikacija za fitnes (Samsung Health, Fitbit, Google Fit, Garmin in druge).",
+"Odprite aplikacijo ure in ji dovolite, da deli korake, spanec in težo s Health Connect (v Samsung Health: Nastavitve → Health Connect), nato tapnite Sinhroniziraj zdaj.",
+"Jasnejša nastavitev: zadnji korak zdaj razloži varnostno kopijo, dnevni opomnik, sinhronizacijo ure in pripomoček za začetni zaslon. Sinhronizacija deluje s katero koli uro ali aplikacijo za fitnes, ki deli s Health Connect, ne le s Samsungom."
 ]);

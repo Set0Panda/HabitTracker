@@ -804,5 +804,18 @@ addL("hr",[
 "Probajte ranije tog dana ili ga učinite danom odmora.",
 "Probajte ih raditi jednu za drugom.",
 "Iz dana koje ste zapisali u zadnjih 90. Obrasci, ne dokazi.",
-"Uvidi preuređeni: nezapisani dani više se ne broje kao propušteni, pa su čudni obrasci „100 % naspram 0 %“ nestali. Novi prate zadnja 2 tjedna svake navike, san i korake te težinu, svaki s malim grafom i savjetom. Početna svaki dan prikazuje drugi."
+"Uvidi preuređeni: nezapisani dani više se ne broje kao propušteni, pa su čudni obrasci „100 % naspram 0 %“ nestali. Novi prate zadnja 2 tjedna svake navike, san i korake te težinu, svaki s malim grafom i savjetom. Početna svaki dan prikazuje drugi.",
+"1 navika spremna. Dodirni je na Početnoj da je označiš.",
+"{0} navika spremno. Dodirni ih na Početnoj da ih označiš.",
+"Sigurnosna kopija i sinkronizacija",
+"Bez računa dnevnik je samo na ovom uređaju. Napravi besplatan račun da bude na sigurnom i da ga koristiš na mobitelu i računalu. Samo ga ti možeš čitati.",
+"Primaj podsjetnik svaki dan u vrijeme koje odabereš: Više → Dnevni podsjetnik.",
+"Poveži sat",
+"Više → Sinkronizacija sata dohvaća korake, san i težinu iz Health Connecta.",
+"Označavaj s početnog zaslona",
+"Dugo pritisni početni zaslon, dodirni Widgeti i dodaj Habit Tracker.",
+"Sinkronizacija koraka, sna i težine sa sata ili fitness aplikacije (bilo čega što dijeli s Health Connectom, npr. Samsung Health, Fitbit ili Google Fit) radi u Android aplikaciji. Web stranice ne mogu čitati Health Connect.",
+"Čita korake, san i težinu iz Health Connecta, koji puni tvoj sat ili fitness aplikacija (Samsung Health, Fitbit, Google Fit, Garmin i drugi).",
+"Otvori aplikaciju sata i dopusti joj da dijeli korake, san i težinu s Health Connectom (u Samsung Healthu: Postavke → Health Connect), zatim dodirni Sinkroniziraj sada.",
+"Jasnije postavljanje: zadnji korak sada objašnjava sigurnosnu kopiju, dnevni podsjetnik, sinkronizaciju sata i widget za početni zaslon. Sinkronizacija sata radi s bilo kojim satom ili fitness aplikacijom koja dijeli s Health Connectom, ne samo sa Samsungom."
 ]);

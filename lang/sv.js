@@ -804,5 +804,18 @@ addL("sv",[
 "Prova tidigare den dagen, eller gör den till vilodag.",
 "Prova att göra dem direkt efter varandra.",
 "Från dagarna du loggat de senaste 90. Mönster, inte bevis.",
-"Insikter omgjorda: dagar utan logg räknas inte längre som missade, så de konstiga ”100 % mot 0 %”-mönstren är borta. De nya följer varje vanas senaste 2 veckor, sömn och steg samt vikt, var och en med ett litet diagram och ett tips. Hem visar en ny varje dag."
+"Insikter omgjorda: dagar utan logg räknas inte längre som missade, så de konstiga ”100 % mot 0 %”-mönstren är borta. De nya följer varje vanas senaste 2 veckor, sömn och steg samt vikt, var och en med ett litet diagram och ett tips. Hem visar en ny varje dag.",
+"1 vana redo. Tryck på den under Hem för att bocka av den.",
+"{0} vanor redo. Tryck på dem under Hem för att bocka av dem.",
+"Säkerhetskopiering och synk",
+"Utan konto finns din dagbok bara på den här enheten. Skapa ett gratis konto för att hålla den säker och använda den på mobilen och datorn. Bara du kan läsa den.",
+"Få en påminnelse varje dag på en tid du väljer: Mer → Daglig påminnelse.",
+"Anslut din klocka",
+"Mer → Klocksynk hämtar steg, sömn och vikt från Health Connect.",
+"Bocka av från hemskärmen",
+"Håll fingret på hemskärmen, tryck på Widgetar och lägg till Habit Tracker.",
+"Synk av steg, sömn och vikt från din klocka eller träningsapp (allt som delar med Health Connect, som Samsung Health, Fitbit eller Google Fit) fungerar i Android-appen. Webbsidor kan inte läsa Health Connect.",
+"Läser steg, sömn och vikt från Health Connect, som din klocka eller träningsapp fyller på (Samsung Health, Fitbit, Google Fit, Garmin med flera).",
+"Öppna klockans app och låt den dela steg, sömn och vikt med Health Connect (i Samsung Health: Inställningar → Health Connect) och tryck sedan på Synka nu.",
+"Tydligare start: sista steget förklarar nu säkerhetskopiering, daglig påminnelse, klocksynk och widgeten för hemskärmen. Klocksynk fungerar med alla klockor och träningsappar som delar med Health Connect, inte bara Samsung."
 ]);

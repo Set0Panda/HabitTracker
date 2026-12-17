@@ -804,5 +804,18 @@ addL("ga",[
 "Déan níos luaithe é an lá sin, nó déan lá scíthe de.",
 "Déan iarracht iad a dhéanamh ceann i ndiaidh a chéile.",
 "Ó na laethanta a logáil tú sna 90 lá deiridh. Patrúin, ní cruthúnas.",
-"Léargais athdhéanta: ní chomhairtear laethanta gan logáil mar laethanta caillte a thuilleadh, mar sin tá na patrúin aisteacha \"100% i gcoinne 0%\" imithe. Leanann na cinn nua 2 sheachtain dheireanacha gach nós, codladh agus céimeanna, agus meáchan, gach ceann le cairt bheag agus leid. Taispeánann Baile ceann difriúil gach lá."
+"Léargais athdhéanta: ní chomhairtear laethanta gan logáil mar laethanta caillte a thuilleadh, mar sin tá na patrúin aisteacha \"100% i gcoinne 0%\" imithe. Leanann na cinn nua 2 sheachtain dheireanacha gach nós, codladh agus céimeanna, agus meáchan, gach ceann le cairt bheag agus leid. Taispeánann Baile ceann difriúil gach lá.",
+"1 nós réidh. Tapáil é ar Baile chun tic a chur leis.",
+"{0} nós réidh. Tapáil iad ar Baile chun tic a chur leo.",
+"Cúltaca agus sioncronú",
+"Gan cuntas, níl do dhialann ach ar an ngléas seo. Déan cuntas saor in aisce chun í a choinneáil slán agus a úsáid ar do ghuthán agus do ríomhaire. Is tusa amháin a fhéadann í a léamh.",
+"Faigh meabhrúchán gach lá ag am a roghnaíonn tú: Tuilleadh → Meabhrúchán laethúil.",
+"Ceangail d'uaireadóir",
+"Tuilleadh → Sioncronú uaireadóra a thugann céimeanna, codladh agus meáchan isteach ó Health Connect.",
+"Cuir tic ón scáileán baile",
+"Brúigh go fada ar an scáileán baile, tapáil Giuirléidí agus cuir Habit Tracker leis.",
+"Oibríonn sioncronú céimeanna, codlata agus meáchain ó d'uaireadóir nó d'aip aclaíochta (aon rud a roinneann le Health Connect, mar Samsung Health, Fitbit nó Google Fit) san aip Android. Ní féidir le leathanaigh ghréasáin Health Connect a léamh.",
+"Léann sé céimeanna, codladh agus meáchan ó Health Connect, a líonann d'uaireadóir nó d'aip aclaíochta (Samsung Health, Fitbit, Google Fit, Garmin agus eile).",
+"Oscail aip d'uaireadóra agus lig di céimeanna, codladh agus meáchan a roinnt le Health Connect (in Samsung Health: Socruithe → Health Connect), ansin tapáil Sioncronaigh anois.",
+"Socrú níos soiléire: míníonn an chéim dheireanach anois an cúltaca, an meabhrúchán laethúil, sioncronú uaireadóra agus giuirléid an scáileáin baile. Oibríonn sioncronú le haon uaireadóir nó aip aclaíochta a roinneann le Health Connect, ní Samsung amháin."
 ]);

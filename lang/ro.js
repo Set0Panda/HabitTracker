@@ -804,5 +804,18 @@ addL("ro",[
 "Încearcă mai devreme în ziua aceea sau fă-o zi de odihnă.",
 "Încearcă să le faci unul după altul.",
 "Din zilele pe care le-ai înregistrat în ultimele 90. Tipare, nu dovezi.",
-"Observații refăcute: zilele neînregistrate nu mai contează ca ratate, deci tiparele ciudate „100% vs 0%” au dispărut. Cele noi urmăresc ultimele 2 săptămâni ale fiecărui obicei, somnul și pașii, și greutatea, fiecare cu un mic grafic și un sfat. Acasă arată una diferită în fiecare zi."
+"Observații refăcute: zilele neînregistrate nu mai contează ca ratate, deci tiparele ciudate „100% vs 0%” au dispărut. Cele noi urmăresc ultimele 2 săptămâni ale fiecărui obicei, somnul și pașii, și greutatea, fiecare cu un mic grafic și un sfat. Acasă arată una diferită în fiecare zi.",
+"1 obicei gata. Atinge-l în Acasă ca să-l bifezi.",
+"{0} obiceiuri gata. Atinge-le în Acasă ca să le bifezi.",
+"Copie de rezervă și sincronizare",
+"Fără cont, jurnalul tău e doar pe acest dispozitiv. Fă-ți un cont gratuit ca să-l păstrezi în siguranță și să-l folosești pe telefon și calculator. Doar tu îl poți citi.",
+"Primește un memento în fiecare zi la ora aleasă: Mai mult → Memento zilnic.",
+"Conectează-ți ceasul",
+"Mai mult → Sincronizare ceas aduce pași, somn și greutate din Health Connect.",
+"Bifează de pe ecranul de pornire",
+"Apasă lung pe ecranul de pornire, atinge Widgeturi și adaugă Habit Tracker.",
+"Sincronizarea pașilor, somnului și greutății de pe ceas sau din aplicația de fitness (orice partajează cu Health Connect, ca Samsung Health, Fitbit sau Google Fit) funcționează în aplicația Android. Paginile web nu pot citi Health Connect.",
+"Citește pașii, somnul și greutatea din Health Connect, pe care îl completează ceasul sau aplicația ta de fitness (Samsung Health, Fitbit, Google Fit, Garmin și altele).",
+"Deschide aplicația ceasului și las-o să partajeze pași, somn și greutate cu Health Connect (în Samsung Health: Setări → Health Connect), apoi atinge Sincronizează acum.",
+"Configurare mai clară: ultimul pas explică acum copia de rezervă, mementoul zilnic, sincronizarea ceasului și widgetul de pe ecranul de pornire. Sincronizarea funcționează cu orice ceas sau aplicație de fitness care partajează cu Health Connect, nu doar Samsung."
 ]);

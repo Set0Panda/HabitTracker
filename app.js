@@ -1275,6 +1275,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2026-12-17.4",items:[
+  "Clearer setup: the last step now covers backing up, the daily reminder, watch sync and the home-screen widget. Watch sync works with any watch or fitness app that shares with Health Connect, not just Samsung.",
+ ]},
  {v:"2026-12-17.3",items:[
   "Insights reworked: days you didn't log no longer count as misses, so odd \"100% vs 0%\" patterns are gone. New ones follow each habit's last 2 weeks, sleep and steps, and weight, each with a small chart and a tip. Home shows a different one each day.",
  ]},
@@ -2227,9 +2230,12 @@ function obRender(){
   }else{
     const n=ob.picked.length+ob.custom.length;
     body=`<div class="hero">${ic("today")}</div><h1 style="text-align:center">You're all set</h1>
-     <p class="sub" style="text-align:center">${n} habit${n===1?"":"s"} ready to go. Tap them on the Today screen to tick them off.</p>
+     <p class="sub" style="text-align:center">${n===1?"1 habit ready to go. Tap it on Home to tick it off.":n+" habits ready to go. Tap them on Home to tick them off."}</p>
      <div class="feat"><span>${ic("cal")}</span><div><b>Plan ahead</b><br><small>Open More → Plan habits to set up next month. Changes only affect that month onward.</small></div></div>
-     ${cloudConfigured?`<div class="feat"><span>${ic("cloud")}</span><div><b>Sync your devices</b><br><small>Make a free account to use the journal on your phone and computer. Only you can read it.</small></div></div>`:""}`;
+     ${cloudConfigured?`<div class="feat"><span>${ic("cloud")}</span><div><b>Back up and sync</b><br><small>Without an account, your journal is only on this device. Make a free account to keep it safe and use it on your phone and computer. Only you can read it.</small></div></div>`:""}
+     <div class="feat"><span>${ic("bell")}</span><div><b>Daily reminder</b><br><small>Get a nudge each day at a time you pick: More → Daily reminder.</small></div></div>
+     ${isNativeApp()?`<div class="feat"><span>${ic("watch")}</span><div><b>Connect your watch</b><br><small>More → Watch sync brings in steps, sleep and weight from Health Connect.</small></div></div>
+     <div class="feat"><span>${ic("phone")}</span><div><b>Tick from your home screen</b><br><small>Long-press your home screen, tap Widgets and add Habit Tracker.</small></div></div>`:""}`;
     foot=`<button class="btn" id="obb">Back</button>`+(cloudConfigured?`<button class="btn" id="obs">Start tracking</button><button class="btn pri" id="obc">Create account</button>`:`<button class="btn pri" id="obs">Start tracking</button>`);
   }
   $("ob").innerHTML=`<div class="obin">${dots}${body}</div><div class="obfoot">${foot}</div>`;
@@ -2614,7 +2620,7 @@ function watchSummary(r){
 }
 function watchModal(res){
   if(!isNativeApp()){
-    openModal(`<h2>⌚ Watch sync</h2><p>Syncing steps, sleep and weight from a Samsung watch (or any app that writes to Health Connect) works in the Android app. Web pages can't read Health Connect.</p>
+    openModal(`<h2>⌚ Watch sync</h2><p>Syncing steps, sleep and weight from your watch or fitness app (anything that shares with Health Connect, like Samsung Health, Fitbit or Google Fit) works in the Android app. Web pages can't read Health Connect.</p>
      <p>Install the Android app on your phone, open More → Watch sync and allow access once.</p>
      <div class="rowm sp"><a class="btn pri" href="${APK_URL}" rel="noopener" style="text-decoration:none;text-align:center">Download Android app</a><button class="btn" id="wclose">Close</button></div>
      <p class="note">After downloading, open the file and allow “install unknown apps” for your browser if Android asks.</p>`);
@@ -2625,16 +2631,16 @@ function watchModal(res){
   if(nd.last&&!res)res={msg:`The app closed while it was running “${nd.last.calls.join(", ")}”. That step is skipped from now on, so the rest keeps working. Send a screenshot of this to get it fixed.`};
   if(crashed&&!res)res={msg:"The app closed while reading Samsung Health, so reading it directly has been switched off. Watch data still comes from Health Connect. The details below help fix it."};
   const last=+localStorage.getItem(HS_KEY)||0;
-  openModal(`<h2>⌚ Watch sync</h2><p>${tr(shOn()?"Reads steps, sleep and weight straight from Samsung Health, with Health Connect filling in anything Samsung doesn't share.":"Reads steps, sleep and weight from Health Connect, which your Samsung watch fills through the Samsung Health app.")} Anything you type yourself is never overwritten, and a habit with a step count in its name (like “15K steps”) ticks itself when you reach it.</p>
+  openModal(`<h2>⌚ Watch sync</h2><p>${tr(shOn()?"Reads steps, sleep and weight straight from Samsung Health, with Health Connect filling in anything Samsung doesn't share.":"Reads steps, sleep and weight from Health Connect, which your watch or fitness app fills (Samsung Health, Fitbit, Google Fit, Garmin and others).")} Anything you type yourself is never overwritten, and a habit with a step count in its name (like “15K steps”) ticks itself when you reach it.</p>
    ${watchSummary(res)}
    ${crashed?`<p class="note" id="shcr" style="user-select:text;word-break:break-word">Looking for the error…</p><div class="rowm"><button class="btn" id="nretry">Try those steps again</button></div>`:""}
    <p class="note" style="margin-bottom:6px">${esc(last?tf("Last synced {0}.",new Date(last).toLocaleString(LOC,{weekday:"short",hour:"numeric",minute:"2-digit"})):tr("Not synced yet."))} ${esc(tr("It also syncs by itself when you open the app."))}</p>
    <div class="rowm sp"><button class="btn pri" id="wsync">Sync now</button><button class="btn" id="wset">Health Connect settings</button></div>
-   <details class="note"><summary>Nothing showing up?</summary><p style="margin:6px 0 0">Open Samsung Health → Settings → Health Connect and switch on steps, sleep and weight, then tap Sync now.</p></details>
+   <details class="note"><summary>Nothing showing up?</summary><p style="margin:6px 0 0">Open your watch's app and let it share steps, sleep and weight with Health Connect (in Samsung Health: Settings → Health Connect), then tap Sync now.</p></details>
    <h3 style="margin:16px 0 4px">Background sync</h3>
    <div class="optrow"><span>Sync in the background (about hourly)</span><button class="tg ${bgOn()?"on":""}" id="bgtg" role="switch" aria-checked="${bgOn()}" aria-label="Sync watch data in the background"></button></div>
    <p class="note" id="bgst" style="margin-top:2px">${esc(tr(bgOn()?"Checking…":"Keeps steps, sleep and weight up to date while the app is closed, so your computer shows them too. Needs you to be signed in."))}${shOn()?" "+esc(tr(BG_SH)):""}</p>
-   <h3 style="margin:16px 0 4px">Samsung Health (recommended)</h3>
+   ${shOn()?`<h3 style="margin:16px 0 4px">Samsung Health</h3>
    <p class="note" style="margin-top:0">Reads straight from Samsung Health: the same steps, sleep and weight the Samsung Health app shows, your whole history, and Samsung's real sleep score. Without it, numbers come from Health Connect, which only has data from when you connected it and can differ from Samsung's, and the sleep score is an estimate.</p>
    <div class="optrow"><span>Read straight from Samsung Health</span><button class="tg ${shOn()?"on":""}" id="shtg" role="switch" aria-checked="${shOn()}" aria-label="Read steps, sleep and weight straight from Samsung Health"></button></div>
    <p class="note" id="shst" style="margin-top:2px"></p>
@@ -2646,7 +2652,7 @@ function watchModal(res){
      <li>Come back here and switch the option above on, then allow steps, sleep and weight when Samsung Health asks.</li>
     </ol>
     <p style="margin:6px 0 0">Samsung only lets approved apps read this without developer mode, so it can stop working after a Samsung Health update. Health Connect fills in when it does.</p>
-   </details>
+   </details>`:""}
    <h3 style="margin:16px 0 4px">Older data</h3>
    <p class="note" style="margin-top:0">Normal syncs only reach back about a month. Import everything into empty days (back to 2020): from Samsung Health when it's switched on above, otherwise from Health Connect, which will ask you to allow access to past data. Nothing you typed is changed.</p>
    <div class="rowm"><button class="btn" id="whist">${ic("history")}Import full history</button></div>
@@ -2660,7 +2666,7 @@ function watchModal(res){
     if(bgOn()){await bgDisable();watchModal({msgOk:"Background sync is off. Watch data still syncs when you open the app."});return}
     $("bgst").textContent="Starting… allow access to data in the background if Health Connect asks.";
     const r=await bgEnable();watchModal(r)};
-  $("shtg").onclick=async()=>{
+  if($("shtg"))$("shtg").onclick=async()=>{
     if(shOn()){try{localStorage.setItem(SH_KEY,"0")}catch(e){}return watchModal(res)}
     $("shtg").disabled=true;
     try{

@@ -804,5 +804,18 @@ addL("sk",[
 "Skúste to v ten deň skôr, alebo z neho urobte deň voľna.",
 "Skúste ich robiť hneď po sebe.",
 "Z dní, ktoré ste zapísali za posledných 90. Vzorce, nie dôkazy.",
-"Prepracované postrehy: nezapísané dni sa už nepočítajú ako vynechané, takže zmizli zvláštne vzorce „100 % vs 0 %“. Nové sledujú posledné 2 týždne každého návyku, spánok a kroky a váhu, každý s malým grafom a tipom. Domov ukazuje každý deň iný."
+"Prepracované postrehy: nezapísané dni sa už nepočítajú ako vynechané, takže zmizli zvláštne vzorce „100 % vs 0 %“. Nové sledujú posledné 2 týždne každého návyku, spánok a kroky a váhu, každý s malým grafom a tipom. Domov ukazuje každý deň iný.",
+"1 návyk pripravený. Ťuknutím naň v sekcii Domov ho odškrtnete.",
+"{0} návykov pripravených. Ťuknutím na ne v sekcii Domov ich odškrtnete.",
+"Záloha a synchronizácia",
+"Bez účtu je váš denník len v tomto zariadení. Vytvorte si bezplatný účet, aby bol v bezpečí a mohli ste ho používať v telefóne aj počítači. Čítať ho môžete len vy.",
+"Dostávajte pripomienku každý deň vo zvolenom čase: Viac → Denná pripomienka.",
+"Pripojte hodinky",
+"Viac → Synchronizácia hodiniek načíta kroky, spánok a váhu z Health Connect.",
+"Odškrtávajte z plochy",
+"Podržte prst na ploche, ťuknite na Miniaplikácie a pridajte Habit Tracker.",
+"Synchronizácia krokov, spánku a váhy z hodiniek alebo fitness aplikácie (čohokoľvek, čo zdieľa s Health Connect, napr. Samsung Health, Fitbit alebo Google Fit) funguje v aplikácii pre Android. Webové stránky nemôžu čítať Health Connect.",
+"Číta kroky, spánok a váhu z Health Connect, ktorý plnia vaše hodinky alebo fitness aplikácia (Samsung Health, Fitbit, Google Fit, Garmin a ďalšie).",
+"Otvorte aplikáciu hodiniek a povoľte jej zdieľať kroky, spánok a váhu s Health Connect (v Samsung Health: Nastavenia → Health Connect), potom ťuknite na Synchronizovať teraz.",
+"Prehľadnejšie nastavenie: posledný krok teraz vysvetľuje zálohu, dennú pripomienku, synchronizáciu hodiniek a miniaplikáciu na ploche. Synchronizácia funguje s akýmikoľvek hodinkami alebo fitness aplikáciou, ktorá zdieľa s Health Connect, nielen so Samsungom."
 ]);

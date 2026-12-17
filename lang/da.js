@@ -804,5 +804,18 @@ addL("da",[
 "Prøv tidligere den dag, eller gør den til hviledag.",
 "Prøv at gøre dem lige efter hinanden.",
 "Ud fra de dage, du har logget de sidste 90. Mønstre, ikke beviser.",
-"Indsigter fornyet: dage uden log tæller ikke længere som missede, så de mærkelige \"100 % mod 0 %\"-mønstre er væk. De nye følger hver vanes sidste 2 uger, søvn og skridt samt vægt, hver med et lille diagram og et tip. Hjem viser en ny hver dag."
+"Indsigter fornyet: dage uden log tæller ikke længere som missede, så de mærkelige \"100 % mod 0 %\"-mønstre er væk. De nye følger hver vanes sidste 2 uger, søvn og skridt samt vægt, hver med et lille diagram og et tip. Hjem viser en ny hver dag.",
+"1 vane klar. Tryk på den under Hjem for at sætte flueben.",
+"{0} vaner klar. Tryk på dem under Hjem for at sætte flueben.",
+"Backup og synkronisering",
+"Uden en konto ligger din dagbog kun på denne enhed. Opret en gratis konto for at holde den sikker og bruge den på telefon og computer. Kun du kan læse den.",
+"Få en påmindelse hver dag på et tidspunkt, du vælger: Mere → Daglig påmindelse.",
+"Forbind dit ur",
+"Mere → Ursynkronisering henter skridt, søvn og vægt fra Health Connect.",
+"Sæt flueben fra startskærmen",
+"Hold fingeren på startskærmen, tryk på Widgets og tilføj Habit Tracker.",
+"Synkronisering af skridt, søvn og vægt fra dit ur eller din træningsapp (alt, der deler med Health Connect, fx Samsung Health, Fitbit eller Google Fit) virker i Android-appen. Websider kan ikke læse Health Connect.",
+"Læser skridt, søvn og vægt fra Health Connect, som dit ur eller din træningsapp udfylder (Samsung Health, Fitbit, Google Fit, Garmin m.fl.).",
+"Åbn dit urs app og lad den dele skridt, søvn og vægt med Health Connect (i Samsung Health: Indstillinger → Health Connect), og tryk så på Synkroniser nu.",
+"Tydeligere opsætning: Sidste trin forklarer nu backup, daglig påmindelse, ursynkronisering og widgetten til startskærmen. Ursynkronisering virker med alle ure og træningsapps, der deler med Health Connect, ikke kun Samsung."
 ]);

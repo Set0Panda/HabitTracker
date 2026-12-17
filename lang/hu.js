@@ -804,5 +804,18 @@ addL("hu",[
 "Próbáld aznap korábban, vagy legyen pihenőnap.",
 "Próbáld őket közvetlenül egymás után csinálni.",
 "Az utolsó 90 nap rögzített napjaiból. Minták, nem bizonyítékok.",
-"Megújult elemzések: a nem rögzített napok már nem számítanak kihagyásnak, így eltűntek a furcsa „100% vs 0%” minták. Az újak követik minden szokás utolsó 2 hetét, az alvást és a lépéseket, valamint a súlyt, mindegyik kis diagrammal és tippel. A Kezdőlap minden nap mást mutat."
+"Megújult elemzések: a nem rögzített napok már nem számítanak kihagyásnak, így eltűntek a furcsa „100% vs 0%” minták. Az újak követik minden szokás utolsó 2 hetét, az alvást és a lépéseket, valamint a súlyt, mindegyik kis diagrammal és tippel. A Kezdőlap minden nap mást mutat.",
+"1 szokás kész. Koppints rá a Kezdőlapon a kipipáláshoz.",
+"{0} szokás kész. Koppints rájuk a Kezdőlapon a kipipáláshoz.",
+"Biztonsági mentés és szinkronizálás",
+"Fiók nélkül a naplód csak ezen az eszközön van meg. Hozz létre ingyenes fiókot, hogy biztonságban legyen, és használhasd telefonon és számítógépen is. Csak te olvashatod.",
+"Kapj emlékeztetőt minden nap a választott időpontban: Több → Napi emlékeztető.",
+"Kösd össze az órádat",
+"Több → Óra szinkronizálása behozza a lépéseket, az alvást és a testsúlyt a Health Connectből.",
+"Pipálj a kezdőképernyőről",
+"Nyomd hosszan a kezdőképernyőt, koppints a Modulok elemre, és add hozzá a Habit Trackert.",
+"A lépések, az alvás és a testsúly szinkronizálása az órádról vagy fitneszalkalmazásodból (bármiből, ami a Health Connecttel oszt meg adatot, pl. Samsung Health, Fitbit vagy Google Fit) az Android-alkalmazásban működik. Weboldalak nem tudják olvasni a Health Connectet.",
+"A lépéseket, az alvást és a testsúlyt a Health Connectből olvassa, amelyet az órád vagy fitneszalkalmazásod tölt fel (Samsung Health, Fitbit, Google Fit, Garmin és mások).",
+"Nyisd meg az órád alkalmazását, és engedd, hogy megossza a lépéseket, az alvást és a testsúlyt a Health Connecttel (Samsung Healthben: Beállítások → Health Connect), majd koppints a Szinkronizálás most gombra.",
+"Érthetőbb beállítás: az utolsó lépés most elmagyarázza a mentést, a napi emlékeztetőt, az óra szinkronizálását és a kezdőképernyő-modult. Az óra szinkronizálása bármilyen órával vagy fitneszalkalmazással működik, amely a Health Connecttel oszt meg adatot, nem csak Samsunggal."
 ]);

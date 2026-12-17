@@ -804,5 +804,18 @@ addL("fi",[
 "Kokeile aiemmin sinä päivänä tai tee siitä lepopäivä.",
 "Kokeile tehdä ne heti peräkkäin.",
 "Päivistä, jotka kirjasit viimeisten 90 aikana. Säännönmukaisuuksia, ei todisteita.",
-"Havainnot uudistettu: kirjaamattomat päivät eivät enää laske väliin jääneiksi, joten oudot ”100 % vs 0 %” -havainnot ovat poissa. Uudet seuraavat jokaisen tavan viimeistä 2 viikkoa, unta ja askelia sekä painoa, kukin pienellä kaaviolla ja vinkillä. Koti näyttää joka päivä eri havainnon."
+"Havainnot uudistettu: kirjaamattomat päivät eivät enää laske väliin jääneiksi, joten oudot ”100 % vs 0 %” -havainnot ovat poissa. Uudet seuraavat jokaisen tavan viimeistä 2 viikkoa, unta ja askelia sekä painoa, kukin pienellä kaaviolla ja vinkillä. Koti näyttää joka päivä eri havainnon.",
+"1 tapa valmiina. Napauta sitä Kodissa merkitäksesi sen.",
+"{0} tapaa valmiina. Napauta niitä Kodissa merkitäksesi ne.",
+"Varmuuskopiointi ja synkronointi",
+"Ilman tiliä päiväkirjasi on vain tällä laitteella. Luo ilmainen tili, niin se pysyy tallessa ja toimii puhelimessa ja tietokoneella. Vain sinä voit lukea sen.",
+"Saat muistutuksen joka päivä valitsemaasi aikaan: Lisää → Päivittäinen muistutus.",
+"Yhdistä kellosi",
+"Lisää → Kellon synkronointi tuo askeleet, unen ja painon Health Connectista.",
+"Merkitse aloitusnäytöltä",
+"Paina aloitusnäyttöä pitkään, napauta Widgetit ja lisää Habit Tracker.",
+"Askelten, unen ja painon synkronointi kellosta tai kuntosovelluksesta (mistä tahansa, joka jakaa tietoja Health Connectiin, kuten Samsung Health, Fitbit tai Google Fit) toimii Android-sovelluksessa. Verkkosivut eivät voi lukea Health Connectia.",
+"Lukee askeleet, unen ja painon Health Connectista, jota kellosi tai kuntosovelluksesi täyttää (Samsung Health, Fitbit, Google Fit, Garmin ja muut).",
+"Avaa kellosi sovellus ja anna sen jakaa askeleet, uni ja paino Health Connectiin (Samsung Healthissa: Asetukset → Health Connect), ja napauta sitten Synkronoi nyt.",
+"Selkeämpi käyttöönotto: viimeinen vaihe kertoo nyt varmuuskopioinnista, päivittäisestä muistutuksesta, kellon synkronoinnista ja aloitusnäytön widgetistä. Kellon synkronointi toimii minkä tahansa Health Connectiin tietoja jakavan kellon tai kuntosovelluksen kanssa, ei vain Samsungin."
 ]);

@@ -804,5 +804,18 @@ addL("et",[
 "Proovi sel päeval varem või tee sellest puhkepäev.",
 "Proovi teha neid kohe üksteise järel.",
 "Päevadest, mille viimase 90 jooksul kirja panid. Mustrid, mitte tõendid.",
-"Ülevaated uuendatud: logimata päevi ei loeta enam vahelejäämiseks, seega kummalised „100% vs 0%“ mustrid on kadunud. Uued jälgivad iga harjumuse viimast 2 nädalat, und ja samme ning kaalu, igaühel väike graafik ja nõuanne. Avaleht näitab iga päev erinevat."
+"Ülevaated uuendatud: logimata päevi ei loeta enam vahelejäämiseks, seega kummalised „100% vs 0%“ mustrid on kadunud. Uued jälgivad iga harjumuse viimast 2 nädalat, und ja samme ning kaalu, igaühel väike graafik ja nõuanne. Avaleht näitab iga päev erinevat.",
+"1 harjumus valmis. Puuduta seda Avalehel, et linnuke panna.",
+"{0} harjumust valmis. Puuduta neid Avalehel, et linnuke panna.",
+"Varundus ja sünkroonimine",
+"Ilma kontota on su päevik ainult selles seadmes. Loo tasuta konto, et see oleks kaitstud ja kasutatav nii telefonis kui arvutis. Ainult sina saad seda lugeda.",
+"Saa iga päev meeldetuletus sinu valitud ajal: Veel → Igapäevane meeldetuletus.",
+"Ühenda kell",
+"Veel → Kella sünkroonimine toob sammud, une ja kaalu Health Connectist.",
+"Märgi avakuvalt",
+"Vajuta avakuval pikalt, puuduta Vidinad ja lisa Habit Tracker.",
+"Sammude, une ja kaalu sünkroonimine kellast või treeningurakendusest (kõigest, mis jagab Health Connectiga, nt Samsung Health, Fitbit või Google Fit) töötab Androidi rakenduses. Veebilehed ei saa Health Connecti lugeda.",
+"Loeb samme, und ja kaalu Health Connectist, mida täidab su kell või treeningurakendus (Samsung Health, Fitbit, Google Fit, Garmin jt).",
+"Ava oma kella rakendus ja luba sel jagada samme, und ja kaalu Health Connectiga (Samsung Healthis: Seaded → Health Connect), siis puuduta Sünkrooni kohe.",
+"Selgem seadistus: viimane samm selgitab nüüd varundust, igapäevast meeldetuletust, kella sünkroonimist ja avakuva vidinat. Kella sünkroonimine töötab iga kella või treeningurakendusega, mis jagab Health Connectiga, mitte ainult Samsungiga."
 ]);
