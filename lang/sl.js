@@ -829,5 +829,8 @@ addL("sl",[
 "Lažje za barvno slepe: barve navad imajo zdaj tudi obliko (● zelena, ◆ rumena, ■ rdeča), grafikoni pa se ne zanašajo več le na rdečo in zeleno.",
 "Razvrsti po barvi: zelena prva, rdeča zadnja",
 "Razvrščeno po barvi",
-"Novo: z enim dotikom razvrstiš navade po barvi v načrtovalniku, zelene prve in rdeče (»pazi nanje«) zadnje. Nove nastavitve se že začnejo tako razvrščene."
+"Novo: z enim dotikom razvrstiš navade po barvi v načrtovalniku, zelene prve in rdeče (»pazi nanje«) zadnje. Nove nastavitve se že začnejo tako razvrščene.",
+"Povzetek meseca",
+"Vedno ga najdeš pod Več → Povzetek meseca",
+"Novo: povzetek meseca je zdaj pod Več, s puščicami za prejšnje mesece. Če ga zapreš na začetnem zaslonu, ne izgine več za vedno."
 ]);

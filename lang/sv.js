@@ -829,5 +829,8 @@ addL("sv",[
 "Enklare för färgblinda: vanornas färger har nu också en form (● grön, ◆ gul, ■ röd), och diagrammen bygger inte längre bara på rött och grönt.",
 "Sortera efter färg: grönt först, rött sist",
 "Sorterat efter färg",
-"Nytt: ett tryck sorterar dina vanor efter färg i planeraren, gröna först och röda (\"håll koll på\") sist. Nya inställningar börjar sorterade så."
+"Nytt: ett tryck sorterar dina vanor efter färg i planeraren, gröna först och röda (\"håll koll på\") sist. Nya inställningar börjar sorterade så.",
+"Månadssammanfattning",
+"Finns alltid under Mer → Månadssammanfattning",
+"Nytt: månadssammanfattningen finns nu under Mer, med pilar för tidigare månader. Att stänga den på startsidan döljer den inte längre för gott."
 ]);

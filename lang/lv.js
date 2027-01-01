@@ -829,5 +829,8 @@ addL("lv",[
 "Vieglāk krāsu akliem: ieradumu krāsām tagad ir arī forma (● zaļa, ◆ dzeltena, ■ sarkana), un diagrammas vairs nebalstās tikai uz sarkano un zaļo.",
 "Kārtot pēc krāsas: zaļā pirmā, sarkanā pēdējā",
 "Sakārtots pēc krāsas",
-"Jaunums: ar vienu pieskārienu plānotājā sakārto ieradumus pēc krāsas, zaļos pirmos un sarkanos (“uzmanīt”) pēdējos. Jauni iestatījumi sākas jau tā sakārtoti."
+"Jaunums: ar vienu pieskārienu plānotājā sakārto ieradumus pēc krāsas, zaļos pirmos un sarkanos (“uzmanīt”) pēdējos. Jauni iestatījumi sākas jau tā sakārtoti.",
+"Mēneša kopsavilkums",
+"Vienmēr atradīsi: Vairāk → Mēneša kopsavilkums",
+"Jaunums: mēneša kopsavilkums tagad ir sadaļā Vairāk, ar bultiņām iepriekšējiem mēnešiem. Aizverot to sākumā, tas vairs nepazūd uz visiem laikiem."
 ]);

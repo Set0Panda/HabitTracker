@@ -767,7 +767,7 @@ function renderHome(){
   if($("hfill"))$("hfill").onclick=()=>{sel=yd;setView("today")};
   if($("hweek")){$("hweek").onclick=()=>weekReviewModal(rw);$("hweekx").onclick=()=>{try{localStorage.setItem(KEY+".wrev",rw)}catch(e){}renderHome()}}
   if($("hins"))$("hins").onclick=()=>{setView("year");setTimeout(()=>{const c=document.querySelector("#vYear .ins");if(c)c.closest(".card").scrollIntoView({behavior:"smooth",block:"start"})},60)};
-  if($("hrecap")){$("hrecap").onclick=()=>recapModal(pmk);$("hrecapx").onclick=()=>{try{localStorage.setItem(KEY+".recap",pmk)}catch(e){}renderHome()}}
+  if($("hrecap")){$("hrecap").onclick=()=>recapModal(pmk);$("hrecapx").onclick=()=>{try{localStorage.setItem(KEY+".recap",pmk)}catch(e){}renderHome();toast("Find it any time under More → Month recap")}}
   $("vHome").querySelectorAll(".hb").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id,x=hs.find(q=>q.id===id)||{id},nm=x.name||"Habit",r=b.getBoundingClientRect();
     const perfect=toggle(todayK,id);renderHUD(true);renderHome();
@@ -792,7 +792,7 @@ function renderYear(){
   let cells="",months="",weeks=0,todayWeek=-1;
   for(const d=new Date(start);d<=dec31||((d.getDay()+6)%7)!==0;d.setDate(d.getDate()+1)){
     const wd=(d.getDay()+6)%7;
-    if(wd===0){weeks++;months+=`<div>${d.getFullYear()===yr&&d.getDate()<=7?d.toLocaleDateString(LOC,{month:"short"}):""}</div>`}
+    if(wd===0){weeks++;let f1=null;for(let i=0;i<7;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(x.getDate()===1&&x.getFullYear()===yr){f1=x;break}}months+=`<div>${f1?f1.toLocaleDateString(LOC,{month:"short"}):""}</div>`}   // label the week column that holds the 1st
     if(d.getFullYear()!==yr){cells+=`<span></span>`;continue}
     const k=dkDate(d);if(k===todayK)todayWeek=weeks-1;
     const rs=isRest(k)&&!isOn(k);
@@ -1217,7 +1217,7 @@ const viewMonthKey=()=>view==="month"?`${cur.getFullYear()}-${pad(cur.getMonth()
 
 function moreModal(){
   modalParent=null;
-  const th=localStorage.getItem(KEY+".theme")||"auto",rem=remCfg();
+  const th=localStorage.getItem(KEY+".theme")||"auto",rem=remCfg(),rcLast=recapMonths()[0];
   // one row: icon, label, current value on the right, chevron
   const row=(id,icon,label,val)=>`<button id="${id}"><span>${ic(icon)}</span><b>${label}</b>${val?`<i>${val}</i>`:""}${ic("chev","chv")}</button>`;
   const grp=(title,rows)=>`<h3 class="mgh">${title}</h3><div class="mgl">${rows}</div>`;
@@ -1225,7 +1225,8 @@ function moreModal(){
    ${grp("Your habits",
      row("mh","cal","Plan habits","")+
      row("mr","bell","Daily reminder",rem.on?esc(rem.t):"")+
-     row("mwr","history","Weekly review",esc(weekLabel(reviewWeek(),1))))}
+     row("mwr","history","Weekly review",esc(weekLabel(reviewWeek(),1)))+
+     (rcLast?row("mrc","spark","Month recap",esc(mkLabel(rcLast))):""))}
    ${grp("Sync",
      row("ma","cloud",user?"Account & sync":"Sign in & sync",user?esc(user.email):"")+
      row("mw","watch","Watch sync","")+
@@ -1250,6 +1251,7 @@ function moreModal(){
   $("mw").onclick=sub(()=>watchModal());
   $("mr").onclick=sub(()=>reminderModal());
   $("mwr").onclick=sub(()=>weekReviewModal());
+  if($("mrc"))$("mrc").onclick=sub(()=>recapModal());
   document.querySelectorAll(".seg [data-th]").forEach(b=>b.onclick=()=>{
     const n=b.dataset.th;try{localStorage.setItem(KEY+".theme",n)}catch(e){}applyTheme();setUi("th",n);
     document.querySelectorAll(".seg [data-th]").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -1290,6 +1292,9 @@ function privacyModal(){
 // a few short lines in plain words. People who have just installed don't see it; it's always in More → What's new.
 // Each line is translated like any other text: add it to i18n.js (es, fr, de, pt) and to the end of every lang/*.js file.
 const WHATS_NEW=[
+ {v:"2027-01-01",items:[
+  "New: Month recap is now under More, with arrows to look back at earlier months. Dismissing it on Home no longer hides it for good.",
+ ]},
  {v:"2026-12-17.7",items:[
   "New: one tap sorts your habits by colour in the planner, with green first and red (\"keep an eye on\") last. New setups start sorted this way.",
  ]},
@@ -1818,16 +1823,22 @@ function recapRows(s,p){
   if(s.wn>=2){const c=s.w1-s.w0;rows.push(["Weight",(c>0?"+":"")+c.toFixed(1)+" "+O.unit,s.w0.toFixed(1)+" → "+s.w1.toFixed(1)])}
   return rows;
 }
+// finished months that have a recap, newest first (up to 3 years back)
+function recapMonths(){const out=[];let mk=mkShift(mkOf(dkDate(new Date())),-1);for(let i=0;i<36;i++){if(monthStats(mk))out.push(mk);mk=mkShift(mk,-1)}return out}
 function recapModal(mk){
-  const s=monthStats(mk);if(!s){toast("Nothing logged that month");return}
-  const p=monthStats(mkShift(mk,-1)),rows=recapRows(s,p),title=mkLabel(mk);
+  const all=recapMonths();if(!mk)mk=all[0];
+  const s=mk&&monthStats(mk);if(!s){toast("Nothing logged that month");return}
+  const p=monthStats(mkShift(mk,-1)),rows=recapRows(s,p),title=mkLabel(mk),i=all.indexOf(mk),older=all[i+1],newer=i>0?all[i-1]:null;
   try{localStorage.setItem(KEY+".recap",mk)}catch(e){}
-  openModal(`<h2>${esc(title)} recap</h2>
+  openModal(`<h2>Month recap</h2>
+   <div class="ynav"><button class="ibtn" id="rpm" aria-label="Previous month"${older?"":" disabled"}>‹</button><b>${esc(title)}</b><button class="ibtn" id="rnm" aria-label="Next month"${newer?"":" disabled"}>›</button></div>
    <div class="recap">${rows.map(([l,v,sub])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>
    <p class="note">${esc(recapLine(s))}</p>
    <div class="rowm sp"><button class="btn" id="rimg">${ic("image")}Save as image</button><button class="btn pri" id="rclose">Close</button></div>
    <div id="rout"></div>`);
   $("rclose").onclick=closeModal;
+  if(older)$("rpm").onclick=()=>recapModal(older);
+  if(newer)$("rnm").onclick=()=>recapModal(newer);
   $("rimg").onclick=async()=>{
     const im=await recapImage(title,rows,recapLine(s)),blob=im.blob,f=new File([blob],`habit-recap-${mk}.png`,{type:"image/png"});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:tf("{0} recap",title)});return}}catch(e){if(e&&e.name==="AbortError")return}

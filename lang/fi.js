@@ -829,5 +829,8 @@ addL("fi",[
 "Helpompi värisokeille: tapojen väreillä on nyt myös muoto (● vihreä, ◆ keltainen, ■ punainen), eivätkä kaaviot enää nojaa pelkkään punaiseen ja vihreään.",
 "Lajittele värin mukaan: vihreä ensin, punainen viimeisenä",
 "Lajiteltu värin mukaan",
-"Uutta: yksi napautus lajittelee suunnittelijassa tapasi värin mukaan, vihreät ensin ja punaiset (\"pidä silmällä\") viimeisinä. Uudet käyttöönotot alkavat valmiiksi näin."
+"Uutta: yksi napautus lajittelee suunnittelijassa tapasi värin mukaan, vihreät ensin ja punaiset (\"pidä silmällä\") viimeisinä. Uudet käyttöönotot alkavat valmiiksi näin.",
+"Kuukauden yhteenveto",
+"Löydät sen aina kohdasta Lisää → Kuukauden yhteenveto",
+"Uutta: kuukauden yhteenveto on nyt kohdassa Lisää, ja nuolilla näet aiemmat kuukaudet. Sulkeminen etusivulla ei enää piilota sitä pysyvästi."
 ]);

@@ -829,5 +829,8 @@ addL("hu",[
 "Könnyebb a színtévesztőknek: a szokások színeihez mostantól forma is tartozik (● zöld, ◆ sárga, ■ piros), és a diagramok már nem csak a pirosra és a zöldre építenek.",
 "Rendezés szín szerint: zöld elöl, piros a végén",
 "Szín szerint rendezve",
-"Újdonság: egy koppintással szín szerint rendezheted a szokásaidat a tervezőben, elöl a zöldek, a végén a pirosak („figyelj rá“). Az új beállítások már így rendezve indulnak."
+"Újdonság: egy koppintással szín szerint rendezheted a szokásaidat a tervezőben, elöl a zöldek, a végén a pirosak („figyelj rá“). Az új beállítások már így rendezve indulnak.",
+"Havi összegzés",
+"Bármikor megtalálod: Több → Havi összegzés",
+"Újdonság: a havi összegzés mostantól a Több menüben van, nyilakkal a korábbi hónapokhoz. Ha a kezdőképernyőn bezárod, már nem tűnik el végleg."
 ]);

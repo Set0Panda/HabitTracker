@@ -829,5 +829,8 @@ addL("it",[
 "Più facile per chi è daltonico: i colori delle abitudini ora hanno anche una forma (● verde, ◆ giallo, ■ rosso) e i grafici non si basano più solo su rosso e verde.",
 "Ordina per colore: verde prima, rosso per ultimo",
 "Ordinate per colore",
-"Novità: con un tocco ordini le abitudini per colore nel pianificatore, il verde prima e il rosso (\"da tenere d'occhio\") per ultimo. Le nuove configurazioni partono già così."
+"Novità: con un tocco ordini le abitudini per colore nel pianificatore, il verde prima e il rosso (\"da tenere d'occhio\") per ultimo. Le nuove configurazioni partono già così.",
+"Riepilogo del mese",
+"Lo trovi sempre in Altro → Riepilogo del mese",
+"Novità: il riepilogo del mese ora è in Altro, con frecce per rivedere i mesi precedenti. Chiuderlo nella Home non lo nasconde più per sempre."
 ]);

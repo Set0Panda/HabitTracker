@@ -829,5 +829,8 @@ addL("nl",[
 "Makkelijker voor kleurenblinden: gewoontekleuren hebben nu ook een vorm (● groen, ◆ geel, ■ rood), en grafieken leunen niet meer alleen op rood en groen.",
 "Sorteer op kleur: groen eerst, rood als laatste",
 "Gesorteerd op kleur",
-"Nieuw: met één tik sorteer je je gewoontes op kleur in de planner, groen eerst en rood ('in de gaten houden') als laatste. Nieuwe installaties beginnen al zo gesorteerd."
+"Nieuw: met één tik sorteer je je gewoontes op kleur in de planner, groen eerst en rood ('in de gaten houden') als laatste. Nieuwe installaties beginnen al zo gesorteerd.",
+"Maandoverzicht",
+"Altijd te vinden onder Meer → Maandoverzicht",
+"Nieuw: het maandoverzicht staat nu onder Meer, met pijlen om eerdere maanden te bekijken. Wegklikken op Start verbergt het niet langer voorgoed."
 ]);

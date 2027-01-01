@@ -829,5 +829,8 @@ addL("hr",[
 "Lakše za daltoniste: boje navika sada imaju i oblik (● zelena, ◆ žuta, ■ crvena), a grafikoni se više ne oslanjaju samo na crvenu i zelenu.",
 "Poredaj po boji: zelena prva, crvena zadnja",
 "Poredano po boji",
-"Novo: jednim dodirom poredaš navike po boji u planeru, zelene prve, a crvene („pripazi“) zadnje. Nova postavljanja počinju tako poredana."
+"Novo: jednim dodirom poredaš navike po boji u planeru, zelene prve, a crvene („pripazi“) zadnje. Nova postavljanja počinju tako poredana.",
+"Sažetak mjeseca",
+"Uvijek ga nađeš pod Više → Sažetak mjeseca",
+"Novo: sažetak mjeseca sada je pod Više, sa strelicama za ranije mjesece. Zatvaranje na početnoj ga više ne skriva zauvijek."
 ]);

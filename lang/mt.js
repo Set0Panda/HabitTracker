@@ -829,5 +829,8 @@ addL("mt",[
 "Aktar faċli għal min hu għama għall-kuluri: il-kuluri tad-drawwiet issa għandhom ukoll forma (● aħdar, ◆ isfar, ■ aħmar), u l-graffs ma jiddependux aktar fuq l-aħmar u l-aħdar biss.",
 "Irranġa skont il-kulur: l-aħdar l-ewwel, l-aħmar l-aħħar",
 "Irranġati skont il-kulur",
-"Ġdid: b'tektika waħda tirranġa d-drawwiet tiegħek skont il-kulur fil-pjanifikatur, l-aħdar l-ewwel u l-aħmar (\"oqgħod attent\") l-aħħar. Is-setups il-ġodda jibdew irranġati hekk."
+"Ġdid: b'tektika waħda tirranġa d-drawwiet tiegħek skont il-kulur fil-pjanifikatur, l-aħdar l-ewwel u l-aħmar (\"oqgħod attent\") l-aħħar. Is-setups il-ġodda jibdew irranġati hekk.",
+"Sommarju tax-xahar",
+"Issibu dejjem taħt Aktar → Sommarju tax-xahar",
+"Ġdid: is-sommarju tax-xahar issa jinsab taħt Aktar, bi vleġeġ biex tħares lejn xhur ta' qabel. Jekk tagħlqu fid-Dar, ma jibqax moħbi għal dejjem."
 ]);
