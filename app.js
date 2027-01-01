@@ -1300,7 +1300,7 @@ const WHATS_NEW=[
   "New: one tap sorts your habits by colour in the planner, with green first and red (\"keep an eye on\") last. New setups start sorted this way.",
  ]},
  {v:"2026-12-17.6",items:[
-  "Easier for colour-blind eyes: habit colours now also have a shape (● green, ◆ yellow, ■ red), and charts no longer rely on red and green alone.",
+  "Easier for colour-blind eyes: the planner's colour dots have a shape (● green, ◆ yellow, ■ red), and charts no longer rely on red and green alone.",
  ]},
  {v:"2026-12-17.5",items:[
   "Home now says how many habits are left for a perfect day, and Month's \"This month\" is a set of tiles with a progress bar.",
@@ -1637,7 +1637,8 @@ function weekReviewModal(monK){
   const pm=dateOfK(monK);pm.setDate(pm.getDate()-7);
   const p=rangeStats(weekKeys(dkDate(pm)),3),rows=weekRows(s,p),label=weekLabel(monK);
   try{localStorage.setItem(KEY+".wrev",monK)}catch(e){}
-  const nm=dateOfK(monK);nm.setDate(nm.getDate()+7);const nextMk=mkOf(dkDate(nm));
+  // never a month that's already over (e.g. on 1 Jan the "next week" starts on 28 Dec)
+  const nm=dateOfK(monK);nm.setDate(nm.getDate()+7);const nmk=mkOf(dkDate(nm)),tmk=mkOf(dkDate(new Date())),nextMk=nmk<tmk?tmk:nmk;
   openModal(`<h2>Your week</h2><p class="note" style="margin:-6px 0 10px">${esc(label)}</p>
    <div class="recap">${rows.map(([l,v,sub])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>
    <p class="note">${esc(tr(weekLine(s)))}</p>

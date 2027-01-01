@@ -832,5 +832,6 @@ addL("et",[
 "Uus: üks puudutus sordib planeerijas su harjumused värvi järgi, rohelised ees ja punased („jälgi“) lõpus. Uued seadistused algavad nii sorditult.",
 "Kuu kokkuvõte",
 "Leiad selle alati menüüst Veel → Kuu kokkuvõte",
-"Uus: kuu kokkuvõte on nüüd menüüs Veel, nooltega varasemate kuude vaatamiseks. Avalehel sulgemine ei peida seda enam jäädavalt."
+"Uus: kuu kokkuvõte on nüüd menüüs Veel, nooltega varasemate kuude vaatamiseks. Avalehel sulgemine ei peida seda enam jäädavalt.",
+"Lihtsam värvipimedatele: planeerija värvitäppidel on kuju (● roheline, ◆ kollane, ■ punane) ja graafikud ei tugine enam ainult punasele ja rohelisele."
 ]);

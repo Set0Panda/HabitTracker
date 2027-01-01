@@ -832,5 +832,6 @@ addL("hu",[
 "Újdonság: egy koppintással szín szerint rendezheted a szokásaidat a tervezőben, elöl a zöldek, a végén a pirosak („figyelj rá“). Az új beállítások már így rendezve indulnak.",
 "Havi összegzés",
 "Bármikor megtalálod: Több → Havi összegzés",
-"Újdonság: a havi összegzés mostantól a Több menüben van, nyilakkal a korábbi hónapokhoz. Ha a kezdőképernyőn bezárod, már nem tűnik el végleg."
+"Újdonság: a havi összegzés mostantól a Több menüben van, nyilakkal a korábbi hónapokhoz. Ha a kezdőképernyőn bezárod, már nem tűnik el végleg.",
+"Könnyebb színtévesztőknek: a tervező színes pöttyeinek alakja van (● zöld, ◆ sárga, ■ piros), és a grafikonok már nem csak a pirosra és zöldre hagyatkoznak."
 ]);

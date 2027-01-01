@@ -832,5 +832,6 @@ addL("lv",[
 "Jaunums: ar vienu pieskārienu plānotājā sakārto ieradumus pēc krāsas, zaļos pirmos un sarkanos (“uzmanīt”) pēdējos. Jauni iestatījumi sākas jau tā sakārtoti.",
 "Mēneša kopsavilkums",
 "Vienmēr atradīsi: Vairāk → Mēneša kopsavilkums",
-"Jaunums: mēneša kopsavilkums tagad ir sadaļā Vairāk, ar bultiņām iepriekšējiem mēnešiem. Aizverot to sākumā, tas vairs nepazūd uz visiem laikiem."
+"Jaunums: mēneša kopsavilkums tagad ir sadaļā Vairāk, ar bultiņām iepriekšējiem mēnešiem. Aizverot to sākumā, tas vairs nepazūd uz visiem laikiem.",
+"Vieglāk krāsu akliem: plānotāja krāsu punktiem ir forma (● zaļš, ◆ dzeltens, ■ sarkans), un diagrammas vairs nebalstās tikai uz sarkano un zaļo."
 ]);

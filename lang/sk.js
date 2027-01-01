@@ -832,5 +832,6 @@ addL("sk",[
 "Novinka: jedným ťuknutím zoradíte návyky v plánovači podľa farby, zelené prvé a červené („sledovať“) posledné. Nové nastavenia začínajú takto zoradené.",
 "Súhrn mesiaca",
 "Kedykoľvek ho nájdete v Viac → Súhrn mesiaca",
-"Novinka: súhrn mesiaca je teraz v ponuke Viac, so šípkami pre predchádzajúce mesiace. Zatvorením na domovskej obrazovke už nezmizne natrvalo."
+"Novinka: súhrn mesiaca je teraz v ponuke Viac, so šípkami pre predchádzajúce mesiace. Zatvorením na domovskej obrazovke už nezmizne natrvalo.",
+"Jednoduchšie pre farboslepých: farebné bodky v plánovači majú tvar (● zelená, ◆ žltá, ■ červená) a grafy sa už nespoliehajú len na červenú a zelenú."
 ]);

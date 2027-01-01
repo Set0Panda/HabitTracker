@@ -832,5 +832,6 @@ addL("ro",[
 "Nou: o singură atingere îți sortează obiceiurile după culoare în planificator, verde primul și roșu („de urmărit”) ultimul. Configurările noi pornesc deja așa.",
 "Rezumatul lunii",
 "Îl găsești oricând la Mai mult → Rezumatul lunii",
-"Nou: rezumatul lunii este acum la Mai mult, cu săgeți pentru lunile anterioare. Închiderea lui pe ecranul principal nu îl mai ascunde definitiv."
+"Nou: rezumatul lunii este acum la Mai mult, cu săgeți pentru lunile anterioare. Închiderea lui pe ecranul principal nu îl mai ascunde definitiv.",
+"Mai ușor pentru daltoniști: punctele colorate din planificator au o formă (● verde, ◆ galben, ■ roșu), iar graficele nu se mai bazează doar pe roșu și verde."
 ]);

@@ -832,5 +832,6 @@ addL("da",[
 "Nyt: Ét tryk sorterer dine vaner efter farve i planlæggeren, grøn først og rød („hold øje med“) sidst. Nye opsætninger starter sorteret sådan.",
 "Månedsoversigt",
 "Find den når som helst under Mere → Månedsoversigt",
-"Nyt: Månedsoversigten ligger nu under Mere, med pile til tidligere måneder. Lukker du den på forsiden, forsvinder den ikke længere for altid."
+"Nyt: Månedsoversigten ligger nu under Mere, med pile til tidligere måneder. Lukker du den på forsiden, forsvinder den ikke længere for altid.",
+"Nemmere for farveblinde: planlæggerens farveprikker har en form (● grøn, ◆ gul, ■ rød), og diagrammer bygger ikke længere kun på rød og grøn."
 ]);

@@ -832,5 +832,6 @@ addL("ga",[
 "Nua: sórtálann tapáil amháin do nósanna de réir datha sa phleanálaí, glas ar dtús agus dearg (\"coinnigh súil air\") ag an deireadh. Tosaíonn socruithe nua sórtáilte mar seo.",
 "Achoimre na míosa",
 "Tá sé i gcónaí faoi Tuilleadh → Achoimre na míosa",
-"Nua: tá achoimre na míosa faoi Tuilleadh anois, le saigheada chun breathnú ar mhíonna roimhe. Má dhúnann tú é ar an mBaile, ní fholaítear go buan é a thuilleadh."
+"Nua: tá achoimre na míosa faoi Tuilleadh anois, le saigheada chun breathnú ar mhíonna roimhe. Má dhúnann tú é ar an mBaile, ní fholaítear go buan é a thuilleadh.",
+"Níos éasca do dhaoine dathdhalla: tá cruth ar na poncanna datha sa phleanálaí (● glas, ◆ buí, ■ dearg), agus ní bhraitheann na cairteacha ar dhearg agus glas amháin a thuilleadh."
 ]);

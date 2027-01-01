@@ -832,5 +832,6 @@ addL("mt",[
 "Ġdid: b'tektika waħda tirranġa d-drawwiet tiegħek skont il-kulur fil-pjanifikatur, l-aħdar l-ewwel u l-aħmar (\"oqgħod attent\") l-aħħar. Is-setups il-ġodda jibdew irranġati hekk.",
 "Sommarju tax-xahar",
 "Issibu dejjem taħt Aktar → Sommarju tax-xahar",
-"Ġdid: is-sommarju tax-xahar issa jinsab taħt Aktar, bi vleġeġ biex tħares lejn xhur ta' qabel. Jekk tagħlqu fid-Dar, ma jibqax moħbi għal dejjem."
+"Ġdid: is-sommarju tax-xahar issa jinsab taħt Aktar, bi vleġeġ biex tħares lejn xhur ta' qabel. Jekk tagħlqu fid-Dar, ma jibqax moħbi għal dejjem.",
+"Aktar faċli għal min hu għama tal-kuluri: it-tikek tal-kulur fil-pjanifikatur għandhom forma (● aħdar, ◆ isfar, ■ aħmar), u l-graffs ma jiddependux aktar fuq l-aħmar u l-aħdar biss."
 ]);

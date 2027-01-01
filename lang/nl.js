@@ -832,5 +832,6 @@ addL("nl",[
 "Nieuw: met één tik sorteer je je gewoontes op kleur in de planner, groen eerst en rood ('in de gaten houden') als laatste. Nieuwe installaties beginnen al zo gesorteerd.",
 "Maandoverzicht",
 "Altijd te vinden onder Meer → Maandoverzicht",
-"Nieuw: het maandoverzicht staat nu onder Meer, met pijlen om eerdere maanden te bekijken. Wegklikken op Start verbergt het niet langer voorgoed."
+"Nieuw: het maandoverzicht staat nu onder Meer, met pijlen om eerdere maanden te bekijken. Wegklikken op Start verbergt het niet langer voorgoed.",
+"Makkelijker voor kleurenblinden: de kleurstippen in de planner hebben een vorm (● groen, ◆ geel, ■ rood) en grafieken leunen niet meer alleen op rood en groen."
 ]);

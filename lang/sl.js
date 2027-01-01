@@ -832,5 +832,6 @@ addL("sl",[
 "Novo: z enim dotikom razvrstiš navade po barvi v načrtovalniku, zelene prve in rdeče (»pazi nanje«) zadnje. Nove nastavitve se že začnejo tako razvrščene.",
 "Povzetek meseca",
 "Vedno ga najdeš pod Več → Povzetek meseca",
-"Novo: povzetek meseca je zdaj pod Več, s puščicami za prejšnje mesece. Če ga zapreš na začetnem zaslonu, ne izgine več za vedno."
+"Novo: povzetek meseca je zdaj pod Več, s puščicami za prejšnje mesece. Če ga zapreš na začetnem zaslonu, ne izgine več za vedno.",
+"Lažje za barvno slepe: barvne pike v načrtovalniku imajo obliko (● zelena, ◆ rumena, ■ rdeča), grafi pa se ne zanašajo več le na rdečo in zeleno."
 ]);

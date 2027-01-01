@@ -832,5 +832,6 @@ addL("it",[
 "Novità: con un tocco ordini le abitudini per colore nel pianificatore, il verde prima e il rosso (\"da tenere d'occhio\") per ultimo. Le nuove configurazioni partono già così.",
 "Riepilogo del mese",
 "Lo trovi sempre in Altro → Riepilogo del mese",
-"Novità: il riepilogo del mese ora è in Altro, con frecce per rivedere i mesi precedenti. Chiuderlo nella Home non lo nasconde più per sempre."
+"Novità: il riepilogo del mese ora è in Altro, con frecce per rivedere i mesi precedenti. Chiuderlo nella Home non lo nasconde più per sempre.",
+"Più facile per chi è daltonico: i pallini colorati del pianificatore hanno una forma (● verde, ◆ giallo, ■ rosso) e i grafici non si affidano più solo a rosso e verde."
 ]);

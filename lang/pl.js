@@ -832,5 +832,6 @@ addL("pl",[
 "Nowość: jednym dotknięciem posortujesz nawyki według koloru w planerze, zielone na początku, a czerwone („miej na oku”) na końcu. Nowe konfiguracje startują już tak posortowane.",
 "Podsumowanie miesiąca",
 "Zawsze znajdziesz je w Więcej → Podsumowanie miesiąca",
-"Nowość: podsumowanie miesiąca jest teraz w menu Więcej, ze strzałkami do wcześniejszych miesięcy. Zamknięcie go na ekranie głównym nie ukrywa go już na zawsze."
+"Nowość: podsumowanie miesiąca jest teraz w menu Więcej, ze strzałkami do wcześniejszych miesięcy. Zamknięcie go na ekranie głównym nie ukrywa go już na zawsze.",
+"Łatwiej dla daltonistów: kolorowe kropki w planerze mają kształt (● zielony, ◆ żółty, ■ czerwony), a wykresy nie opierają się już tylko na czerwieni i zieleni."
 ]);

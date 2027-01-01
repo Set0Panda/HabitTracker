@@ -832,5 +832,6 @@ addL("lt",[
 "Nauja: vienu bakstelėjimu planuoklyje surikiuosi įpročius pagal spalvą, žalius pirmus, o raudonus („stebėti“) paskutinius. Nauji nustatymai prasideda jau taip surikiuoti.",
 "Mėnesio apžvalga",
 "Ją visada rasite: Daugiau → Mėnesio apžvalga",
-"Nauja: mėnesio apžvalga dabar yra skiltyje Daugiau, su rodyklėmis ankstesniems mėnesiams. Uždarius ją pradžios ekrane, ji nebedingsta visam laikui."
+"Nauja: mėnesio apžvalga dabar yra skiltyje Daugiau, su rodyklėmis ankstesniems mėnesiams. Uždarius ją pradžios ekrane, ji nebedingsta visam laikui.",
+"Lengviau neskiriantiems spalvų: planuoklio spalvoti taškai turi formą (● žalia, ◆ geltona, ■ raudona), o diagramos nebesiremia vien raudona ir žalia."
 ]);

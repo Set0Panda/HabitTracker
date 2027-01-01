@@ -832,5 +832,6 @@ addL("hr",[
 "Novo: jednim dodirom poredaš navike po boji u planeru, zelene prve, a crvene („pripazi“) zadnje. Nova postavljanja počinju tako poredana.",
 "Sažetak mjeseca",
 "Uvijek ga nađeš pod Više → Sažetak mjeseca",
-"Novo: sažetak mjeseca sada je pod Više, sa strelicama za ranije mjesece. Zatvaranje na početnoj ga više ne skriva zauvijek."
+"Novo: sažetak mjeseca sada je pod Više, sa strelicama za ranije mjesece. Zatvaranje na početnoj ga više ne skriva zauvijek.",
+"Lakše za daltoniste: točke boja u planeru imaju oblik (● zelena, ◆ žuta, ■ crvena), a grafikoni se više ne oslanjaju samo na crvenu i zelenu."
 ]);
