@@ -1058,6 +1058,7 @@ function renderJournal(){
     c.classList.toggle("x",hitOf(peek(k),x));renderHUD(true);renderQuests();if(perfect)toast("⭐ Perfect day! +25 XP")});
   $("tbl").querySelectorAll("input").forEach(i=>i.onchange=()=>{setField(i.dataset.k,i.dataset.f,i.value);pushDay(i.dataset.k);renderHUD(true);drawSleep();renderQuests()});
   $("planm").innerHTML=ic("cal")+esc("Plan "+MON[m]+" habits");
+  requestAnimationFrame(()=>{const p=$("pane");if(p)document.querySelectorAll(".mhint").forEach(h=>h.classList.toggle("fits",p.scrollWidth<=p.clientWidth+2))});   // no swipe hint when every column already fits
   { const n=new Date();$("mnow").hidden=(n.getFullYear()===y&&n.getMonth()===m);$("mrecap").hidden=!(y<n.getFullYear()||(y===n.getFullYear()&&m<n.getMonth()))||!monthStats(`${y}-${pad(m+1)}`); }
   drawSleep();renderQuests();alignSleep();
   // on a phone the table is its own scroll pane: start it at today, once per visit, so you don't begin at the 1st
@@ -3023,7 +3024,7 @@ initSync();
 setTimeout(autoWatch,1500);
 setTimeout(maybeWhatsNew,1800);
 // redraw the trend charts at their new size when the window is resized (debounced)
-let trendT=0;addEventListener("resize",()=>{clearTimeout(trendT);trendT=setTimeout(()=>{if(view==="year"){fitHeat();if($("vYear").querySelector(".tchart"))bindTrends()}},150)});
+let trendT=0;addEventListener("resize",()=>{clearTimeout(trendT);trendT=setTimeout(()=>{const p=$("pane");if(p)document.querySelectorAll(".mhint").forEach(h=>h.classList.toggle("fits",p.scrollWidth<=p.clientWidth+2));if(view==="year"){fitHeat();if($("vYear").querySelector(".tchart"))bindTrends()}},150)});
 // Android: the phone's Back button goes back a page (closes a sheet, returns to Home) instead of closing the app.
 // Needs the App plugin in the APK (build 1015+); older APKs keep Android's default of closing the app.
 try{const A=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.App;
