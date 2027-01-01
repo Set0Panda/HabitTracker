@@ -873,6 +873,8 @@ function seriesOf(field){
 }
 const movAvg=pts=>pts.map(p=>{const w=pts.filter(q=>q.i<=p.i&&q.i>p.i-7);return{i:p.i,v:w.reduce((a,q)=>a+q.v,0)/w.length}});
 const shortDate=d=>d.toLocaleDateString(LOC,{day:"numeric",month:"short"});
+// the start of the Trends range, with its year, so a range that reaches back into last year says so
+function trendFromLabel(){let d=new Date();d.setHours(0,0,0,0);if(trendRange===0){let f=null;for(const k in S.days)if(!f||k<f)f=k;if(f){const[a,b,c]=f.split("-");d=new Date(+a,+b-1,+c)}}else d.setDate(d.getDate()-trendRange+1);return d.toLocaleDateString(LOC,{day:"numeric",month:"short",year:"numeric"})}
 // Daily steps goal: the number in a "10,000 steps"-style habit, else 10,000.
 const stepGoal=()=>{let g=0;for(const h of allHabits()){const t=stepsTarget(h);if(t>g)g=t}return g||10000};
 const kfmt=n=>n>=1000?(Math.round(n/100)/10)+"k":String(Math.round(n));
@@ -956,7 +958,7 @@ function trendsHTML(){
       <div class="tstats"><div><b>${Math.round(avg(v)).toLocaleString(LOC)}</b><span>daily average</span></div><div><b>${Math.round(hit/v.length*100)}%</b><span>days ≥ ${g.toLocaleString(LOC)}</span></div><div><b>${Math.max(...v).toLocaleString(LOC)}</b><span>best day</span></div><div><b>${Math.round(v.reduce((a,b)=>a+b,0)).toLocaleString(LOC)}</b><span>total</span></div></div>
       <div class="key"><span class="kk"><i class="k-bg"></i>${g.toLocaleString(LOC)}+</span> <span class="kk"><i class="k-bn"></i>70%+</span> <span class="kk"><i class="k-br"></i>under 70%</span> <span class="kk"><i class="k-bt"></i>today so far</span> ${keyLine("steps",st)}</div></div>`;
   }
-  return `<div class="card"><h2>Trends</h2>${chips}<p class="thint">Tap a chart to see a day's value</p><div class="tgrid">${wh}${sh}${th}</div></div>`;
+  return `<div class="card"><h2>Trends</h2>${chips}<p class="thint"><b class="trng">${trendFromLabel()} – <span>Today</span></b><br><span>Tap a chart to see a day's value</span></p><div class="tgrid">${wh}${sh}${th}</div></div>`;
 }
 function bindTrends(){
   const root=$("vYear"),tc=root.querySelector(".tchart");
@@ -2986,14 +2988,19 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});   // "none": also re-check version.js for updates
 }
 // left the app open overnight? when it comes back on a new day, move to the new "today"
+// Month and Year also move along if they were on the old current month or year (e.g. left open over New Year)
 let lastToday=dkDate(new Date());
-document.addEventListener("visibilitychange",()=>{
-  if(document.hidden)return;
-  const t=dkDate(new Date());if(t===lastToday)return;
+function dayRollover(){
+  const now=new Date(),t=dkDate(now);if(t===lastToday)return;
+  const [wy,wm]=lastToday.split("-").map(Number);
   if(dkDate(sel)===lastToday)sel=new Date();
+  if(cur.getFullYear()===wy&&cur.getMonth()===wm-1)cur=new Date(now.getFullYear(),now.getMonth(),1);
+  if(yr===wy)yr=now.getFullYear();
   lastToday=t;
   if(!busy()&&!modalOpen()&&!obOpen())render();
-});
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayRollover()});
+setInterval(dayRollover,60000);   // the app left on screen past midnight
 $("hhome").onclick=()=>{if(drillFrom)history.back();else setView("home")};
 { // fresh start: make Today the entry you land on when you press Back from Month/Year (a reload keeps its stack)
   const s=history.state||{};
